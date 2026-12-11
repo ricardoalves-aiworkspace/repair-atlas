@@ -1,5 +1,45 @@
 # Histórico de alterações
 
+## 0.13 — 2026-12-11
+
+### Novo
+
+- **Apple MacBook Pro 16" (2019, A2141)** em 3D interativo, com simulação. 134 peças (81 parafusos),
+  5 procedimentos, 9 defeitos, 6 Master Eggs (memória, SSD e Touch ID incompatíveis; bateria, tela e
+  trackpad condicionais), 12 observações. A Apple não publica manual deste modelo: ordem e fixadores vêm
+  dos guias comunitários do iFixit e do teardown, resumidos com palavras próprias e vinculados; as
+  especificações e as duas configurações básicas vêm da Apple. Sem logotipo no 3D e na tela de
+  inicialização.
+- Motor: `system.storageSoldered` (SSD soldado sempre presente e com o sistema); motivo de bloqueio
+  `undocumented` (a fonte não documenta a remoção, então o simulador não inventa o procedimento);
+  `backlightConn` aceita vários cabos; bateria desenhada em vários blocos (`geo.packs`);
+  `chassis.uniform` com `metal`/`rough` para gabinetes unibody (carcaça inferior e tampa na cor do
+  chassi).
+
+### Corrigido
+
+- O aviso de placa de portas desconectada citava RJ-45, USB-A e microSD em qualquer laptop; agora é genérico.
+
+### Testes
+
+- `npm test`: **119/119** (11 novos do MacBook: boot com SSD e memória soldados, contagem de parafusos dos
+  guias, isolamento pelo conector da bateria, trackpad por cima, peças soldadas e não documentadas, bateria
+  só depois da placa lógica, Touch ID como botão liga, desmontagem e remontagem completas, planejador em
+  todas as peças, limpeza dos ventiladores, 9 defeitos).
+- Navegador (painel do app): busca "A2141", tampa aberta (teclado com Touch Bar e trackpad grande), laptop
+  virado (carcaça prateada), guia de troca da bateria passo a passo até o interior (ventiladores, heat
+  pipes, placa lógica, blocos da bateria); sem erros no console.
+
+### Não testado / limites
+
+- As posições internas são estimadas de fotos de teardown; não há CAD.
+- Os passos 70 em diante do guia da bateria não foram lidos; os passos 59–69 e os 27–39 do guia da tela
+  foram lidos como resumo. O que vem deles está marcado como aproximado.
+- Fitas sobre os ZIF, arruelas do trackpad, sensor de ângulo, Touch Bar e Touch ID como peças, e a
+  subdesmontagem da tela não são simulados (estão nas observações).
+- O guia automático de troca de bateria no navegador foi acompanhado até o passo 24 de 86; o restante foi
+  verificado pelos testes em Node.
+
 ## 0.12 — 2026-12-11
 
 ### Novo

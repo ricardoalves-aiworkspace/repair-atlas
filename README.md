@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.12** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.13** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -15,6 +15,7 @@ Versão atual: **0.12** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Microsoft Surface Laptop 3 13,5" (1867, 1868) | **3D interativo** (37 peças, 2 variantes) |
 | Microsoft Surface Laptop 4 13,5" (1950, 1951, 1958, 1959) | **3D interativo** (37 peças, 4 variantes) |
 | Microsoft Surface Pro 9 (Intel, 2038) | **3D interativo** (83 peças, 1 variante) — primeiro tablet |
+| Apple MacBook Pro 16" (2019, A2141) | **3D interativo** (134 peças, 2 configurações básicas) — primeiro Mac: memória, SSD, processador e GPU soldados, bateria colada, fontes comunitárias (iFixit) |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -76,6 +77,30 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### Apple MacBook Pro 16" (2019, A2141)
+
+A Apple não publica manual de serviço deste modelo. As especificações vêm da página oficial da Apple;
+ordem, parafusos e cabos vêm dos **guias comunitários do iFixit** (carcaça inferior, bateria, trackpad,
+tela, alto-falante) e do teardown, **resumidos com palavras próprias** e sempre vinculados. A interface
+mostra essas fontes como comunitárias, não como do fabricante. Não há logotipo da Apple no 3D nem na tela
+de inicialização.
+
+- **Carcaça inferior:** 6 Pentalobe P5 (4 × 3,7 mm, 2 × 7,3 mm) e presilhas ocultas (ventosa e palhetas).
+- **Isolamento:** adesivo da placa da bateria → cabo de dados ZIF → parafuso T5 pancake de 6,7 mm →
+  conector de energia da bateria.
+- **Trackpad:** suporte (2 × T3), cabo colado na bateria, 13 × T5 (9 × 5,8 mm, 4 × 4,9 mm); sai por cima
+  com a tela aberta.
+- **Tela:** tampa e suporte do flex, tampas das dobradiças, 3 antenas, placa da tela (4 × T5), barra de
+  antenas (16 × P2), molas e dobradiças.
+- **Placa lógica:** cerca de 20 cabos (Touch ID, fone, Touch Bar, sensor de ângulo, Thunderbolt de cada
+  lado, teclado, luz do teclado ×2, alto-falantes, ventiladores, microfones) e 11 parafusos. Processador,
+  GPU, memória, SSD, T2 e Wi-Fi são **soldados**: explicados, nunca removidos.
+- **Bateria colada:** só sai depois da placa lógica e do trackpad (parafuso T5 da placa da bateria +
+  removedor de adesivo).
+- **Ventiladores e dissipador:** os guias lidos não documentam a remoção. O simulador **não os remove** e
+  explica por quê (motivo novo `undocumented`); a limpeza é feita no lugar.
+- Firmware: tela educacional "macOS Recovery" (Command + R ao ligar, segundo a Apple).
 
 ### HP ProBook 650 G1
 
@@ -176,8 +201,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-104 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos cinco equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+119 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos seis equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -206,8 +231,12 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   e todas as posições): o empilhamento dos dois slots de memória, a leitura da etapa "base enclosure" como
   remoção da carcaça superior e a ordem da tela depois dela. As posições internas foram estimadas a partir
   dos desenhos do guia; as dimensões externas (378 × 257 × 25,3 mm) são as oficiais.
+- **MacBook Pro 16" 2019 — fonte comunitária**: 108 das 134 peças estão como confirmadas pelos guias
+  do iFixit (que não são da Apple). **Aproximado** (26 peças e todas as posições): os trechos lidos só como
+  resumo (parafusos da placa lógica, molas e dobradiças, parafuso da placa da bateria, retirada da bateria),
+  conector dos microfones, ventiladores e dissipador. Dimensões, peso e configurações são as da Apple.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
-  copiam o software da Dynabook, da Microsoft, da HP nem o Windows.
+  copiam o software da Dynabook, da Microsoft, da HP, da Apple, nem o Windows ou o macOS.
 
 Limites conhecidos desta versão estão listados no fim do [CHANGELOG.md](CHANGELOG.md).
 

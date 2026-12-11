@@ -131,6 +131,7 @@ export class Sim {
     if (!p) return no('unknown');
     if (p.soldered) return no('soldered', id);
     if (p.nonService) return no('nonService', id);
+    if (p.undocumented) return no('undocumented', id);
     if (p.fixed || !REMOVABLE_KINDS.has(p.kind)) return no('fixed', id);
     if (this.isOut(id)) return no('alreadyOut', id);
     const s = this.safetyCheck(p);

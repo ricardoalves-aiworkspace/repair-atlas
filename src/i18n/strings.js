@@ -2,7 +2,7 @@
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.12 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.12 · open source (MIT) · educational simulation', 'Repair Atlas 0.12 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.13 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.13 · open source (MIT) · educational simulation', 'Repair Atlas 0.13 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
   'pwa.updated': ['Nova versão do Repair Atlas disponível.', 'A new version of Repair Atlas is available.', 'Une nouvelle version de Repair Atlas est disponible.'],
   'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],
@@ -173,6 +173,7 @@ export const STR = {
   'why.needUpright': ['Isto só é possível com o laptop na posição normal. Desvire-o.', 'This is only possible with the laptop upright. Turn it back.', 'Ceci n’est possible que portable à l’endroit. Retournez-le.'],
   'why.needLidOpen': ['Abra a tela antes: esta etapa é feita com o equipamento em pé e a tela aberta.', 'Open the lid first: this step is done with the machine upright and the lid open.', 'Ouvrez d’abord l’écran : cette étape se fait machine à l’endroit et écran ouvert.'],
   'why.deckLifted': ['{part} está levantado e solto: assente-o (e reconecte o cabo) antes de virar o equipamento.', '{part} is lifted and loose: seat it (and reconnect its cable) before turning the machine over.', '{part} est soulevé et libre : remettez-le en place (et rebranchez son câble) avant de retourner la machine.'],
+  'why.undocumented': ['{part}: as fontes usadas neste modelo não documentam como remover esta peça, então o simulador não a remove (em vez de inventar o procedimento).', '{part}: the sources used for this model do not document how to remove this part, so the simulator does not remove it (rather than invent the procedure).', '{part} : les sources utilisées pour ce modèle ne documentent pas sa dépose, le simulateur ne la retire donc pas (plutôt que d’inventer la procédure).'],
   'why.nonService': ['{part} não é peça de serviço: o fabricante não publica procedimento nem peça de reposição para ela, então o simulador não a remove.', '{part} is not a service part: the manufacturer publishes no procedure or spare for it, so the simulator does not remove it.', '{part} n’est pas une pièce de service : le fabricant ne publie ni procédure ni pièce de rechange, le simulateur ne la dépose donc pas.'],
   'why.needLidClosed': ['Feche a tela antes: com ela aberta o equipamento não pode ser virado nem a tela removida com segurança.', 'Close the lid first: with it open the machine cannot be turned over, nor the display removed safely.', 'Fermez d’abord l’écran : ouvert, la machine ne peut pas être retournée ni l’écran déposé en sécurité.'],
   'why.lidClosed': ['A tela está fechada: o botão liga/desliga fica no teclado. Abra a tela.', 'The lid is closed: the power button is on the keyboard. Open the lid.', 'L’écran est fermé : le bouton d’alimentation est sur le clavier. Ouvrez l’écran.'],
@@ -250,7 +251,7 @@ export const STR = {
   'warn.noInternalDisplay': ['Sem imagem na tela interna: conjunto da tela ausente ou cabo desconectado.', 'No image on the internal panel: display missing or harness unplugged.', 'Pas d’image sur l’écran interne : écran absent ou câble débranché.'],
   'warn.keyboardNotDetected': ['Teclado não detectado: cabo flat desconectado.', 'Keyboard not detected: flat cable unplugged.', 'Clavier non détecté : nappe débranchée.'],
   'warn.backlightDisconnected': ['Iluminação do teclado desconectada.', 'Keyboard backlight disconnected.', 'Rétroéclairage du clavier débranché.'],
-  'warn.ioBoardMissing': ['Placa USB/LAN ausente ou desconectada: RJ-45, USB-A direita e microSD inoperantes.', 'USB/LAN board missing or disconnected: RJ-45, right USB-A and microSD are dead.', 'Carte USB/LAN absente ou débranchée : RJ-45, USB-A droit et microSD inopérants.'],
+  'warn.ioBoardMissing': ['Placa ou flex de portas ausente ou desconectado: as portas ligadas a ele não funcionam.', 'Port board or flex missing or disconnected: the ports on it do not work.', 'Carte ou nappe de ports absente ou débranchée : les ports qui en dépendent ne fonctionnent pas.'],
   'warn.touchpadNotDetected': ['Touchpad não detectado.', 'Touchpad not detected.', 'Pavé tactile non détecté.'],
   'warn.rtcLost': ['Relógio sem alimentação de reserva.', 'Clock has no backup power.', 'Horloge sans alimentation de secours.'],
   'warn.wlanMissing': ['Placa Wi-Fi ausente.', 'Wi-Fi card missing.', 'Carte Wi-Fi absente.'],

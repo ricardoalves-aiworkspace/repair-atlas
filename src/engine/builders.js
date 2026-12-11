@@ -193,6 +193,15 @@ function cpuPackage(geo) {
 
 // ---------- power / audio ----------
 function battery(geo, ctx) {
+  // several glued packs wired as one battery (MacBook Pro 16"): each pack is a box at (x, z); label on the first
+  if (geo.packs) {
+    const g = new THREE.Group();
+    geo.packs.forEach((p, i) => {
+      g.add(rbox(p.w, geo.h, p.d, 1.2, MAT.batteryBody, p.x, geo.h / 2, p.z));
+      if (i === 0 && geo.label) g.add(plane(Math.min(90, p.w * 0.8), Math.min(30, p.d * 0.6), labelMaterial(geo.label, { w: 600, h: 200 }), p.x, geo.h + 0.06, p.z));
+    });
+    return g;
+  }
   const { w, d, h } = geo; const item = ctx.item;
   const g = group(rbox(w, h, d, 1.2, MAT.batteryBody, 0, h / 2, 0));
   const cells = geo.cells ?? 4;
@@ -315,13 +324,13 @@ function board(geo) {
 // ---------- enclosure ----------
 function bottomCover(geo, ctx) {
   // service orientation: outer face up. local y=0 is the inner face of the plate.
-  const { w, d, r } = ctx.model.geometry.chassis; const t = geo.t; const lip = geo.lip;
+  const ch = ctx.model.geometry.chassis; const { w, d, r } = ch; const t = geo.t; const lip = geo.lip; const shellMat = bodyMat(ch);
   const g = new THREE.Group();
-  const plate = flat(rrShape(w, d, r), t, MAT.shell, 0, 12);
+  const plate = flat(rrShape(w, d, r), t, shellMat, 0, 12);
   g.add(plate);
   const ring = rrShape(w, d, r); ring.holes.push(rrHole(w - 3, d - 3, r - 1.5));
-  g.add(flat(ring, lip, MAT.shell, -lip, 12));
-  g.add(plane(w - 2 * r, d - 2 * r, grilleMaterial(w - 2 * r, d - 2 * r, geo.vents || []), 0, t + 0.02, 0));
+  g.add(flat(ring, lip, shellMat, -lip, 12));
+  if (geo.vents?.length || !ch.uniform) g.add(plane(w - 2 * r, d - 2 * r, grilleMaterial(w - 2 * r, d - 2 * r, geo.vents || []), 0, t + 0.02, 0));
   for (const f of geo.feet || []) g.add(rbox(f.w, f.h, f.d, Math.min(f.h, 0.7), MAT.rubber, f.x, t + f.h / 2, f.z));
   for (const lbl of geo.labels || []) g.add(plane(lbl.w, lbl.d, labelMaterial(lbl.lines, { w: 512, h: Math.round(512 * lbl.d / lbl.w), bg: '#2a303a', fg: '#aeb6c0' }), lbl.x, t + 0.04, lbl.z));
   // inner face: shielding foil look
@@ -361,7 +370,7 @@ function topCover(geo, ctx) {
   g.add(flat(deck, deckT, MAT.deck, baseH - deckT, 12));
   // perimeter wall
   const wall = rrShape(w, d, r); wall.holes.push(rrHole(w - 3.2, d - 3.2, r - 1.6));
-  g.add(flat(wall, baseH - deckT - wallBottom, MAT.shell, wallBottom, 12));
+  g.add(flat(wall, baseH - deckT - wallBottom, bodyMat(ch), wallBottom, 12));
   // keyboard: backplate (visible from inside) + well floor + keys
   g.add(box(kb.well.w + 6, 0.5, kb.well.d + 6, MAT.backplate, kb.well.x, ceilingY + 0.25, kb.well.z));
   g.add(box(kb.well.w, 0.4, kb.well.d, MAT.keyWell, kb.well.x, ceilingY + 0.7, kb.well.z));
@@ -379,11 +388,13 @@ function topCover(geo, ctx) {
 }
 
 const tint = (hex, rough = 0.5, metal = 0.3) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
+// unibody enclosures (chassis.uniform): the lower case and the lid take the chassis colour too
+const bodyMat = (ch) => (ch.uniform && ch.color != null ? tint(ch.color, ch.rough ?? 0.42, ch.metal ?? 0.6) : MAT.shell);
 
 /** Lower enclosure ("bucket") of a laptop serviced from the top: floor + walls + side ports. Device frame. */
 function bucket(geo, ctx) {
   const { chassis: ch, ports } = ctx.model.geometry; const { w, d, r } = ch;
-  const shellMat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.shell;
+  const shellMat = ch.color != null ? tint(ch.color, ch.rough ?? 0.42, ch.metal ?? 0.6) : MAT.shell;
   const g = new THREE.Group();
   const y0 = geo.floorY; const top = geo.wallTop;
   // floor, optionally with openings (a service door or a battery bay closes them from below)
@@ -405,7 +416,7 @@ function bucket(geo, ctx) {
 function cCover(geo, ctx) {
   const { chassis: ch, keyboard: kb, touchpad: tp } = ctx.model.geometry; const { w, d, r } = ch;
   const zOff = -geo.pivotZ; const t = geo.t;
-  const deckMat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.deck;
+  const deckMat = ch.color != null ? tint(ch.color, ch.rough ?? 0.42, ch.metal ?? 0.6) : MAT.deck;
   const g = new THREE.Group();
   const deck = rrShape(w - 0.6, d - 0.6, r, 0, zOff);
   deck.holes.push(rrHole(kb.well.w, kb.well.d, 2, kb.well.x, kb.well.z + zOff));
@@ -502,7 +513,8 @@ function displayAssembly(geo, ctx) {
   const g = new THREE.Group();
   const pivot = new THREE.Group(); g.add(pivot); g.userData.lidPivot = pivot;
   const T = lid.t; const zc = d / 2 - lid.hingeInset; // lid centre relative to hinge axis (closed, lying towards +Z)
-  const shell = flat(rrShape(w, d, r, 0, zc), T * 0.55, MAT.shell, T * 0.45 - T / 2, 12);
+  const shellMat = bodyMat(ch);
+  const shell = flat(rrShape(w, d, r, 0, zc), T * 0.55, shellMat, T * 0.45 - T / 2, 12);
   pivot.add(shell);
   const frame = rrShape(w, d, r, 0, zc); frame.holes.push(rrHole(lid.screen.w, lid.screen.h, 1, 0, zc + lid.screen.dz));
   pivot.add(flat(frame, T * 0.45, MAT.bezel, -T / 2, 12));
@@ -525,7 +537,7 @@ function displayAssembly(geo, ctx) {
   if (lid.bezelLogo) { const p = plane(lid.bezelLogo.w, lid.bezelLogo.h, printMaterial(lid.bezelLogo.text, { w: 256, h: 64, color: '#6c7580', weight: 500 }), 0, -T / 2 - 0.03, zc - d / 2 + lid.bezelLogo.inset, false); pivot.add(p); }
   // hinge barrels (rotate with the lid) and base-side brackets (static)
   for (const hx of lid.hinges) {
-    const barrel = cyl(T / 2 - 0.2, lid.hingeLen, MAT.shell, hx, 0, 0, 20); barrel.rotation.z = Math.PI / 2; pivot.add(barrel);
+    const barrel = cyl(T / 2 - 0.2, lid.hingeLen, shellMat, hx, 0, 0, 20); barrel.rotation.z = Math.PI / 2; pivot.add(barrel);
     const bracket = box(lid.hingeLen + 6, 0.8, 16, MAT.steel, hx, lid.bracketY, 9); g.add(bracket);
     const post = box(8, Math.abs(lid.bracketY) - 1, 5, MAT.steel, hx, lid.bracketY / 2, 2); g.add(post);
   }
@@ -556,7 +568,7 @@ function tabletDisplay(geo, ctx) {
 /** Kickstand: thin plate hinged on its top edge. Service (back) frame; origin on the hinge line, plate towards +Z. */
 function kickstand(geo, ctx) {
   const { chassis: ch } = ctx.model.geometry;
-  const mat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.shell;
+  const mat = ch.color != null ? tint(ch.color, ch.rough ?? 0.42, ch.metal ?? 0.6) : MAT.shell;
   const g = group(flat(rrShape(geo.w, geo.len, 3, 0, geo.len / 2), geo.t, mat, 0, 10));
   for (const x of geo.hinges) { const b = cyl(1.4, 14, MAT.steel, x, geo.t / 2, 0, 12); b.rotation.z = Math.PI / 2; g.add(b); }
   if (geo.logo?.squares) {

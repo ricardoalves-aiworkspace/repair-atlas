@@ -29,10 +29,16 @@ Sem DOM e sem Three.js; é o que os testes de Node exercitam.
   `maintenance`, `loadScenario`…), desfazer/refazer por instantâneos e o registro de ações. Todo comando
   devolve `{ ok: true }` ou `{ ok: false, code, … }`. O código é o motivo do bloqueio
   (`powerOn`, `chargerConnected`, `notIsolated`, `blockedBy`, `retainedBy`, `hasChild`, `hostMissing`,
-  `targetMissing`, `collision`, `mechanical`, `wrongSlot`, `needFlip`, `needUpright`, `soldered`, `fixed`…), e a interface o traduz.
+  `targetMissing`, `collision`, `mechanical`, `wrongSlot`, `needFlip`, `needUpright`, `soldered`, `undocumented`, `fixed`…), e a interface o traduz.
+  `undocumented` marca peças cuja remoção as fontes usadas não descrevem: o simulador recusa e explica, em vez
+  de inventar o procedimento.
   Unidades de armazenamento são os slots de `DRIVE_SLOTS` (`m2`, `rssd`, `sata25`, `msata`): uma unidade
   nova chega vazia (`os: false`) a menos que o item diga `preloaded`. Um processador declarado em
   `roles.cpu` que não seja soldado pode faltar; nesse caso o boot para em `noCpu`.
+  Com `system.storageSoldered` (MacBook Pro 2016–2019 em diante) o armazenamento é da placa: aparece sempre
+  detectado e com o sistema, sem slot. `roles.backlightConn` aceita um cabo ou uma lista.
+  Na geometria, `chassis.uniform` (com `metal` e `rough`) pinta a carcaça inferior e a tampa na cor do chassi,
+  para gabinetes unibody; `battery` aceita `geo.packs` para baterias em vários blocos.
 - **`guide.js` — planejador**: dado um objetivo (remover X, instalar X, montar tudo, ligar), calcula o
   **próximo passo primitivo** consultando as mesmas regras que o usuário enfrenta. Por isso o guia nunca
   propõe um passo que a simulação recusa (há um teste que verifica isso para cada peça). `Procedure`

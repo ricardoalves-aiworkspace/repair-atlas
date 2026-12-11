@@ -94,7 +94,7 @@ export function evaluateBoot(sim) {
   // ---- display / input ----
   if (R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)) || (R.displayConns || []).some((c) => !present(c)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
   if (R.keyboardConn && !present(R.keyboardConn)) res.warnings.push('keyboardNotDetected');
-  if (R.backlightConn && !present(R.backlightConn)) res.warnings.push('backlightDisconnected');
+  if (R.backlightConn && [].concat(R.backlightConn).some((c) => !present(c))) res.warnings.push('backlightDisconnected');
   if (R.ioBoard && (!present(R.ioBoard.part) || R.ioBoard.conns.some((c) => !present(c)))) res.warnings.push('ioBoardMissing');
   if (state.rtcLost) res.notes.push('rtcReset');
   if (R.touchpad && (!present(R.touchpad) || (R.touchpadConn && !present(R.touchpadConn)))) res.warnings.push('touchpadNotDetected');
@@ -120,6 +120,8 @@ export function evaluateBoot(sim) {
   if ((R.speakers || []).some((s) => !present(s.part) || (s.conn && !present(s.conn)))) res.warnings.push('speakerFault');
 
   // ---- storage ----
+  // flash soldered to the board (MacBook Pro 2016–2019 and later): always present, nothing to seat or swap
+  if (model.system.storageSoldered) res.hw.storage.push({ part: null, item: null, builtIn: true, label: model.system.storageSoldered, detected: true, sizeGB: variant.ssdGB ?? null, os: true, secured: true });
   for (const slot of R.storage || []) {
     const item = sim.itemOf(slot.part);
     const inSlot = present(slot.part) && !!item;

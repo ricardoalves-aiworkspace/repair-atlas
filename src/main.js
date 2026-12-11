@@ -548,7 +548,7 @@ function renderSystem() {
     rows.push([t('hw.cpu'), hw.cpu], [t('hw.gpu'), hw.gpu || '—']);
     if (b.post) rows.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${hw.ramType} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
     hw.ram.forEach((m, i) => rows.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
-    hw.storage.forEach((d) => rows.push([t('hw.storage'), d.detected ? `${tl(ITEMS[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
+    hw.storage.forEach((d) => rows.push([t('hw.storage'), d.detected ? `${tl(d.builtIn ? d.label : ITEMS[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
     if (hw.wlan) rows.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${hw.wlan.label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
     rows.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);
     hw.fans.forEach((f, i) => rows.push([t('hw.fan', { n: i + 1 }), t(f.connected ? 'hw.spinning' : f.present ? 'hw.disconnected' : 'hw.none')]));
