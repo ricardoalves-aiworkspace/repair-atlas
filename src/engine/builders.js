@@ -330,7 +330,7 @@ function bottomCover(geo, ctx) {
   return g;
 }
 
-const PORT_SIZES = { surface: [14, 2.4], usbc: [8.6, 2.8], usba: [13, 5.4], hdmi: [14.5, 5], rj45: [15.5, 7.6], audio: [5.2, 5.2], dc: [6.6, 6.6], microsd: [12, 1.6], lock: [7, 3.2], smartcard: [56, 1.8], sim: [14, 1.6], vent: [40, 5] };
+const PORT_SIZES = { surface: [14, 2.4], usbc: [8.6, 2.8], usba: [13, 5.4], hdmi: [14.5, 5], rj45: [15.5, 7.6], audio: [5.2, 5.2], dc: [6.6, 6.6], microsd: [12, 1.6], lock: [7, 3.2], smartcard: [56, 1.8], sim: [14, 1.6], vent: [40, 5], vga: [16, 6.5], dp: [16, 5], sd: [25, 2.4], expresscard: [56, 5] };
 function portMesh(port, wallX, yMid, outward) {
   const [len, hgt] = PORT_SIZES[port.type] || [8, 3];
   const g = new THREE.Group();
@@ -386,10 +386,13 @@ function bucket(geo, ctx) {
   const shellMat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.shell;
   const g = new THREE.Group();
   const y0 = geo.floorY; const top = geo.wallTop;
-  g.add(flat(rrShape(w, d, r), geo.floorT, shellMat, y0, 14));
+  // floor, optionally with openings (a service door or a battery bay closes them from below)
+  const floor = rrShape(w, d, r);
+  for (const o of geo.openings || []) floor.holes.push(rrHole(o.w, o.d, o.r ?? 2, o.x, o.z));
+  g.add(flat(floor, geo.floorT, shellMat, y0, 14));
   const wall = rrShape(w, d, r); wall.holes.push(rrHole(w - 2 * geo.wallT, d - 2 * geo.wallT, r - geo.wallT));
   g.add(flat(wall, top - y0, shellMat, y0, 14));
-  g.add(plane(w - 2 * r, d - 2 * r, MAT.shellInner, 0, y0 + geo.floorT + 0.02, 0));
+  if (!geo.openings) g.add(plane(w - 2 * r, d - 2 * r, MAT.shellInner, 0, y0 + geo.floorT + 0.02, 0));
   for (const v of geo.vents || []) g.add(plane(v.w, v.d, grilleMaterial(v.w, v.d, [{ x: 0, z: 0, w: v.w, d: v.d, count: v.count }]), v.x, y0 - 0.03, v.z, false));
   for (const lbl of geo.labels || []) { const p = plane(lbl.w, lbl.d, printMaterial(lbl.text, { w: 512, h: Math.round(512 * lbl.d / lbl.w), color: '#7d858e' }), lbl.x, y0 - 0.04, lbl.z, false); g.add(p); }
   for (const rib of geo.ribs || []) g.add(box(rib.w, rib.h, rib.d, MAT.shellInner, rib.x, y0 + geo.floorT + rib.h / 2, rib.z));
@@ -408,14 +411,29 @@ function cCover(geo, ctx) {
   deck.holes.push(rrHole(kb.well.w, kb.well.d, 2, kb.well.x, kb.well.z + zOff));
   deck.holes.push(rrHole(tp.w, tp.d, 2.5, tp.x, tp.z + zOff));
   g.add(flat(deck, t, deckMat, 0, 12));
-  g.add(box(kb.well.w + 4, 0.5, kb.well.d + 4, MAT.backplate, kb.well.x, -0.25, kb.well.z + zOff));
-  g.add(box(kb.well.w, 0.3, kb.well.d, MAT.keyWell, kb.well.x, 0.15, kb.well.z + zOff));
-  const keys = buildKeys(g, kb, t + (kb.keyRise ?? 0.3), zOff);
-  g.add(keys); g.userData.keys = keys;
+  if (!geo.noKeys) { // a top cover whose keyboard is a separate part (HP ProBook) leaves the well open
+    g.add(box(kb.well.w + 4, 0.5, kb.well.d + 4, MAT.backplate, kb.well.x, -0.25, kb.well.z + zOff));
+    g.add(box(kb.well.w, 0.3, kb.well.d, MAT.keyWell, kb.well.x, 0.15, kb.well.z + zOff));
+    const keys = buildKeys(g, kb, t + (kb.keyRise ?? 0.3), zOff);
+    g.add(keys); g.userData.keys = keys;
+  }
   g.add(rbox(tp.w - 0.6, 0.8, tp.d - 0.6, 0.5, MAT.glassPad, tp.x, t - 0.4, tp.z + zOff));
   g.add(box(tp.w * 0.8, 0.6, tp.d * 0.6, MAT.pcb, tp.x, -0.5, tp.z + zOff));
   for (const m of geo.steels || []) g.add(box(m.w, 0.6, m.d, MAT.steel, m.x, -0.3, m.z + zOff));
   for (const p of geo.posts || []) g.add(cyl(1.2, 1.6, MAT.steel, p.x, -0.8, p.z + zOff, 10));
+  return g;
+}
+
+/** Separate keyboard (backplate + keys) that fits the top cover's well. Origin on its FRONT edge so it can swing
+ *  forward and rest upside down on the palm rest. */
+function keyboardPanel(geo, ctx) {
+  const { keyboard: kb } = ctx.model.geometry; const zOff = -geo.pivotZ;
+  const g = new THREE.Group();
+  g.add(box(kb.well.w - 1, geo.t, kb.well.d - 1, MAT.backplate, kb.well.x, geo.t / 2, kb.well.z + zOff));
+  g.add(box(kb.well.w - 3, 0.3, kb.well.d - 3, MAT.keyWell, kb.well.x, geo.t + 0.15, kb.well.z + zOff));
+  const keys = buildKeys(g, kb, geo.t + (kb.keyRise ?? 0.3) + (kb.keyH ?? 2.0), zOff);
+  g.add(keys); g.userData.keys = keys;
+  for (const tab of geo.tabs || []) g.add(box(tab.w, 0.5, 2.4, MAT.steel, tab.x, geo.t / 2, kb.well.z + zOff - kb.well.d / 2 - 0.6));
   return g;
 }
 
@@ -581,7 +599,28 @@ export function chargerPlug(type) {
   return g;
 }
 
-export const BUILDERS = { bucket, cCover, foot, suction, screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly, tabletDisplay, kickstand, thermalModule,
+/** 2.5-inch SATA drive in its bracket; origin at the centre of its underside. Label from the fitted item. */
+function drive25(geo, ctx) {
+  const item = ctx.item; const t = item?.heightMM ?? 7; const w = 69.85; const d = 100;
+  const ssd = item?.kind === 'ssd';
+  const g = group(rbox(w, t, d, 0.8, ssd ? MAT.shell : MAT.aluminium, 0, t / 2, 0));
+  for (const sx of [-1, 1]) g.add(box(1.2, t + 1, d - 8, MAT.steel, sx * (w / 2 + 0.7), (t + 1) / 2, 0));
+  g.add(plane(w * 0.7, d * 0.5, labelMaterial(item ? [item.label, item.spec] : ['2.5" SATA'], { w: 400, h: 300, bg: '#e9e7e0' }), 0, t + 0.04, -6));
+  g.add(box(30, 3, 2, MAT.plasticBlack, geo.connX ?? -18, 3, d / 2 + 1));
+  return g;
+}
+
+/** mSATA module (30 × 50.95 mm); origin at the contact edge, extends +Z. */
+function msata(geo, ctx) {
+  const item = ctx.item;
+  const g = group(box(30, 0.8, 50.95, MAT.pcbDark, 0, 0.4, 25.5));
+  g.add(box(12, 1.1, 14, MAT.chip, 0, 1.35, 15), box(14, 1.1, 16, MAT.chip, 0, 1.35, 35));
+  g.add(plane(24, 12, labelMaterial(item ? [item.label, item.spec] : ['mSATA'], { w: 300, h: 150, bg: '#e9e7e0' }), 0, 1.95, 44));
+  for (let i = 0; i < 26; i++) { if (i === 13) continue; const c = box(0.6, 0.06, 2.2, MAT.gold, -12.5 + i * 1.0, 0.84, 1.3); c.castShadow = false; g.add(c); }
+  return g;
+}
+
+export const BUILDERS = { keyboardPanel, drive25, msata, bucket, cCover, foot, suction, screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly, tabletDisplay, kickstand, thermalModule,
   // opening pick (plectrum): the tool that releases the plastic latches of a cover
   plectrum: (geo) => group(flat(rrShape(geo.w, geo.d, Math.min(geo.w, geo.d) * 0.44, 0, 0), geo.h, MAT[geo.mat] || MAT.pick, 0, 14)),
   box: (geo) => group(rbox(geo.w, geo.h, geo.d, geo.r ?? 0.4, MAT[geo.mat] || MAT.plasticBlack, 0, geo.h / 2, 0)),

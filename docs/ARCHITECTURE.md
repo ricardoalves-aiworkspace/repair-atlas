@@ -30,18 +30,24 @@ Sem DOM e sem Three.js; é o que os testes de Node exercitam.
   devolve `{ ok: true }` ou `{ ok: false, code, … }`. O código é o motivo do bloqueio
   (`powerOn`, `chargerConnected`, `notIsolated`, `blockedBy`, `retainedBy`, `hasChild`, `hostMissing`,
   `targetMissing`, `collision`, `mechanical`, `wrongSlot`, `needFlip`, `needUpright`, `soldered`, `fixed`…), e a interface o traduz.
+  Unidades de armazenamento são os slots de `DRIVE_SLOTS` (`m2`, `rssd`, `sata25`, `msata`): uma unidade
+  nova chega vazia (`os: false`) a menos que o item diga `preloaded`. Um processador declarado em
+  `roles.cpu` que não seja soldado pode faltar; nesse caso o boot para em `noCpu`.
 - **`guide.js` — planejador**: dado um objetivo (remover X, instalar X, montar tudo, ligar), calcula o
   **próximo passo primitivo** consultando as mesmas regras que o usuário enfrenta. Por isso o guia nunca
   propõe um passo que a simulação recusa (há um teste que verifica isso para cada peça). `Procedure`
   encadeia fases: `remove → fit → install → act → assemble → boot`.
 - **`boot.js` — `evaluateBoot`**: a partir do estado, decide o resultado ao ligar: um código
-  (`noPower`, `noBoard`, `thermalTrip`, `noRam`, `ramUnseated`, `ramFault`, `noBootDevice`, `noOS`, `os`),
+  (`noPower`, `noCpu`, `noBoard`, `thermalTrip`, `noRam`, `ramUnseated`, `ramFault`, `noBootDevice`, `noOS`, `os`),
   alertas, observações e o inventário de hardware reconhecido.
 
 ### `src/engine` — cena 3D
 
 - **`builders.js`**: geometria paramétrica (placa, SO-DIMM, M.2, ventiladores, dissipador, bateria,
-  tampa, carcaça com teclado, conjunto da tela…). Tudo em milímetros.
+  tampa, carcaça com teclado, conjunto da tela…). Tudo em milímetros. Para laptops com teclado
+  removível há `keyboardPanel` (teclado como peça própria, articulado na borda da frente) e `cCover`
+  com `noKeys` (só o apoio de mãos); `bucket` aceita `openings` (baias abertas no fundo, como a da
+  bateria e a da tampa de serviço); `drive25` (disco ou SSD de 2,5", altura do item) e `msata`.
 - **`materials.js`**: materiais PBR compartilhados e texturas geradas em canvas (legendas de teclas,
   etiquetas).
 - **`scene.js` — `AtlasScene`**: carrega um modelo e **reconcilia** a cena com o estado da simulação

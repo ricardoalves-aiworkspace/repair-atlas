@@ -4,6 +4,7 @@
 //
 // result.code:
 //   noBoard | noPower            → nothing happens when the button is pressed (on = false)
+//   noCpu                        → powered (LED, fan), no POST: the socketed processor is out
 //   thermalTrip                  → powers up, protection shuts it down (on = false)
 //   noRam | ramUnseated | ramFault → powered, black screen, no POST
 //   noBootDevice | noOS          → POST passes, firmware cannot find a bootable volume
@@ -36,6 +37,10 @@ export function evaluateBoot(sim) {
   if (!res.source) return fail('noPower', { on: false, post: false, video: false });
   if (!battPresent) res.warnings.push('batteryMissing');
   else if (!battConnected) res.warnings.push('batteryDisconnected');
+
+  // ---- processor: a socketed CPU (HP ProBook 650 G1) can be out of its socket; a soldered one never is ----
+  const cpuPart = R.cpu ? model.parts.find((p) => p.id === R.cpu) : null;
+  if (cpuPart && !cpuPart.soldered && !present(R.cpu)) return fail('noCpu', { post: false, video: false });
 
   // ---- cooling ----
   for (const fan of R.fans || []) {
@@ -132,7 +137,7 @@ export function evaluateBoot(sim) {
 }
 
 /** Warning codes that keep a diagnostic scenario "unsolved" are all of them; notes are informational only. */
-export const BOOT_CODES = ['noBoard', 'noPower', 'thermalTrip', 'noRam', 'ramUnseated', 'ramFault', 'noBootDevice', 'noOS', 'os'];
+export const BOOT_CODES = ['noBoard', 'noPower', 'noCpu', 'thermalTrip', 'noRam', 'ramUnseated', 'ramFault', 'noBootDevice', 'noOS', 'os'];
 export const BOOT_WARNINGS = ['batteryMissing', 'batteryDisconnected', 'fanFault', 'noPaste', 'pasteDisturbed', 'dust', 'ramUnseated', 'ramFault',
   'noInternalDisplay', 'keyboardNotDetected', 'backlightDisconnected', 'ioBoardMissing', 'touchpadNotDetected', 'rtcLost', 'cameraNotDetected', 'wlanMissing', 'wlanUnsupported', 'antennaDisconnected', 'speakerFault', 'ssdLoose', 'ssdUnsupported'];
 export const BOOT_NOTES = ['ramSpeedLimited', 'singleChannel', 'ramAboveOfficial', 'rtcReset', 'wlanUnverified', 'reusedConsumables'];

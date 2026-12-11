@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.11** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.12** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -15,6 +15,7 @@ Versão atual: **0.11** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Microsoft Surface Laptop 3 13,5" (1867, 1868) | **3D interativo** (37 peças, 2 variantes) |
 | Microsoft Surface Laptop 4 13,5" (1950, 1951, 1958, 1959) | **3D interativo** (37 peças, 4 variantes) |
 | Microsoft Surface Pro 9 (Intel, 2038) | **3D interativo** (83 peças, 1 variante) — primeiro tablet |
+| HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
 ficha diz que não são simulados. Os Surface Laptop 3 e 4 de 15" também não estão modelados (têm placa e chassi diferentes); a busca pelos
@@ -75,6 +76,29 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### HP ProBook 650 G1
+
+Modelado a partir do guia de manutenção oficial da HP (documento c04823617, que cobre 640 G1, 645 G1,
+650 G1 e 655 G1). Os passos são **resumidos com palavras próprias** e o guia é sempre vinculado: a HP
+o destina a assistências autorizadas, e o texto e os desenhos não são copiados.
+
+- **Por baixo, sem abrir:** trava → bateria (é o ponto de isolamento; a bateria RTC separada guarda o
+  relógio) → parafuso opcional e trava → tampa de serviço. Dela saem memória (2 slots DDR3L-1600, até
+  16 GB), disco de 2,5" (4 parafusos cativos), placa Wi-Fi (2 parafusos + suporte), mSATA (2 parafusos,
+  vazio de fábrica) e bateria RTC.
+- **Drive óptico:** 1 parafuso cativo + lingueta; sai deslizando pela lateral.
+- **Teclado:** 2 parafusos por baixo; por cima, com a tela aberta, abas traseiras → gira sobre o apoio de
+  mãos → cabo ZIF. Com o teclado solto o laptop não pode ser virado.
+- **Interior:** ventilador (cabo + 2) → dissipador (4 parafusos na ordem estampada 1–4; material
+  térmico refeito sempre) → **processador em soquete** (meia volta no parafuso T8). Sem processador a
+  placa liga sem POST (código novo `noCpu`).
+- **Carcaça superior:** 14 T8 sob borrachas + 2 T8 na baia óptica + 3 T8 na baia da bateria + 2 Phillips;
+  depois tela (6 T8 + 2 Torx), alto-falantes, placa USB (4), conector de alimentação e placa-mãe (5 Torx + 1).
+- **Contradições do guia** ficam nas observações da ficha (capacidades de bateria divergentes,
+  pré-requisitos do disco e da tela, "4 × 4 GB" com só 2 slots, nome da etapa "base enclosure").
+- A HP não publica configurações fechadas no guia: a variante é uma **configuração de referência**
+  (i5-4300M, 4 GB, HDD 500 GB, Wi-Fi AC 7265) montada com opções da lista de peças.
 
 ### Microsoft Surface Pro 9 (Intel) e a família Surface Pro
 
@@ -152,8 +176,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-87 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos quatro equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+104 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos cinco equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -177,8 +201,13 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
 - **Surface Laptop 3**: as mesmas 30 peças confirmadas e 7 aproximadas do Laptop 4 (mesmo guia).
   Processador, memória (8 ou 16 GB, sem velocidade publicada), Wi-Fi, portas, peso e dimensões vêm da
   página de especificações da Microsoft. A capacidade da bateria **não** é afirmada.
+- **HP ProBook 650 G1 — confirmado** (97 das 100 peças): existência, quantidade e tipo de cada
+  parafuso, cabos, ordem de remoção e números de peça, a partir do guia oficial. **Aproximado** (3 peças
+  e todas as posições): o empilhamento dos dois slots de memória, a leitura da etapa "base enclosure" como
+  remoção da carcaça superior e a ordem da tela depois dela. As posições internas foram estimadas a partir
+  dos desenhos do guia; as dimensões externas (378 × 257 × 25,3 mm) são as oficiais.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
-  copiam o software da Dynabook, da Microsoft nem o Windows.
+  copiam o software da Dynabook, da Microsoft, da HP nem o Windows.
 
 Limites conhecidos desta versão estão listados no fim do [CHANGELOG.md](CHANGELOG.md).
 

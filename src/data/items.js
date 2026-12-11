@@ -10,6 +10,8 @@
 // generic parts offered for any slot of that type.
 import { L } from '../i18n/index.js';
 
+const HP650 = 'hp-probook-650-g1';
+
 const ram = (id, sizeGB, speed, extra = {}) => ({
   id, slot: 'sodimm', form: 'ddr4-sodimm', sizeGB, speed, chips: sizeGB >= 16 ? 8 : 4,
   label: `${sizeGB}GB DDR4-${speed}`, spec: 'SO-DIMM 260-pin · 1.2 V',
@@ -106,6 +108,67 @@ export const ITEMS = Object.fromEntries([
     id: 'ssd-2280-in-rssd', slot: 'rssd', form: 'm2-2280-m', sizeGB: 1000, lengthMM: 80, label: 'NVMe 1TB 2280', spec: 'M.2 2280 · NVMe', status: 'incompatible',
     name: L('SSD NVMe M.2 2280 de 1 TB', '1 TB M.2 2280 NVMe SSD', 'SSD NVMe M.2 2280 1 To'),
     why: L('O compartimento do rSSD só aceita 30 mm (2230): uma unidade de 80 mm não cabe.', 'The rSSD bay only takes 30 mm (2230): an 80 mm drive does not fit.', 'Le logement rSSD n’accepte que 30 mm (2230) : un disque de 80 mm ne rentre pas.'),
+  },
+  // ---- HP ProBook 650 G1 (Haswell, 2013–2014). Slot types are its own: DDR3L SO-DIMM, 2.5" SATA bay, mSATA, HP Wi-Fi
+  //      module. Part numbers come from HP's Maintenance and Service Guide (c04823617). ----
+  ...[[2, '691739-001'], [4, '691740-001'], [8, '693374-001']].map(([gb, pn]) => ({
+    id: `ram-ddr3l-${gb}g-hp`, models: [HP650], slot: 'sodimm3', form: 'ddr3-sodimm', sizeGB: gb, speed: 1600, chips: gb >= 8 ? 8 : 4, pn,
+    label: `${gb}GB DDR3L-1600`, spec: 'SO-DIMM 204-pin · 1.35 V', status: 'official',
+    name: L(`SO-DIMM DDR3L-1600 de ${gb} GB (HP ${pn})`, `${gb} GB DDR3L-1600 SO-DIMM (HP ${pn})`, `SO-DIMM DDR3L-1600 ${gb} Go (HP ${pn})`),
+  })),
+  {
+    id: 'ram-ddr3l-4g-faulty', models: [HP650], slot: 'sodimm3', form: 'ddr3-sodimm', sizeGB: 4, speed: 1600, chips: 4, faulty: true, status: 'diagnostic',
+    label: '4GB DDR3L-1600 ⚠', spec: 'SO-DIMM 204-pin · 1.35 V',
+    name: L('SO-DIMM DDR3L de 4 GB com defeito', 'Faulty 4 GB DDR3L SO-DIMM', 'SO-DIMM DDR3L 4 Go défectueuse'),
+    note: L('Módulo com defeito para exercícios de diagnóstico: impede o POST.', 'Defective module for diagnostic exercises: prevents POST.', 'Barrette défectueuse pour exercices de diagnostic : empêche le POST.'),
+  },
+  {
+    id: 'ram-ddr4-in-ddr3', slot: 'sodimm3', form: 'ddr4-sodimm', sizeGB: 8, speed: 2666, chips: 4, label: '8GB DDR4-2666', spec: 'SO-DIMM 260-pin · 1.2 V', status: 'incompatible',
+    name: L('SO-DIMM DDR4 de 8 GB', '8 GB DDR4 SO-DIMM', 'SO-DIMM DDR4 8 Go'),
+    why: L('DDR4 tem 260 pinos e o chanfro em outra posição: não entra no slot DDR3L de 204 pinos. A plataforma de 4ª geração Intel só trabalha com DDR3L.', 'DDR4 has 260 pins and its notch is elsewhere: it cannot enter the 204-pin DDR3L slot. The 4th-generation Intel platform only works with DDR3L.', 'La DDR4 a 260 broches et un détrompeur placé ailleurs : elle n’entre pas dans l’emplacement DDR3L 204 broches. La plateforme Intel de 4e génération ne fonctionne qu’en DDR3L.'),
+  },
+  {
+    id: 'hdd-500-7200-hp', models: [HP650], slot: 'sata25', form: 'sata-2.5', kind: 'hdd', sizeGB: 500, heightMM: 7, pn: '703267-001', label: 'HDD 500GB 7200', spec: '2.5" · SATA · 7 mm', status: 'official',
+    name: L('Disco rígido de 500 GB, 7200 rpm, 7 mm (HP 703267-001)', '500 GB 7200 rpm 7 mm hard drive (HP 703267-001)', 'Disque dur 500 Go, 7200 tr/min, 7 mm (HP 703267-001)'),
+    note: L('Unidade nova: vem vazia, sem sistema operacional.', 'New drive: blank, no operating system.', 'Disque neuf : vide, sans système d’exploitation.'),
+  },
+  {
+    id: 'hdd-1tb-5400-hp', models: [HP650], slot: 'sata25', form: 'sata-2.5', kind: 'hdd', sizeGB: 1000, heightMM: 9.5, pn: '778192-001', label: 'HDD 1TB 5400', spec: '2.5" · SATA · 9.5 mm', status: 'official',
+    name: L('Disco rígido de 1 TB, 5400 rpm, 9,5 mm (HP 778192-001)', '1 TB 5400 rpm 9.5 mm hard drive (HP 778192-001)', 'Disque dur 1 To, 5400 tr/min, 9,5 mm (HP 778192-001)'),
+    note: L('Unidade nova: vem vazia, sem sistema operacional.', 'New drive: blank, no operating system.', 'Disque neuf : vide, sans système d’exploitation.'),
+  },
+  {
+    id: 'ssd25-256-hp', models: [HP650], slot: 'sata25', form: 'sata-2.5', kind: 'ssd', sizeGB: 256, heightMM: 7, pn: '806234-001 / 806235-001', label: 'SSD 256GB SATA', spec: '2.5" · SATA-3 · 7 mm', status: 'official',
+    name: L('SSD SATA-3 de 256 GB (HP 806234-001 / 806235-001)', '256 GB SATA-3 SSD (HP 806234-001 / 806235-001)', 'SSD SATA-3 256 Go (HP 806234-001 / 806235-001)'),
+    note: L('Unidade nova: vem vazia, sem sistema operacional.', 'New drive: blank, no operating system.', 'Disque neuf : vide, sans système d’exploitation.'),
+  },
+  {
+    id: 'ssd25-1tb', slot: 'sata25', form: 'sata-2.5', kind: 'ssd', sizeGB: 1000, heightMM: 7, label: 'SSD 1TB SATA', spec: '2.5" · SATA III · 7 mm', status: 'conditional',
+    name: L('SSD SATA de 2,5" e 1 TB (de outro fabricante)', '1 TB 2.5" SATA SSD (third-party)', 'SSD SATA 2,5" 1 To (autre fabricant)'),
+    note: L('Mesmo formato (2,5", 7 mm) e interface (SATA) que a HP documenta para esta baia, mas acima do maior SSD da lista HP (512 GB). Vem vazia.', 'Same form factor (2.5", 7 mm) and interface (SATA) HP documents for this bay, but above the largest SSD on HP’s list (512 GB). Ships blank.', 'Même format (2,5", 7 mm) et interface (SATA) que HP documente pour cette baie, mais au-delà du plus gros SSD de la liste HP (512 Go). Livré vide.'),
+  },
+  {
+    id: 'nvme-in-sata25', slot: 'sata25', form: 'm2-2280-m', sizeGB: 1000, label: 'NVMe 1TB M.2', spec: 'M.2 2280 · PCIe', status: 'incompatible',
+    name: L('SSD NVMe M.2 2280 de 1 TB', '1 TB M.2 2280 NVMe SSD', 'SSD NVMe M.2 2280 1 To'),
+    why: L('A baia é de 2,5" com conector SATA. Uma unidade M.2 NVMe precisa de um slot M.2 com PCIe, que este modelo não tem.', 'The bay is a 2.5" one with a SATA connector. An M.2 NVMe drive needs an M.2 slot with PCIe, which this model does not have.', 'La baie est une baie 2,5" à connecteur SATA. Un disque M.2 NVMe exige un emplacement M.2 PCIe, absent sur ce modèle.'),
+  },
+  {
+    id: 'msata-128', models: [HP650], slot: 'msata', form: 'msata', kind: 'ssd', sizeGB: 128, label: 'mSATA 128GB', spec: 'mSATA · SATA-3', status: 'official',
+    name: L('SSD mSATA de 128 GB (opção listada pela HP)', '128 GB mSATA SSD (option listed by HP)', 'SSD mSATA 128 Go (option listée par HP)'),
+    note: L('Unidade nova: vem vazia. A HP lista esta opção; o número de peça não aparece no guia.', 'New drive: ships blank. HP lists this option; its part number is not in the guide.', 'Disque neuf : livré vide. HP liste cette option ; sa référence n’apparaît pas dans le guide.'),
+  },
+  {
+    id: 'msata-512', slot: 'msata', form: 'msata', kind: 'ssd', sizeGB: 512, label: 'mSATA 512GB', spec: 'mSATA · SATA III', status: 'conditional',
+    name: L('SSD mSATA de 512 GB (de outro fabricante)', '512 GB mSATA SSD (third-party)', 'SSD mSATA 512 Go (autre fabricant)'),
+    note: L('Mesmo formato e interface do slot, mas acima da opção listada pela HP (128 GB): não documentado. Vem vazio.', 'Same form factor and interface as the slot, but above the option HP lists (128 GB): not documented. Ships blank.', 'Même format et interface que l’emplacement, mais au-delà de l’option listée par HP (128 Go) : non documenté. Livré vide.'),
+  },
+  {
+    id: 'wlan-hp-7265', models: [HP650], slot: 'wlan650', form: 'hp-wlan', label: 'AC 7265', spec: 'Wi-Fi 5 · BT 4.0', status: 'official', pn: '712639-201',
+    name: L('Intel Dual Band Wireless-AC 7265 + BT 4.0 (HP 712639-201, Brasil)', 'Intel Dual Band Wireless-AC 7265 + BT 4.0 (HP 712639-201, Brazil)', 'Intel Dual Band Wireless-AC 7265 + BT 4.0 (HP 712639-201, Brésil)'),
+  },
+  {
+    id: 'wlan-hp-ar9485', models: [HP650], slot: 'wlan650', form: 'hp-wlan', label: 'AR9485', spec: 'Wi-Fi 4 · 1×1', status: 'official', pn: '675794-001',
+    name: L('Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)'),
   },
 ].map((item) => [item.id, item]));
 

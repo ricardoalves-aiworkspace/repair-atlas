@@ -1,5 +1,44 @@
 # Histórico de alterações
 
+## 0.12 — 2026-12-11
+
+### Novo
+
+- **HP ProBook 650 G1** em 3D interativo, com simulação, a partir do guia de manutenção oficial da HP
+  (c04823617). 100 peças (59 parafusos), 5 procedimentos, 8 defeitos, 10 Master Eggs, 11 observações
+  com as contradições do guia. Primeiro modelo com bateria removível por fora, tampa de serviço, disco
+  de 2,5", slot mSATA, drive óptico, teclado removível como peça própria e **processador em soquete**.
+  Os passos são resumidos com palavras próprias e o guia é vinculado; nada do texto ou dos desenhos da HP
+  foi copiado. A tampa do 3D não tem logotipo.
+- Peças de reposição do 650 G1 no catálogo (números de peça HP): memórias DDR3L de 2, 4 e 8 GB, discos de
+  500 GB e 1 TB, SSD de 256 GB, mSATA de 128 GB, placas Wi-Fi 7265 e AR9485; mais DDR4 e NVMe como
+  exemplos incompatíveis (não encaixam, com o motivo).
+- Motor: construtores `keyboardPanel`, `drive25` e `msata`; `bucket` com aberturas no fundo; `cCover`
+  sem teclas; portas VGA, DisplayPort, SD e ExpressCard. Boot: código `noCpu` (processador em soquete
+  retirado: liga sem POST). Unidades de 2,5" e mSATA chegam vazias como os SSDs M.2.
+
+### Corrigido
+
+- Textos de boot e firmware que diziam "SSD" e "aba Boot" para qualquer laptop agora falam em "unidade de
+  armazenamento" e "Setup do firmware" (o 650 G1 inicia de um disco rígido e restaura pelo menu Advanced).
+
+### Testes
+
+- `npm test`: **104/104** (13 novos do 650 G1: ordem pela trava e tampa, contagem de parafusos do guia,
+  isolamento pela bateria, memória empilhada e DDR4 recusada, 16 GB em canal duplo, teclado com a tela
+  aberta, ordem 1–4 do dissipador, processador em soquete e `noCpu`, TPM soldado, disco novo vazio até a
+  restauração, desmontagem e remontagem completas, planejador em todas as peças, 8 defeitos).
+- Navegador (painel do app): busca "650 G1", tampa aberta (teclado com bloco numérico), laptop virado
+  (baia da bateria, tampa de serviço, parafusos T8), desmontagem completa 94/94, remontagem e boot ao
+  sistema, limpeza do ventilador passo a passo (interior visível com o teclado virado); sem erros no console.
+
+### Não testado / limites
+
+- As posições internas são estimadas dos desenhos do guia; não há CAD nem fotos medidas.
+- A WWAN, o modem, o leitor de smart card, o cabo serial, a GPU dedicada e a subdesmontagem da tela e da
+  carcaça superior (botões, TouchPad, leitor de digitais) estão nas observações, mas não são simulados.
+- O drive óptico não é um slot: trocar por um segundo disco é descrito no Master Egg, não simulado.
+
 ## 0.11 — 2026-12-11
 
 ### Novo
