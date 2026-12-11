@@ -6,6 +6,8 @@
 //   experimental — outcome on the real machine is not verified; the simulator says so instead of guessing
 //   incompatible — does not fit (form) or is not supported (unsupported/undetected); the reason is explained
 //   diagnostic   — deliberately faulty part used by fault scenarios
+// `models` (optional) restricts an item to the models whose official parts list names it; items without it are
+// generic parts offered for any slot of that type.
 import { L } from '../i18n/index.js';
 
 const ram = (id, sizeGB, speed, extra = {}) => ({
@@ -77,15 +79,18 @@ export const ITEMS = Object.fromEntries([
     name: L('Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)'),
     why: L('Encaixa fisicamente, mas usa a interface CNVio2. A plataforma Tiger Lake deste laptop fornece CNVio (v1): a placa não é reconhecida.', 'It fits physically but uses the CNVio2 interface. This laptop’s Tiger Lake platform provides CNVio (v1): the card is not recognised.', 'Elle s’insère physiquement mais utilise l’interface CNVio2. La plateforme Tiger Lake de ce portable fournit CNVio (v1) : la carte n’est pas reconnue.'),
   },
-  // ---- Surface rSSD bay (M.2 2230 only) ----
-  ...[[128, '8LT-00002 (AMD)'], [256, '8LV-00002 (Intel) / 8LV-00003 (AMD)'], [512, '8LX-00002 (Intel) / 8LX-00003 (AMD)'], [1000, '8LU-00002 (Intel)']].map(([gb, pn]) => {
+  // ---- Surface rSSD bay (M.2 2230 only). Microsoft lists a different part number per model: each set is scoped. ----
+  ...[
+    ['rssd-ms', 'microsoft-surface-laptop-4', [[128, '8LT-00002 (AMD)'], [256, '8LV-00002 (Intel) / 8LV-00003 (AMD)'], [512, '8LX-00002 (Intel) / 8LX-00003 (AMD)'], [1000, '8LU-00002 (Intel)']]],
+    ['rssd-sl3', 'microsoft-surface-laptop-3', [[128, '8LT-00006'], [256, '8LV-00009'], [512, '8LX-00009'], [1000, '8LU-00005']]],
+  ].flatMap(([prefix, model, list]) => list.map(([gb, pn]) => {
     const cap = gb >= 1000 ? '1 TB' : `${gb} GB`;
     return {
-      id: `rssd-ms-${gb >= 1000 ? '1tb' : gb}`, slot: 'rssd', form: 'm2-2230-m', sizeGB: gb, lengthMM: 30, label: `rSSD ${cap}`, spec: 'M.2 2230 · NVMe', status: 'official', pn,
+      id: `${prefix}-${gb >= 1000 ? '1tb' : gb}`, models: [model], slot: 'rssd', form: 'm2-2230-m', sizeGB: gb, lengthMM: 30, label: `rSSD ${cap}`, spec: 'M.2 2230 · NVMe', status: 'official', pn,
       name: L(`rSSD Microsoft de ${cap} (${pn})`, `Microsoft ${cap} rSSD (${pn})`, `rSSD Microsoft ${cap.replace('GB', 'Go').replace('TB', 'To')} (${pn})`),
       note: L('Peça oficial. A Microsoft orienta trocar por outra de mesma capacidade; a unidade nova vem vazia e é restaurada pela imagem de recuperação (BMR).', 'Official part. Microsoft says to replace it with one of like capacity; a new drive ships blank and is restored with the recovery image (BMR).', 'Pièce officielle. Microsoft demande une capacité identique ; le disque neuf est vide et se restaure avec l’image de récupération (BMR).'),
     };
-  }),
+  })),
   {
     id: 'rssd-2230-2tb', slot: 'rssd', form: 'm2-2230-m', sizeGB: 2000, lengthMM: 30, label: 'NVMe 2TB 2230', spec: 'M.2 2230 · NVMe', status: 'conditional',
     name: L('SSD NVMe M.2 2230 de 2 TB (não Microsoft)', '2 TB M.2 2230 NVMe SSD (non-Microsoft)', 'SSD NVMe M.2 2230 2 To (non Microsoft)'),
@@ -103,4 +108,6 @@ export const ITEMS = Object.fromEntries([
   },
 ].map((item) => [item.id, item]));
 
-export const itemsForSlot = (type) => Object.values(ITEMS).filter((i) => i.slot === type);
+/** Items that fit a slot type and are offered for this model (generic items, or ones scoped to it). */
+export const itemAllowed = (item, modelId) => !item.models || item.models.includes(modelId);
+export const itemsForSlot = (type, modelId) => Object.values(ITEMS).filter((i) => i.slot === type && itemAllowed(i, modelId));

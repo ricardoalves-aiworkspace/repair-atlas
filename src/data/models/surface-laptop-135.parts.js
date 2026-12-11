@@ -1,4 +1,7 @@
-// Microsoft Surface Laptop 4, 13.5" (models 1950 / 1951 / 1958 / 1959) — geometry, parts, fasteners and dependencies.
+// Microsoft Surface Laptop 3 and 4, 13.5" (models 1867 / 1868 and 1950 / 1951 / 1958 / 1959) — geometry, parts,
+// fasteners and dependencies. Microsoft publishes ONE service guide and ONE parts list for both generations: the
+// chassis, fasteners, service parts and order are the same. What differs per model (battery data, Wi-Fi label,
+// fitted rSSD, serial label) is passed to buildSurfaceLaptop135() by the model file.
 //
 // The service ORDER, fasteners and rules come from Microsoft's official service guide for Surface Laptop 3 and 4
 // ("component disassembly and reassembly", source `sg`) and its parts list (source `parts`):
@@ -84,12 +87,16 @@ const DFPC = [[-32, 'shield_l'], [-16, 'shield_l'], [16, 'shield_r'], [32, 'shie
 const INNER_HINGE = [-104, 104];
 const OUTER_HINGE = [-132, -120, 120, 132];
 
-export const parts = [
+/**
+ * opts: { label, battery: { name, lines, src }, rssdShape, wlanLabel }
+ */
+export function buildSurfaceLaptop135(opts) {
+const parts = [
   // ===== enclosure =====
   { id: 'bucket', kind: 'frame', fixed: true, group: 'enclosure', frame: 'top', pos: [0, 0, 0],
     geo: { type: 'bucket', floorY: FOOT_H, floorT: 1.0, wallT: 1.6, wallTop: BASE_H - CT, portY: PORT_Y,
       ribs: [{ x: 0, z: 98, w: 240, h: 1.0, d: 9 }],
-      labels: [{ x: 0, z: -96, w: 70, d: 5, text: 'Surface Laptop 4 · S/N' }] },
+      labels: [{ x: 0, z: -96, w: 70, d: 5, text: `${opts.label} · S/N` }] },
     name: L('Carcaça inferior (com portas)', 'Bottom enclosure (with ports)', 'Coque inférieure (avec ports)'), info: 'bucket', conf: 'confirmed', src: ['sg'] },
   ...FEET.map((f, i) => ({
     id: `foot${i + 1}`, kind: 'component', group: 'enclosure', ...BOTTOM, consumable: true, bench: 'left',
@@ -122,7 +129,7 @@ export const parts = [
   screw('rssd_screw', L('Parafuso do rSSD', 'rSSD screw', 'Vis du rSSD'), TOP, -101, ON_BOARD + 2.0, -17.5, 'rssd', T5, { group: 'storage', blockedBy: ['ccover'], safety: 'off', src: ['sg', 'parts'] }),
   { id: 'rssd', kind: 'component', group: 'storage', ...TOP, host: 'board', blockedBy: ['ccover'], safety: 'off',
     name: L('rSSD M.2 2230 (desconecta a bateria)', 'rSSD M.2 2230 (disconnects the battery)', 'rSSD M.2 2230 (déconnecte la batterie)'),
-    pos: [-101, ON_BOARD + 1.2, -47], geo: { type: 'm2ssd' }, slot: { type: 'rssd', forms: ['m2-2230-m'], shape: 'rssd-ms-256' },
+    pos: [-101, ON_BOARD + 1.2, -47], geo: { type: 'm2ssd' }, slot: { type: 'rssd', forms: ['m2-2230-m'], shape: opts.rssdShape },
     poses: [{ when: [['rssd_screw', 'out']], rot: TILT(0.26) }], motion: { type: 'slide', dir: [0, 0.27, 0.96], dist: 14 }, bench: 'right',
     info: 'rssd', conf: 'confirmed', src: ['sg', 'parts'] },
 
@@ -157,9 +164,9 @@ export const parts = [
 
   // ===== not service parts (shown, explained, never removed) =====
   { id: 'battery', kind: 'component', fixed: true, nonService: true, group: 'power', ...TOP, blockedBy: ['ccover'],
-    name: L('Bateria 47,4 Wh (não é peça de serviço)', 'Battery 47.4 Wh (not a service part)', 'Batterie 47,4 Wh (pas une pièce de service)'),
-    pos: [0, FLOOR, 41.5], geo: { type: 'battery', w: 266, d: 86, h: 4.2, cells: 3, label: ['Li-ion  47.4 Wh', '45.8 Wh min'] },
-    info: 'battery', conf: 'confirmed', src: ['sg', 'parts'] },
+    name: opts.battery.name,
+    pos: [0, FLOOR, 41.5], geo: { type: 'battery', w: 266, d: 86, h: 4.2, cells: 3, label: opts.battery.lines },
+    info: 'battery', conf: 'confirmed', src: opts.battery.src },
   { id: 'board', kind: 'component', fixed: true, nonService: true, group: 'board', ...TOP, blockedBy: ['ccover'],
     name: L('Placa-mãe (não é peça de serviço)', 'Mainboard (not a service part)', 'Carte mère (pas une pièce de service)'),
     pos: [0, BOARD_Y, 0], geo: { type: 'board', seed: 11, smd: 160,
@@ -197,7 +204,7 @@ export const parts = [
     info: 'speakers', conf: 'approx', src: ['sg'] },
 ];
 
-export const system = {
+const system = {
   // The rSSD is the isolation point: removing it disconnects the battery from all logic (official guide).
   // The guide does not say the clock is reset, so the simulator does not claim it (rtcLoss: false).
   isolation: { connector: 'rssd', battery: 'battery', rtcLoss: false },
@@ -212,9 +219,11 @@ export const system = {
     fans: [{ part: 'fan', conn: null, rotor: 0 }], heatsink: 'heatsink',
     ram: [],
     storage: [{ part: 'rssd', screw: 'rssd_screw' }],
-    wlanBuiltIn: 'Wi-Fi + Bluetooth', antennas: ['ant_l'],
+    wlanBuiltIn: opts.wlanLabel, antennas: ['ant_l'],
     display: 'display', displayConns: DFPC.map((_, i) => `dfpc${i + 1}`), keyboardConn: 'cc_fpc',
     touchpad: 'ccover', touchpadConn: 'cc_fpc',
     speakers: [{ part: 'speakers' }],
   },
 };
+return { parts, system };
+}

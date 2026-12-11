@@ -5,20 +5,21 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.8** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.9** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
 | Equipamento | Estado |
 | --- | --- |
 | Dynabook Tecra A50-J | **3D interativo completo** (69 peças, 3 variantes) |
-| Microsoft Surface Laptop 3 | Ficha técnica verificada — 3D ainda não modelado |
+| Microsoft Surface Laptop 3 13,5" (1867, 1868) | **3D interativo** (37 peças, 2 variantes) |
 | Microsoft Surface Laptop 4 13,5" (1950, 1951, 1958, 1959) | **3D interativo** (37 peças, 4 variantes) |
 | Microsoft Surface Pro 9 | Ficha técnica verificada — 3D ainda não modelado |
 
-O Surface Laptop 3 e o Surface Pro 9 aparecem na busca e têm variantes, especificações, particularidades e
-Master Eggs com fonte, mas **não têm modelo 3D nem simulação**. A interface diz isso em vez de mostrar um
-laptop genérico. O Surface Laptop 4 de 15" também não está modelado (tem placa e chassi diferentes).
+O Surface Pro 9 aparece na busca e tem variantes, especificações, particularidades e Master Eggs com
+fonte, mas **não tem modelo 3D nem simulação**. A interface diz isso em vez de mostrar um laptop genérico.
+Os Surface Laptop 3 e 4 de 15" também não estão modelados (têm placa e chassi diferentes); a busca pelos
+códigos 1872/1873 abre o Laptop 3 de 13,5", cuja ficha diz que o de 15" não é simulado.
 
 ### Dynabook Tecra A50-J
 
@@ -59,6 +60,23 @@ motor, os mesmos modos e as mesmas regras do Tecra, com o que é próprio deste 
   diagnóstico, 4 procedimentos e 8 Master Eggs (3 oficiais, 1 condicional, 1 experimental,
   3 incompatíveis) — 3 podem ser experimentados.
 
+### Microsoft Surface Laptop 3 13,5"
+
+A Microsoft publica **um único guia de serviço e uma única lista de peças** para o Laptop 3 e o Laptop 4
+de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesmas regras (montadas por
+`buildSurfaceLaptop135`), e o Laptop 3 muda só o que as fontes dizem ser diferente:
+
+- Intel Core i5-1035G7 / i7-1065G7 (10ª geração) com Iris Plus; Wi-Fi 6 e Bluetooth 5.0; teclado metálico
+  (1868) ou Alcantara (1867).
+- **rSSD com números de peça próprios** (8LT-00006, 8LV-00009, 8LX-00009, 8LU-00005). O simulador só
+  oferece e só aceita, em cada modelo, os rSSD Microsoft listados para ele; o de outro modelo é recusado
+  com a explicação (`notForModel`).
+- **Bateria sem capacidade**: a Microsoft não publica os Wh do Laptop 3 de 13,5", então nenhuma é afirmada
+  nem desenhada na peça.
+- 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
+  de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
+  (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
 ## Como executar
 
 Não há etapa de build. É preciso apenas um servidor de arquivos estáticos (módulos ES não carregam de
@@ -85,8 +103,8 @@ O resultado fica em `dist/repair-atlas.html` (cerca de 0,9 MB, sem requisições
 npm test
 ```
 
-54 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos dois equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+70 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos três equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -107,6 +125,9 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   velocidade da memória e o processador exato de cada SKU **não** são afirmados (variam por
   configuração e a fonte consultada não os fixa por número de modelo). O acabamento 3D é preto em todas as
   variantes; isso é cosmético e dito na ficha.
+- **Surface Laptop 3**: as mesmas 30 peças confirmadas e 7 aproximadas do Laptop 4 (mesmo guia).
+  Processador, memória (8 ou 16 GB, sem velocidade publicada), Wi-Fi, portas, peso e dimensões vêm da
+  página de especificações da Microsoft. A capacidade da bateria **não** é afirmada.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
   copiam o software da Dynabook, da Microsoft nem o Windows.
 

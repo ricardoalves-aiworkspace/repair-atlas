@@ -1,6 +1,6 @@
-// Microsoft Surface Laptop 3 and Surface Pro 9 — catalog entries (data sheet level).
-// Surface Laptop 4 13.5" is fully modelled in surface-laptop-4.js.
-// These devices are NOT modelled in 3D yet: `geometry` is null and the UI says so. What is recorded here
+// Microsoft Surface Pro 9 — catalog entry (data sheet level).
+// Surface Laptop 3 and 4 13.5" are fully modelled in surface-laptop-3.js and surface-laptop-4.js.
+// This device is NOT modelled in 3D yet: `geometry` is null and the UI says so. What is recorded here
 // comes from Microsoft's service guides and specification pages, so that variants are not mixed up and
 // the 3D work can start from verified facts. Nothing below is a placeholder for a finished simulation.
 import { L } from '../../i18n/index.js';
@@ -13,7 +13,6 @@ const sources = {
 };
 
 const SOLDERED_RAM = L('Memória soldada à placa-mãe: não há slot.', 'Memory is soldered to the motherboard: there is no slot.', 'Mémoire soudée à la carte mère : pas d’emplacement.');
-const RSSD = L('SSD removível M.2 2230 (rSSD).', 'Removable M.2 2230 SSD (rSSD).', 'SSD amovible M.2 2230 (rSSD).');
 
 const eggRam = { id: 'ram', cls: 'incompatible', title: L('Upgrade de memória', 'Memory upgrade', 'Mise à niveau mémoire'),
   summary: L('Não é possível.', 'Not possible.', 'Impossible.'), why: SOLDERED_RAM, src: ['sg'] };
@@ -37,15 +36,7 @@ const eggLimit = { id: 'battlimit', cls: 'official', title: L('Battery Limit (ca
   summary: L('Opção do UEFI Surface para equipamentos que ficam sempre na tomada.', 'A Surface UEFI option for devices that stay plugged in.', 'Option de l’UEFI Surface pour les appareils toujours branchés.'),
   needs: L('Acesso ao UEFI Surface.', 'Access to the Surface UEFI.', 'Accès à l’UEFI Surface.'), procedure: L('UEFI → Boot configuration → Advanced Options → Enable Battery Limit Mode.', 'UEFI → Boot configuration → Advanced Options → Enable Battery Limit Mode.', 'UEFI → Boot configuration → Advanced Options → Enable Battery Limit Mode.'),
   benefits: L('Reduz o desgaste da bateria.', 'Reduces battery wear.', 'Réduit l’usure de la batterie.'), limits: L('Metade da autonomia fora da tomada.', 'Half the runtime on battery.', 'Moitié de l’autonomie sur batterie.'), risks: L('Nenhum.', 'None.', 'Aucun.'), src: ['limit'] };
-const eggNoEgpu = { id: 'egpu', cls: 'incompatible', title: L('GPU externa', 'External GPU', 'GPU externe'),
-  summary: L('Não é possível.', 'Not possible.', 'Impossible.'), why: L('A porta USB-C deste modelo não é Thunderbolt: não transporta PCIe.', 'This model’s USB-C port is not Thunderbolt: it carries no PCIe.', 'Le port USB-C de ce modèle n’est pas Thunderbolt : il ne transporte pas de PCIe.'), src: ['sg'] };
 
-const laptopNotes = [
-  { id: 'ram', k: L('Memória', 'Memory', 'Mémoire'), v: SOLDERED_RAM, src: ['sg'] },
-  { id: 'ssd', k: L('Armazenamento', 'Storage', 'Stockage'), v: RSSD, src: ['sg'] },
-  { id: 'access', k: L('Acesso interno', 'Internal access', 'Accès interne'), v: L('4 pés → 4 parafusos Torx Plus 5IP → conjunto do teclado (C-cover) preso por ímãs → rSSD com 1 parafuso. Tela: 6 parafusos 6IP.', '4 feet → 4 × Torx Plus 5IP screws → keyboard assembly (C-cover) held by magnets → rSSD with 1 screw. Display: 6 × 6IP screws.', '4 pieds → 4 vis Torx Plus 5IP → ensemble clavier (C-cover) aimanté → rSSD avec 1 vis. Écran : 6 vis 6IP.'), src: ['sg'] },
-  { id: 'parts', k: L('Peças oficiais', 'Official parts', 'Pièces officielles'), v: L('Pés, conjunto do teclado (C-cover), rSSD e tela. A bateria não é peça oficial de reposição.', 'Feet, keyboard assembly (C-cover), rSSD and display. The battery is not an official spare part.', 'Pieds, ensemble clavier (C-cover), rSSD et écran. La batterie n’est pas une pièce officielle.'), src: ['sg'] },
-];
 
 const pending = L(
   'Modelo 3D ainda não construído. Esta entrada reúne apenas dados verificados para que a modelagem comece de fatos, não de suposições.',
@@ -53,27 +44,6 @@ const pending = L(
   'Modèle 3D pas encore construit. Cette fiche ne réunit que des données vérifiées afin que la modélisation parte de faits, non de suppositions.');
 
 export default [
-  {
-    id: 'microsoft-surface-laptop-3', manufacturer: 'Microsoft', family: 'Surface', name: 'Surface Laptop 3', kind: 'laptop', year: 2019, status: 'datasheet',
-    codes: ['1867', '1868', '1872', '1873', 'Surface_Laptop_3'], geometry: null, confidence: pending,
-    variants: [
-      { id: 'sl3-135-intel', code: '1867 / 1868', market: '13.5" · Intel', conf: 'confirmed', src: ['sku'] },
-      { id: 'sl3-15-intel', code: '1872', market: '15" · Intel', conf: 'confirmed', src: ['sku'] },
-      { id: 'sl3-15-amd', code: '1873', market: '15" · AMD', conf: 'confirmed', src: ['sku'] },
-    ],
-    specs: [
-      { k: L('Dimensões', 'Dimensions', 'Dimensions'), v: '13.5": 308 × 223 × 14.5 mm · 15": 339.5 × 244 × 14.69 mm', conf: 'confirmed', src: ['sg'] },
-      { k: L('Tela', 'Display', 'Écran'), v: '13.5": 2256 × 1504 · 15": 2496 × 1664 (3:2)', conf: 'confirmed', src: ['sg'] },
-      { k: L('Portas', 'Ports', 'Ports'), v: L('USB-C (sem Thunderbolt), USB-A, áudio 3,5 mm, Surface Connect', 'USB-C (no Thunderbolt), USB-A, 3.5 mm audio, Surface Connect', 'USB-C (sans Thunderbolt), USB-A, audio 3,5 mm, Surface Connect'), conf: 'confirmed', src: ['sg'] },
-    ],
-    notes: laptopNotes,
-    eggs: [eggSsdSame, eggSsdBig, eggSsdLong, eggRam, eggNoEgpu, eggLimit,
-      { id: 'battery', cls: 'conditional', title: L('Troca da bateria', 'Battery replacement', 'Remplacement de la batterie'),
-        summary: L('Possível, mas a bateria não é peça oficial e fica colada sob a placa de fundo.', 'Possible, but the battery is not an official part and is glued under the bottom layer.', 'Possible, mais la batterie n’est pas une pièce officielle et elle est collée.'),
-        needs: L('Bateria de terceiros compatível; solvente para adesivo.', 'A compatible third-party pack; adhesive remover.', 'Batterie tierce compatible ; dissolvant d’adhésif.'), procedure: L('Sem procedimento oficial.', 'No official procedure.', 'Pas de procédure officielle.'),
-        benefits: L('Recupera autonomia.', 'Restores runtime.', 'Restaure l’autonomie.'), limits: L('Qualidade das peças de terceiros varia.', 'Third-party part quality varies.', 'La qualité des pièces tierces varie.'), risks: L('Perfurar uma célula de lítio ao descolar.', 'Puncturing a lithium cell while prying.', 'Percer une cellule lithium en décollant.'), src: ['sg'] }],
-    sources,
-  },
   {
     id: 'microsoft-surface-pro-9', manufacturer: 'Microsoft', family: 'Surface', name: 'Surface Pro 9', kind: 'tablet-2in1', year: 2022, status: 'datasheet',
     codes: ['2038', '1996', '1997', 'Surface_Pro_9', 'Surface_Pro_9_With_5G'], geometry: null, confidence: pending,

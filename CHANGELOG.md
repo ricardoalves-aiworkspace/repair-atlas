@@ -1,5 +1,72 @@
 # Histórico de alterações
 
+## 0.9 — 2026-12-11
+
+### Novo
+
+- **Microsoft Surface Laptop 3 13,5"** (modelos 1867 Alcantara e 1868 metálico) em 3D interativo, com
+  simulação. A Microsoft publica um único guia de serviço e uma única lista de peças para o Laptop 3 e o
+  Laptop 4 de 13,5": as 37 peças, a ordem e as regras são as mesmas. Muda o que as fontes dizem ser
+  diferente: processador Intel de 10ª geração com Iris Plus, Wi-Fi 6 e Bluetooth 5.0, números de peça
+  do rSSD, peso por acabamento, bateria sem capacidade publicada. 2 variantes, 4 procedimentos,
+  5 defeitos e 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis).
+- **Peças de reposição por modelo**: campo `models` em `items.js`; os rSSD Microsoft do Laptop 3
+  (8LT-00006, 8LV-00009, 8LX-00009, 8LU-00005) e do Laptop 4 só aparecem e só encaixam no modelo
+  certo. Recusa nova `notForModel`, explicada nos três idiomas.
+- **Chassi compartilhado**: `surface-laptop-4.parts.js` virou `surface-laptop-135.parts.js` com
+  `buildSurfaceLaptop135(opções)`; informações, notas, procedimentos, defeitos e Master Eggs comuns
+  foram para `surface-laptop-135.shared.js`.
+
+### Corrigido
+
+- **Fonte da bateria do Laptop 4**: os 47,4 Wh / 45,8 Wh vêm da página do Surface Laptop 4 for Business
+  na Microsoft Store, não do guia de serviço nem da lista de peças, como a 0.8 citava. A fonte foi
+  acrescentada e as citações corrigidas.
+- **Master Egg "eGPU" do Laptop 4**: passa a citar a página do Surface Thunderbolt 4 Dock, em que a
+  Microsoft lista o modelo entre os aparelhos USB-C (não USB4/Thunderbolt 4).
+- **Wi-Fi**: a nota dizia "soldado"; a fonte só diz que não é peça de serviço e o guia não mostra módulo
+  removível. O texto agora diz isso e que a solda não foi verificada (Laptop 3 e 4).
+- A ficha antiga do Laptop 3 (só dados) foi retirada de `surface.js`; os códigos 1872/1873 (15") abrem
+  o Laptop 3 de 13,5" sem fixar variante.
+
+### Testado nesta versão
+
+**Automatizado — `npm test`, 70 de 70 passam**
+
+- Os 9 testes do Surface rodam agora para o Laptop 3 e o Laptop 4 (18 no total): boot de fábrica, ordem
+  oficial, isolamento pelo rSSD, peças que não são de serviço e soldadas, 2242 recusado, rSSD novo vazio
+  → restauração, peças de uso único, desmontagem e remontagem completas, planejador peça a peça,
+  5 defeitos.
+- Novo: cada modelo só oferece e só aceita os seus rSSD Microsoft; o 2230 genérico serve aos dois.
+- Novo: Laptop 3 dá boot com i5-1035G7 e Iris Plus; a bateria não afirma Wh.
+- Novo (dados): toda peça usada por variante, Master Egg ou defeito existe e é permitida no seu modelo.
+- Atualizado: a busca por "1867" fixa a variante Alcantara; "1873" abre o Laptop 3 sem variante.
+
+**Em navegador real (painel integrado)**
+
+| Verificação | Resultado |
+| --- | --- |
+| Busca "1868" abre o Laptop 3 com as duas variantes | passou |
+| Modo Upgrade lista só os rSSD do Laptop 3 e os genéricos | passou |
+| Upgrade guiado para 512 GB pela interface, com animação (35 passos), até o fim | passou |
+| Boot com o rSSD novo: vazio (`noOS`); "Restaurar imagem" → sistema | passou |
+| Laptop 4 não lista mais os rSSD do Laptop 3 | passou |
+| Ficha e Master Eggs do Laptop 3 em português, inglês e francês | passou |
+| Console sem erros | passou |
+| Build de arquivo único: Laptop 3 carrega (37 peças), sem requisições externas | passou |
+
+**Não testado nesta versão**
+
+- Layout em 768 e 375 px com os Surface.
+- Desmontagem completa animada pela interface (coberta pelos testes automatizados).
+
+### Limites conhecidos (Surface Laptop 3)
+
+- Só o 13,5" Intel. O 15" (1872 Intel, 1873 AMD) tem placa e chassi próprios e não é simulado.
+- O 3D é o mesmo do Laptop 4, em preto; o acabamento Alcantara, as cores e a disposição exata do teclado
+  não são desenhados.
+- Memória (8 ou 16 GB) e processador (i5 ou i7) variam por configuração e não são fixados por variante.
+
 ## 0.8 — 2026-12-11
 
 ### Novo

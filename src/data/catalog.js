@@ -7,8 +7,9 @@
 import tecra from './models/tecra-a50-j.js';
 import surface from './models/surface.js';
 import surfaceLaptop4 from './models/surface-laptop-4.js';
+import surfaceLaptop3 from './models/surface-laptop-3.js';
 
-export const MODELS = [tecra, surfaceLaptop4, ...surface];
+export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, ...surface];
 
 export const getModel = (id) => MODELS.find((m) => m.id === id) || null;
 

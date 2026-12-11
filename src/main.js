@@ -345,7 +345,7 @@ function renderModePanel() {
     if (up.part) {
       const part = sim.part(up.part); const cur = sim.state.fitted[up.part]?.item ?? null;
       kids.push(h('p', { class: 'hint' }, `${t(cur && sim.isOut(up.part) ? 'upg.onBench' : 'upg.current')}: ${cur ? tl(ITEMS[cur].name) : t('state.empty')}`));
-      kids.push(h('div', { class: 'list' }, itemsForSlot(part.slot.type).filter((i) => i.status !== 'diagnostic').map((item) => h('button', { class: `row tall ${up.item === item.id ? 'on' : ''}`, onclick: () => { app.upgrade.item = item.id; renderModePanel(); } },
+      kids.push(h('div', { class: 'list' }, itemsForSlot(part.slot.type, app.model.id).filter((i) => i.status !== 'diagnostic').map((item) => h('button', { class: `row tall ${up.item === item.id ? 'on' : ''}`, onclick: () => { app.upgrade.item = item.id; renderModePanel(); } },
         h('span', { class: 'grow' }, tl(item.name), h('small', null, item.spec)), badge(item.status, t(`cls.${item.status}`))))));
       if (up.item) {
         const item = ITEMS[up.item];
@@ -522,7 +522,7 @@ function renderInventory() {
       return h('div', { class: 'card' }, h('b', null, tl(p.name)), h('small', null, t(`state.${stateKey(p.id)}`)),
         h('select', { 'aria-label': tl(p.name), onchange: (e) => { if (!run(sim.fitItem(p.id, e.target.value || null)).ok) e.target.value = cur; } },
           h('option', { value: '', selected: !cur }, t('inv.noItem')),
-          itemsForSlot(p.slot.type).map((i) => h('option', { value: i.id, selected: i.id === cur }, `${tl(i.name)} — ${t(`cls.${i.status}`)}`))));
+          itemsForSlot(p.slot.type, app.model.id).map((i) => h('option', { value: i.id, selected: i.id === cur }, `${tl(i.name)} — ${t(`cls.${i.status}`)}`))));
     }),
   ];
 }

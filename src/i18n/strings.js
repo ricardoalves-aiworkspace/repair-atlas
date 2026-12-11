@@ -2,7 +2,7 @@
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.8 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.8 · open source (MIT) · educational simulation', 'Repair Atlas 0.8 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.9 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.9 · open source (MIT) · educational simulation', 'Repair Atlas 0.9 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
 
   'catalog.search': ['Buscar fabricante, modelo ou código…', 'Search manufacturer, model or code…', 'Chercher fabricant, modèle ou code…'],
@@ -190,6 +190,7 @@ export const STR = {
   'why.noFirmware': ['O Setup só abre com o equipamento ligado, com POST concluído e imagem na tela.', 'Setup only opens with the machine on, POST complete and an image on screen.', 'Le Setup ne s’ouvre que machine allumée, POST terminé et image à l’écran.'],
   'why.driveNotDetected': ['O firmware não detecta esta unidade.', 'The firmware does not detect this drive.', 'Le micrologiciel ne détecte pas ce disque.'],
   'why.mustRemoveFirst': ['{part} ainda está instalado(a). Remova para trocar a peça na bancada.', '{part} is still installed. Remove it to swap the part on the bench.', '{part} est encore installé(e). Retirez pour échanger la pièce sur l’établi.'],
+  'why.notForModel': ['A lista oficial de peças indica, para este modelo, outro número de peça. O simulador só oferece as peças listadas para ele.', 'The official parts list names a different part number for this model. The simulator only offers the parts listed for it.', 'La liste officielle des pièces indique une autre référence pour ce modèle. Le simulateur ne propose que les pièces listées pour lui.'],
   'why.wrongSlot': ['Esta peça é de outro tipo de slot.', 'This part belongs to another kind of slot.', 'Cette pièce correspond à un autre type d’emplacement.'],
   'why.pasteNotClean': ['Limpe a pasta antiga antes de aplicar a nova.', 'Clean off the old paste before applying new paste.', 'Nettoyez l’ancienne pâte avant d’en appliquer de la neuve.'],
   'why.nothingToUndo': ['Não há ação para desfazer.', 'There is nothing to undo.', 'Rien à annuler.'],

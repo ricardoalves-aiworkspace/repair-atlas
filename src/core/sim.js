@@ -298,6 +298,7 @@ export class Sim {
     if (!this.isOut(partId)) return no('mustRemoveFirst', partId);
     const item = itemId ? this.items[itemId] : null;
     if (itemId && (!item || item.slot !== p.slot.type)) return no('wrongSlot', partId);
+    if (item?.models && !item.models.includes(this.model.id)) return no('notForModel', partId);
     return this.commit({ type: itemId ? 'fit' : 'unfit', part: partId, item: itemId }, (st) => {
       st.fitted[partId] = itemId ? this.newInstance(itemId) : null;
     });

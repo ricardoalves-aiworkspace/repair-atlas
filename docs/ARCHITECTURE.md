@@ -61,7 +61,15 @@ qual vive (`frame`) e de que lado é acessível (`access`).
   manutenção, defeitos de diagnóstico e fontes.
 - **`models/<id>.parts.js`**: geometria e a lista de peças com suas relações.
 - **`items.js`**: peças de reposição que cabem em um slot (memórias, SSDs, placas Wi-Fi), com formato,
-  encaixe e classificação de compatibilidade.
+  encaixe e classificação de compatibilidade. `models: [id]` (opcional) restringe a peça aos modelos
+  cuja lista oficial a cita: `itemsForSlot(tipo, modelId)` só a oferece a eles e `Sim.fitItem` a recusa
+  nos outros com `notForModel`. Sem `models`, a peça é genérica.
+- **Chassis compartilhados**: quando o fabricante publica um único guia para dois modelos, as peças vêm
+  de uma função construtora com opções (`surface-laptop-135.parts.js` → `buildSurfaceLaptop135({ label,
+  battery, rssdShape, wlanLabel })`) e o texto comum de um módulo `*.shared.js` (informações, notas,
+  procedimentos, defeitos parametrizados, Master Eggs com opções). Cada modelo mantém suas próprias
+  fontes: toda chave citada no módulo comum precisa existir no `sources` de cada modelo (o teste de
+  dados verifica).
 
 ### `src/i18n` e `src/ui`
 

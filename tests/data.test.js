@@ -165,7 +165,25 @@ test('search: manufacturer, model, product code and variant code', () => {
 test('search: a variant code pins that variant and never merges variants', () => {
   const a = searchCatalog('A50-J-13W');
   assert.equal(a.length, 1); assert.equal(a[0].variant?.id, 'a50j-13w');
-  const b = searchCatalog('1873');
-  assert.equal(b.length, 1); assert.equal(b[0].model.id, 'microsoft-surface-laptop-3'); assert.equal(b[0].variant?.id, 'sl3-15-amd');
+  const b = searchCatalog('1867');
+  assert.equal(b.length, 1); assert.equal(b[0].model.id, 'microsoft-surface-laptop-3'); assert.equal(b[0].variant?.id, 'sl3-1867');
+  // the 15" codes still find the model (its sheet says the 15" is not simulated) but pin no variant
+  const c = searchCatalog('1873');
+  assert.equal(c.length, 1); assert.equal(c[0].model.id, 'microsoft-surface-laptop-3'); assert.equal(c[0].variant, null);
   assert.equal(searchCatalog('dynabook')[0].variant, null);
+});
+
+test('items: every part a model fits (factory, Master Egg, fault) exists and is offered for that model', () => {
+  for (const m of modeled) {
+    const used = [];
+    for (const v of m.variants) for (const it of Object.values(v.fitted || {})) if (it) used.push([`variant ${v.id}`, it]);
+    for (const e of m.eggs || []) if (e.try?.item) used.push([`egg ${e.id}`, e.try.item]);
+    for (const f of m.faults || []) for (const it of Object.values(f.apply?.fitted || {})) if (it) used.push([`fault ${f.id}`, it]);
+    for (const [where, id] of used) {
+      const item = ITEMS[id];
+      assert.ok(item, `${m.id} ${where}: unknown item ${id}`);
+      assert.ok(!item.models || item.models.includes(m.id), `${m.id} ${where}: ${id} is scoped to ${item.models}`);
+    }
+  }
+  for (const item of Object.values(ITEMS)) for (const id of item.models || []) assert.ok(getModel(id), `${item.id}: unknown model ${id}`);
 });
