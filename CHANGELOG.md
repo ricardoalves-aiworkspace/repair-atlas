@@ -1,5 +1,49 @@
 # Histórico de alterações
 
+## 0.16 — 2026-12-11
+
+### Novo
+
+- **Apple MacBook Air 13" (M3, 2024, Mac15,12)** em 3D interativo, com simulação. 135 peças (81 parafusos),
+  2 configurações da Apple ("M3 · 16 GB · 256 GB" com GPU de 8 núcleos; "M3 · 16 GB · 512 GB" com GPU de
+  10 núcleos), 9 procedimentos, 8 defeitos, 7 Master Eggs, 12 observações. Ordem, pré-requisitos, chaves,
+  torques e números de peça dos parafusos vêm do **manual de reparo oficial da Apple** (Self Service Repair,
+  edição online); especificações, da página técnica da Apple. Resumido com palavras próprias e vinculado.
+  Tela de inicialização genérica ("Startup Options", segurar o botão liga), sem logotipo.
+- Primeiro equipamento **sem ventilador**: sem leitura de ventilador, sem limpeza e sem pasta térmica; o
+  dissipador é fixo e sai com a placa lógica.
+- Primeiro Mac com fonte oficial do fabricante. Bateria que sai **sem tirar a placa lógica**; Touch ID
+  (o botão liga) que só sai depois da placa; teclado que faz parte da carcaça superior; peças trocadas em
+  par como o manual pede (alto-falantes; tela com sensor de ângulo; placa lógica com Touch ID).
+
+### Alterado
+
+- A linha de memória soldada aceita texto traduzido ("memória unificada" / "unified memory" / "mémoire
+  unifiée"), no sistema simulado e na tela de setup.
+- O cartão de pasta térmica na Manutenção só aparece quando o dissipador pode sair. Antes ele aparecia
+  também nos Surface Laptop 3/4 e no MacBook Pro 2019, onde o dissipador é fixo e o botão não levava a nada.
+
+### Testes
+
+- `npm test`: **169/169** (12 novos do Air: boot de fábrica, contagem dos parafusos por número de peça,
+  isolamento pelo cabo flex da bateria, bateria sem tirar a placa, parafuso do meio da cobertura da tela
+  primeiro, pré-requisitos da tela, Touch ID depois da placa e Mac que não liga sem ele, peças soldadas e
+  fixas, desmontagem e remontagem completas, planejador em todas as peças, todos os procedimentos, 8 defeitos).
+- Navegador (painel do app): busca "air m3" e "macbook air", tampa aberta com a fileira de funções,
+  desmontagem completa automática (129 de 129) com tudo na bancada, remontagem com teste (sistema carregado:
+  M3 8C/8C, 16 GB de memória unificada soldada, SSD soldado, Wi-Fi 6E com 2/2 antenas), tela "Startup
+  Options" genérica, Manutenção com 9 procedimentos e sem cartão de pasta, troca da bateria até o fim.
+
+### Não testado / limites
+
+- As posições internas são aproximadas; o comprimento dos parafusos aparece só nas imagens do manual e não é
+  afirmado.
+- Onde se ligam os cabos da placa de áudio, do sensor de ângulo e do Touch ID não está escrito no manual
+  (marcados como aproximados).
+- O Assistente de Reparo (configuração das peças depois da troca), que o manual pede, não é simulado: ele
+  aparece nas observações, nos Master Eggs e nos procedimentos.
+- Configurações de 8 e 24 GB e o modelo de 15" não são modelados.
+
 ## 0.15 — 2026-12-11
 
 ### Novo

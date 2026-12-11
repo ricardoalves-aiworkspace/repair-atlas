@@ -17,7 +17,7 @@ function hwLines(view) {
   const lines = [];
   lines.push([t('hw.cpu'), hw.cpu]);
   lines.push([t('hw.gpu'), hw.gpu || '—']);
-  lines.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${hw.ramType} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
+  lines.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${tl(hw.ramType)} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
   hw.ram.forEach((m, i) => lines.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
   hw.storage.forEach((d) => lines.push([t('hw.storage'), d.detected ? `${tl(d.builtIn ? d.label : items[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
   lines.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);

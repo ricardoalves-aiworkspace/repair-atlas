@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.15** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.16** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -18,6 +18,7 @@ Versão atual: **0.15** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Apple MacBook Pro 16" (2019, A2141) | **3D interativo** (134 peças, 2 configurações básicas) — primeiro Mac: memória, SSD, processador e GPU soldados, bateria colada, fontes comunitárias (iFixit) |
 | Lenovo ThinkPad T14 Gen 5 (Intel, 2024) | **3D interativo** (83 peças, 2 configurações de referência) — primeiro ThinkPad: teclado que sai por cima sem abrir a tampa, memória DDR5 em 2 slots, módulo térmico único, manual oficial da Lenovo |
 | Dell Latitude 5450 (14", 2024) | **3D interativo** (102 peças, 2 configurações de referência) — primeiro Dell: teclado que sai por dentro depois da placa-mãe, placa Wi-Fi removível, SSD M.2 2230, memória DDR5 cuja velocidade depende do processador, manual oficial da Dell |
+| Apple MacBook Air 13" (M3, 2024) | **3D interativo** (135 peças, 2 configurações da Apple) — segundo Mac e o primeiro com manual oficial da Apple: sem ventilador, chip, memória e SSD na placa lógica, bateria que sai sem tirar a placa, cada porta numa placa própria |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -79,6 +80,27 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### Apple MacBook Air 13" (M3, 2024)
+
+Ordem, pré-requisitos, chaves, torques e números de peça de cada parafuso vêm do **manual de reparo oficial
+da Apple** (Self Service Repair, edição online); especificações, da página técnica da Apple. Tudo resumido
+com palavras próprias e vinculado. Sem logotipo da Apple no 3D e na tela de inicialização (tela genérica
+"Startup Options": segurar o botão liga, como diz a página de suporte da Apple).
+
+- **Carcaça inferior:** 4 parafusos Pentalobe (cor do Mac) e 4 presilhas internas soltas com ventosa.
+- **Cabo flex da bateria** (cobertura com 2 × 3IP) é o isolamento, logo no começo, como no manual.
+- **Bateria sem tirar a placa lógica:** cabo do trackpad, 4 parafusos da bandeja (2 × 4IP, 2 × 3IP) e
+  4 tiras adesivas por estiramento. **Trackpad:** 10 × 5IP; desce pela carcaça com o Mac aberto.
+- **Tampas das dobradiças** (1 × 3IP cada) → **alto-falantes com antena** (cobertura, cabo flex, cabo
+  coaxial, 2 × 4IP e 1 × 5IP; o direito também pede a cobertura dos conectores da tela, cujo parafuso do
+  meio sai primeiro) → **placa de áudio** e **sensor de ângulo da tampa** (1 × 1IP).
+- **Placas das portas:** fita e cobertura de entrada/saída (4 × 3IP), duas placas USB-C (2 × 5IP cada) e
+  MagSafe 3 com cunha, atrás da dobradiça esquerda.
+- **Tela:** os dois alto-falantes fora, cabos da tela e da câmera, cabo do sensor de ângulo, 6 × 8IP.
+- **Placa lógica:** 9 cabos, 2 × 3IP do dissipador (que sai junto) e 7 × 5IP. Só depois dela sai o
+  **Touch ID**, que é o botão liga. O teclado faz parte da carcaça superior: trocar é tirar tudo.
+- Peças em par, como no manual: os dois alto-falantes; tela com sensor de ângulo; placa lógica com Touch ID.
 
 ### Dell Latitude 5450 (14", 2024)
 
@@ -243,8 +265,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-153 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos oito equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+169 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos nove equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -286,6 +308,11 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   todas as posições): a cor do segundo cabo de antena e o cabo do leitor de digitais ligado à placa do botão.
   O tamanho dos parafusos cativos não está no manual. O Modo de serviço não é simulado (o cabo da bateria
   faz o isolamento) e o simulador não pisca os códigos do LED de diagnóstico: eles estão nas observações.
+- **MacBook Air 13" M3 — confirmado** (131 das 135 peças) pelo manual oficial da Apple. **Aproximado** (4
+  peças e todas as posições): onde se ligam os cabos da placa de áudio, do sensor de ângulo e do Touch ID (o
+  manual não diz; a ordem dele indica que não é na placa lógica) e a "cobertura dos cabos flex da tela", que o
+  manual cita só no procedimento da tela. O comprimento dos parafusos aparece só nas imagens do manual, então
+  não é afirmado.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
   copiam o software da Dynabook, da Microsoft, da HP, da Apple, da Lenovo, nem o Windows ou o macOS.
 

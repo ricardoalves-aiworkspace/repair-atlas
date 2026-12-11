@@ -67,7 +67,7 @@ nesta pesquisa. Isso precisa ser conferido no manual de cada modelo antes de mod
    - A Dell (3º lugar) publica Owner's Manual e guias 3D oficiais: dois documentos para conferir um
      contra o outro.
    - O manual foi lido nas páginas HTML públicas da Dell, sem baixar o PDF.
-3. **Apple MacBook Air 13" M3.**
+3. **Apple MacBook Air 13" M3.** — **modelado na versão 0.16** (manual de reparo oficial, edição online).
    - Manual oficial detalhado, e a Apple é o único dos quatro maiores que cresceu no Q3 2026
      (segundo a TechInsights).
    - Quase tudo é soldado: serve para ensinar bloqueios e peças não substituíveis, não upgrades.

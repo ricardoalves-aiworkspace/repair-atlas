@@ -148,7 +148,9 @@ Surface Laptop 4:
 | `roles.wlanBuiltIn` | rótulo do Wi-Fi soldado na placa (sem slot) |
 | `roles.battConn`, `fans[].conn` | podem ser `null` quando não há conector acessível |
 | `isolation.rtcLoss` | `false` quando a fonte não indica perda de data e hora ao isolar |
-| `ramSoldered`, `ramType` | memória soldada: o sistema mostra o tipo e "conforme a configuração" |
+| `ramSoldered`, `ramType` | memória soldada: o sistema mostra o tipo e "conforme a configuração"; `ramType` pode ser texto traduzido (`L(...)`), como "memória unificada" no MacBook Air M3 |
+| `roles.fans: []` | equipamento sem ventilador (MacBook Air M3): sem leitura de ventilador nem limpeza |
+| `roles.heatsink` fixo | se o dissipador não pode sair (fixo, não documentado ou sem serviço), o painel não mostra os botões de pasta térmica |
 | `firmware.keyLabel`, `mainTab`, `bootTab` | tecla ou combinação de entrada no Setup e nomes das abas |
 
 ## Como adicionar um equipamento

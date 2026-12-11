@@ -467,7 +467,8 @@ function renderTabs() {
 
 function maintenanceButtons(id) {
   const sim = app.sim; const s = sim.state; const roles = R();
-  if (id === roles.cpu || id === roles.heatsink) {
+  // paste is reachable only when the heat sink can come off (not where it is fixed or undocumented)
+  if ((id === roles.cpu || id === roles.heatsink) && roles.heatsink && sim.isRemovable(roles.heatsink)) {
     return h('div', { class: 'card' }, h('b', null, t('maint.paste')), h('p', null, t(`paste.${s.thermal.paste}`)),
       h('div', { class: 'rowline' }, btn(t('step.act.cleanPaste'), () => run(sim.maintenance('cleanPaste')), { cls: 'small' }), btn(t('step.act.applyPaste'), () => run(sim.maintenance('applyPaste')), { cls: 'small' })));
   }
@@ -548,7 +549,7 @@ function renderSystem() {
   if (b?.on) {
     const hw = b.hw;
     rows.push([t('hw.cpu'), hw.cpu], [t('hw.gpu'), hw.gpu || '—']);
-    if (b.post) rows.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${hw.ramType} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
+    if (b.post) rows.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${tl(hw.ramType)} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
     hw.ram.forEach((m, i) => rows.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
     hw.storage.forEach((d) => rows.push([t('hw.storage'), d.detected ? `${tl(d.builtIn ? d.label : ITEMS[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
     if (hw.wlan) rows.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${hw.wlan.label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
