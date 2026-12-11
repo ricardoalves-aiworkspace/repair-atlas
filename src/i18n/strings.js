@@ -2,7 +2,7 @@
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.9 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.9 · open source (MIT) · educational simulation', 'Repair Atlas 0.9 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.10 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.10 · open source (MIT) · educational simulation', 'Repair Atlas 0.10 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
 
   'catalog.search': ['Buscar fabricante, modelo ou código…', 'Search manufacturer, model or code…', 'Chercher fabricant, modèle ou code…'],
@@ -53,6 +53,7 @@ export const STR = {
   'group.input': ['Entrada', 'Input', 'Saisie'],
   'group.audio': ['Áudio', 'Audio', 'Audio'],
   'group.display': ['Tela', 'Display', 'Écran'],
+  'group.camera': ['Câmeras', 'Cameras', 'Caméras'],
   'group.board': ['Placas', 'Boards', 'Cartes'],
 
   'kind.component': ['Componente', 'Component', 'Composant'],
@@ -191,6 +192,8 @@ export const STR = {
   'why.driveNotDetected': ['O firmware não detecta esta unidade.', 'The firmware does not detect this drive.', 'Le micrologiciel ne détecte pas ce disque.'],
   'why.mustRemoveFirst': ['{part} ainda está instalado(a). Remova para trocar a peça na bancada.', '{part} is still installed. Remove it to swap the part on the bench.', '{part} est encore installé(e). Retirez pour échanger la pièce sur l’établi.'],
   'why.notForModel': ['A lista oficial de peças indica, para este modelo, outro número de peça. O simulador só oferece as peças listadas para ele.', 'The official parts list names a different part number for this model. The simulator only offers the parts listed for it.', 'La liste officielle des pièces indique une autre référence pour ce modèle. Le simulateur ne propose que les pièces listées pour lui.'],
+  'why.noLid': ['Este equipamento é um tablet: não tem tampa para abrir ou fechar. A tela fica sempre voltada para você.', 'This device is a tablet: there is no lid to open or close. The screen always faces you.', 'Cet appareil est une tablette : il n’a pas de capot à ouvrir ou fermer. L’écran est toujours face à vous.'],
+  'why.needFirst': ['Antes, {part} precisa estar no lugar: o fabricante manda instalá-lo(a) primeiro.', 'First, {part} has to be in place: the manufacturer installs it before this step.', 'D’abord, {part} doit être en place : le fabricant l’installe avant cette étape.'],
   'why.wrongSlot': ['Esta peça é de outro tipo de slot.', 'This part belongs to another kind of slot.', 'Cette pièce correspond à un autre type d’emplacement.'],
   'why.pasteNotClean': ['Limpe a pasta antiga antes de aplicar a nova.', 'Clean off the old paste before applying new paste.', 'Nettoyez l’ancienne pâte avant d’en appliquer de la neuve.'],
   'why.nothingToUndo': ['Não há ação para desfazer.', 'There is nothing to undo.', 'Rien à annuler.'],
@@ -231,6 +234,7 @@ export const STR = {
   'bootd.noBootDevice': ['O POST passou, mas o firmware não encontrou nenhuma unidade de armazenamento.', 'POST passed, but the firmware found no storage drive.', 'Le POST a réussi, mais le micrologiciel n’a trouvé aucun disque.'],
   'bootd.noOS': ['O POST passou e o SSD foi detectado, mas ele está vazio. Restaure a imagem do sistema pelo Setup (aba Boot).', 'POST passed and the SSD was detected, but it is blank. Restore the system image from Setup (Boot tab).', 'Le POST a réussi et le SSD est détecté, mais il est vide. Restaurez l’image système depuis le Setup (onglet Boot).'],
 
+  'warn.cameraNotDetected': ['Câmera não detectada: o cabo flex de uma câmera está solto ou a câmera foi removida.', 'Camera not detected: a camera flex cable is loose or the camera was removed.', 'Caméra non détectée : la nappe d’une caméra est débranchée ou la caméra a été retirée.'],
   'warn.batteryMissing': ['Bateria ausente: funciona só na tomada.', 'Battery missing: runs on mains only.', 'Batterie absente : fonctionne uniquement sur secteur.'],
   'warn.batteryDisconnected': ['Bateria desconectada da placa.', 'Battery disconnected from the board.', 'Batterie débranchée de la carte.'],
   'warn.fanFault': ['Falha de ventilador: um conector está solto ou o conjunto foi removido. Risco de superaquecimento.', 'Fan fault: a connector is loose or the assembly is missing. Risk of overheating.', 'Défaut ventilateur : un connecteur est débranché ou l’ensemble manque. Risque de surchauffe.'],
@@ -256,7 +260,7 @@ export const STR = {
   'note.singleChannel': ['Um só módulo: canal único. Os gráficos são identificados como UHD; com dois módulos passam a Iris Xe.', 'Single module: single channel. Graphics are identified as UHD; with two modules they become Iris Xe.', 'Une seule barrette : simple canal. Les graphiques sont identifiés comme UHD ; avec deux barrettes, Iris Xe.'],
   'note.ramAboveOfficial': ['Total acima do máximo oficial (32 GB). O simulador mostra a capacidade, mas o resultado no equipamento real não é verificado.', 'Total above the official maximum (32 GB). The simulator shows the capacity, but the outcome on the real machine is unverified.', 'Total au-delà du maximum officiel (32 Go). Le simulateur affiche la capacité, mais le résultat réel n’est pas vérifié.'],
   'note.rtcReset': ['Data e hora foram zeradas: a bateria principal, que mantém o relógio, ficou desconectada.', 'Date and time were reset: the main battery, which keeps the clock, was disconnected.', 'Date et heure réinitialisées : la batterie principale, qui maintient l’horloge, a été débranchée.'],
-  'note.reusedConsumables': ['Foram recolocadas peças de uso único já removidas (pés adesivos ou parafusos). O fabricante orienta usar peças novas.', 'Single-use parts that had been removed were refitted (adhesive feet or screws). The manufacturer says to fit new ones.', 'Des pièces à usage unique déjà déposées ont été remontées (pieds adhésifs ou vis). Le fabricant demande d’en poser des neuves.'],
+  'note.reusedConsumables': ['Foram recolocadas peças de uso único já removidas (por exemplo pés adesivos, parafusos, adesivo da tela ou módulo térmico). O fabricante orienta usar peças novas.', 'Single-use parts that had been removed were refitted (for example adhesive feet, screws, display adhesive or thermal module). The manufacturer says to fit new ones.', 'Des pièces à usage unique déjà déposées ont été remontées (par exemple pieds adhésifs, vis, adhésif d’écran ou module thermique). Le fabricant demande d’en poser des neuves.'],
   'note.wlanUnverified': ['Placa Wi-Fi não original: o simulador a considera funcional, mas não há teste publicado neste modelo.', 'Non-stock Wi-Fi card: the simulator treats it as working, but no test is published for this model.', 'Carte Wi-Fi non d’origine : le simulateur la considère fonctionnelle, mais aucun test n’est publié pour ce modèle.'],
 
   'hw.cpu': ['Processador', 'Processor', 'Processeur'],

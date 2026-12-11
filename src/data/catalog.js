@@ -5,11 +5,11 @@
 //   'modeled'   — 3D geometry, parts, dependencies and simulation data are present
 //   'datasheet' — verified reference data only (specs, variants, service notes, Master Eggs, sources)
 import tecra from './models/tecra-a50-j.js';
-import surface from './models/surface.js';
 import surfaceLaptop4 from './models/surface-laptop-4.js';
 import surfaceLaptop3 from './models/surface-laptop-3.js';
+import surfacePro9 from './models/surface-pro-9.js';
 
-export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, ...surface];
+export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, surfacePro9];
 
 export const getModel = (id) => MODELS.find((m) => m.id === id) || null;
 

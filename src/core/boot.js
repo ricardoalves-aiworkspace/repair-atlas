@@ -24,6 +24,8 @@ export function evaluateBoot(sim) {
 
   // ---- power path ----
   if (!present(R.board)) return fail('noBoard', { on: false, post: false, video: false });
+  // the power button itself lives on a removable board (Surface Pro button PCB): without it, pressing does nothing
+  for (const b of R.powerButton || []) if (!present(b)) return fail('noPower', { on: false, post: false, video: false, gate: b });
   // parts without which nothing in the machine receives power (e.g. Surface rSSD, which also breaks the battery path)
   for (const gate of R.powerGate || []) if (!present(gate)) return fail('noPower', { on: false, post: false, video: false, gate });
   const ac = state.power.charger && (!R.dcin || (present(R.dcin) && (!R.dcinConn || present(R.dcinConn))));
@@ -92,6 +94,7 @@ export function evaluateBoot(sim) {
   if (state.rtcLost) res.notes.push('rtcReset');
   if (R.touchpad && (!present(R.touchpad) || (R.touchpadConn && !present(R.touchpadConn)))) res.warnings.push('touchpadNotDetected');
   if (R.rtc && (!present(R.rtc) || (R.rtcConn && !present(R.rtcConn)))) res.warnings.push('rtcLost');
+  if ((R.cameras || []).some((c) => !present(c.part) || (c.conn && !present(c.conn)))) res.warnings.push('cameraNotDetected');
 
   // ---- wireless / audio ----
   const wlanItem = R.wlan ? sim.itemOf(R.wlan) : null;
@@ -131,5 +134,5 @@ export function evaluateBoot(sim) {
 /** Warning codes that keep a diagnostic scenario "unsolved" are all of them; notes are informational only. */
 export const BOOT_CODES = ['noBoard', 'noPower', 'thermalTrip', 'noRam', 'ramUnseated', 'ramFault', 'noBootDevice', 'noOS', 'os'];
 export const BOOT_WARNINGS = ['batteryMissing', 'batteryDisconnected', 'fanFault', 'noPaste', 'pasteDisturbed', 'dust', 'ramUnseated', 'ramFault',
-  'noInternalDisplay', 'keyboardNotDetected', 'backlightDisconnected', 'ioBoardMissing', 'touchpadNotDetected', 'rtcLost', 'wlanMissing', 'wlanUnsupported', 'antennaDisconnected', 'speakerFault', 'ssdLoose', 'ssdUnsupported'];
+  'noInternalDisplay', 'keyboardNotDetected', 'backlightDisconnected', 'ioBoardMissing', 'touchpadNotDetected', 'rtcLost', 'cameraNotDetected', 'wlanMissing', 'wlanUnsupported', 'antennaDisconnected', 'speakerFault', 'ssdLoose', 'ssdUnsupported'];
 export const BOOT_NOTES = ['ramSpeedLimited', 'singleChannel', 'ramAboveOfficial', 'rtcReset', 'wlanUnverified', 'reusedConsumables'];

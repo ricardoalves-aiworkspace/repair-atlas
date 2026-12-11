@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.9** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.10** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -14,11 +14,10 @@ Versão atual: **0.9** · Licença: MIT · Idiomas: português (Brasil), inglês
 | Dynabook Tecra A50-J | **3D interativo completo** (69 peças, 3 variantes) |
 | Microsoft Surface Laptop 3 13,5" (1867, 1868) | **3D interativo** (37 peças, 2 variantes) |
 | Microsoft Surface Laptop 4 13,5" (1950, 1951, 1958, 1959) | **3D interativo** (37 peças, 4 variantes) |
-| Microsoft Surface Pro 9 | Ficha técnica verificada — 3D ainda não modelado |
+| Microsoft Surface Pro 9 (Intel, 2038) | **3D interativo** (83 peças, 1 variante) — primeiro tablet |
 
-O Surface Pro 9 aparece na busca e tem variantes, especificações, particularidades e Master Eggs com
-fonte, mas **não tem modelo 3D nem simulação**. A interface diz isso em vez de mostrar um laptop genérico.
-Os Surface Laptop 3 e 4 de 15" também não estão modelados (têm placa e chassi diferentes); a busca pelos
+Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
+ficha diz que não são simulados. Os Surface Laptop 3 e 4 de 15" também não estão modelados (têm placa e chassi diferentes); a busca pelos
 códigos 1872/1873 abre o Laptop 3 de 13,5", cuja ficha diz que o de 15" não é simulado.
 
 ### Dynabook Tecra A50-J
@@ -77,6 +76,31 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
 
+### Microsoft Surface Pro 9 (Intel) e a família Surface Pro
+
+Primeiro tablet do simulador. Não há tampa: o botão "Abrir tela" e a vista "Teclado" não aparecem, e
+qualquer comando de tampa é recusado com explicação (`noLid`). A ordem segue o guia oficial do Pro 9:
+
+- **Tela para baixo:** abrir o kickstand a ~90° → tampa do rSSD (sem ferramenta) → parafuso 3IP → rSSD.
+  O kickstand sai com 1 parafuso por dobradiça (parafusos novos com Loctite na volta).
+- **Tela para cima:** a tela é **colada**. Exige o rSSD fora; cortar o adesivo (peça de uso único), levantar
+  pela borda de cima, tirar a tampa de blindagem (uso único) e soltar o cabo flex. Na volta, a blindagem
+  precisa estar no lugar **antes** de colar (`needFirst`). Com a tela levantada o tablet não pode ser virado.
+- **Interior:** Surflink (2 parafusos) → módulo térmico + ventilador (14 parafusos; módulo e parafusos novos
+  em cada reparo) → conector da bateria (o único ponto de isolamento) → bateria (8 × 4IP + 1 × 3IP, nunca
+  reutilizar). Alto-falantes (3 + 2), deck Wi-Fi (6 parafusos, 3 cabos) e, depois dele, as câmeras;
+  placa dos botões (2 parafusos) → clipes → botões; placa-mãe (5 parafusos, 2 antenas).
+- Novos avisos de boot: botões ausentes = não liga; câmera solta = `cameraNotDetected`.
+
+**A pergunta "os outros Surface Pro são iguais?"** — conferida nos guias oficiais: Pro 8, Pro X, Pro 9,
+Pro 10 e Pro 11 **começam igual** (kickstand, tampa, rSSD, tela colada), mas o **interior muda a cada
+geração**: o Pro 10/11 tira os botões antes do módulo térmico e permite reutilizá-lo; o Pro 8 tem
+12 parafusos no térmico e a tampa abre com ferramenta de SIM; o Pro X só publica rSSD, kickstand e tela
+(descolada à mão); o Pro 9 5G troca o deck Wi-Fi por um deck de câmeras. O **Pro 12"** é outra arquitetura
+(sem rSSD, USB-C no lugar do Surface Connect). Por isso o 3D e as regras vêm de um **construtor genérico**
+(`buildSurfacePro`): cada modelo entra com os módulos, parafusos e pré-requisitos do seu próprio guia.
+Hoje só o Pro 9 (Intel) está catalogado; os outros entram quando cada um tiver seus dados verificados.
+
 ## Como executar
 
 Não há etapa de build. É preciso apenas um servidor de arquivos estáticos (módulos ES não carregam de
@@ -103,8 +127,8 @@ O resultado fica em `dist/repair-atlas.html` (cerca de 0,9 MB, sem requisições
 npm test
 ```
 
-70 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos três equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+84 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos quatro equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 

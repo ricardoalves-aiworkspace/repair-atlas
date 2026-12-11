@@ -1,5 +1,55 @@
 # Histórico de alterações
 
+## 0.10 — 2026-12-11
+
+### Novo
+
+- **Microsoft Surface Pro 9 (Intel, modelo 2038)** em 3D interativo, com simulação: o primeiro tablet.
+  83 peças (48 parafusos), ordem, quantidades, chaves (3IP / 4IP / 5IP), números de peça e peças de uso
+  único do guia oficial e da lista de peças do Pro 9. 5 procedimentos, 5 defeitos, 8 Master Eggs. A ficha
+  de dados do Pro 9 (sem 3D) foi substituída pelo modelo; `src/data/models/surface.js` foi removido.
+- **Construtor genérico da família Surface Pro** (`buildSurfacePro`): kickstand, tampa, rSSD e tela colada
+  são comuns; o interior vem de `spec.modules` (módulos, parafusos, blindagens, cabos e pré-requisitos por
+  geração). Um teste monta uma especificação no formato do Pro 10/11 para provar que outra ordem é só dado.
+- **Formato tablet** no núcleo (`system.form: 'tablet'` → `Sim.hasLid = false`): comandos de tampa
+  recusados com `noLid`; ligar e virar sem tampa; tela levantada impede virar; sem botão "Abrir tela" nem
+  vista "Teclado"; vista "Tela" de cima.
+- Regras novas: `fit[].code` (código de recusa próprio; `needFirst` = "esta peça entra antes"); papéis de
+  boot `powerButton` (sem a placa dos botões, nada liga) e `cameras` (aviso `cameraNotDetected`); trocar um
+  módulo de uso único que carrega a interface térmica (`replaceConsumable`) deixa a pasta "nova".
+- Construtores 3D `tabletDisplay`, `kickstand` e `thermalModule`; heat pipes com altura configurável; grupo
+  de peças "Câmeras".
+- rSSD do Pro 9 (TGB / TGI / TH1 / TH8-00001) restritos ao modelo.
+
+### Corrigido
+
+- A nota de peças de uso único reutilizadas citava só "pés e parafusos"; agora é genérica.
+
+### Pesquisa (guias oficiais da Microsoft)
+
+- Pro 8, Pro X, Pro 9, Pro 10 e Pro 11 compartilham a parte da frente do procedimento; o interior difere a
+  cada geração. O Pro 12" (2025) é outra arquitetura (sem rSSD, USB-C no lugar do Surface Connect). O Pro 9
+  5G (1996 / 1997) tem guia e interior próprios. Só o Pro 9 Intel está catalogado.
+- Contradições no próprio guia do Pro 9, registradas na ficha: bateria "nove parafusos" na remoção × 8 + 1
+  na instalação e na lista (o simulador usa 8 + 1); parafuso do rSSD "reutilizado" na remoção × "novo" na
+  instalação (o simulador permite reutilizar).
+
+### Testes
+
+- `npm test`: **84/84** (14 novos: 10 do Pro 9 e da família, 4 de integridade do novo modelo).
+- Navegador (painel do app): Pro 9 carrega (83 peças); botões de tampa e vista "Teclado" ocultos;
+  desmontagem completa pela interface (80 de 80 itens, 82 passos) e remontagem + teste (83 passos) →
+  Windows inicia, com o aviso de pasta térmica e a nota de peças de uso único reutilizadas, como o guia
+  manda; sem erros no console. Neste teste a janela não estava desenhando quadros, então as animações
+  rodaram com o relógio das animações avançado à mão; o resultado do 3D foi conferido por capturas de tela.
+
+### Não testado / limites
+
+- Animação em tempo real do Pro 9 com a janela visível; layouts de 768 e 375 px.
+- Posições internas aproximadas; SDT (preparação da tela e da bateria) explicado, não simulado.
+- Cabos flex das câmeras: soltá-los com o deck Wi-Fi no lugar é aproximação do simulador; para tirar a
+  placa-mãe o simulador exige soltar todos os cabos ligados a ela (o procedimento oficial não lista).
+
 ## 0.9 — 2026-12-11
 
 ### Novo

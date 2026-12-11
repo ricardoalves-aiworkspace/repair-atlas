@@ -12,7 +12,7 @@ import { h, clear, $, sleep } from './ui/dom.js';
 export const MODES = ['free', 'guided', 'upgrade', 'maintenance', 'diagnostic', 'teardown'];
 export const TABS = ['details', 'inventory', 'history', 'system', 'eggs', 'sheet'];
 export const VIEWS = ['persp', 'top', 'front', 'back', 'left', 'right', 'keyboard', 'screen', 'bench'];
-export const GROUPS = ['enclosure', 'power', 'memory', 'storage', 'wireless', 'cooling', 'input', 'audio', 'display', 'board'];
+export const GROUPS = ['enclosure', 'power', 'memory', 'storage', 'wireless', 'cooling', 'input', 'audio', 'display', 'camera', 'board'];
 export const EGG_CLASSES = ['official', 'validated', 'conditional', 'experimental', 'incompatible'];
 const SPEEDS = [0.5, 1, 2, 4];
 const BOOT_LOGO_MS = 1300;
@@ -138,7 +138,7 @@ function onSimChange(ev) {
   const sim = app.sim;
   if (ev.type === 'powerOn' && sim.state.power.on) { app.bootUntil = performance.now() + BOOT_LOGO_MS; setTimeout(redrawScreen, BOOT_LOGO_MS + 30); }
   if (ev.type === 'powerOn') { app.tab = 'system'; app.fwTab = 0; }
-  if (ev.type === 'powerOn' && sim.state.power.on && sim.state.lidOpen && app.scene.autoFocus) app.scene.queue.then(() => app.scene.setView('screen'));
+  if (ev.type === 'powerOn' && sim.state.power.on && (sim.state.lidOpen || !sim.hasLid) && app.scene.autoFocus) app.scene.queue.then(() => app.scene.setView('screen'));
   if (ev.type === 'reset') { app.typed = ''; app.solvedShown = false; app.hintShown = false; }
   app.scene.sync();
   if (sim.state.scenario && !app.solvedShown && sim.scenarioSolved()) {
@@ -219,7 +219,7 @@ function onPick(hit) {
   }
   app.selected = hit.id; app.sub = null; app.tab = 'details';
   if (!sim.isRemovable(hit.id)) { const c = sim.canRemove(hit.id); renderAll(); if (sim.part(hit.id).soldered) run(c); return; }
-  if (hit.id === R().display && sim.isIn(hit.id) && !sim.canRemove(hit.id).ok) { if (!run(sim.setLid(!sim.state.lidOpen)).ok) renderAll(); return; }
+  if (sim.hasLid && hit.id === R().display && sim.isIn(hit.id) && !sim.canRemove(hit.id).ok) { if (!run(sim.setLid(!sim.state.lidOpen)).ok) renderAll(); return; }
   if (!run(sim.toggle(hit.id)).ok) renderAll();
 }
 
@@ -399,10 +399,10 @@ function renderToolbar() {
   const sim = app.sim; const s = sim.state;
   clear(el,
     h('div', { class: 'group' }, h('select', { id: 'viewSel', title: t('tool.view'), 'aria-label': t('tool.view'), onchange: (e) => { app.scene.setView(e.target.value); e.target.selectedIndex = 0; } },
-      h('option', { value: '' }, t('tool.view')), VIEWS.map((v) => h('option', { value: v }, t(`view.${v}`)))),
+      h('option', { value: '' }, t('tool.view')), VIEWS.filter((v) => sim.hasLid || v !== 'keyboard').map((v) => h('option', { value: v }, t(`view.${v}`)))),
     btn('−', () => app.scene.zoomBy(1.25), { title: t('tool.zoomOut'), cls: 'sq' }), btn('+', () => app.scene.zoomBy(0.8), { title: t('tool.zoomIn'), cls: 'sq' })),
     h('div', { class: 'group' },
-      btn(t(s.lidOpen ? 'tool.closeLid' : 'tool.openLid'), () => run(sim.setLid(!s.lidOpen))),
+      sim.hasLid && btn(t(s.lidOpen ? 'tool.closeLid' : 'tool.openLid'), () => run(sim.setLid(!s.lidOpen))),
       btn(t(s.flipped ? 'tool.unflip' : 'tool.flip'), () => run(sim.flip())),
       btn(t(s.power.charger ? 'tool.unplug' : 'tool.plug'), () => run(sim.setCharger(!s.power.charger)), { cls: s.power.charger ? 'lit' : '' }),
       btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: s.power.on ? 'lit' : '' })),
@@ -562,7 +562,7 @@ function renderSystem() {
       btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: 'small primary' }),
       btn(t(s.power.firmware ? 'fw.exit' : 'fw.enter', { key: fwKey() }), () => run(sim.setFirmware(!s.power.firmware)), { cls: 'small', disabled: !fwOk }),
       btn(t('fw.restore'), restoreOS, { cls: 'small', disabled: !fwOk || !b.hw.storage.some((d) => d.detected && !d.os) }),
-      btn(t('view.keyboard'), () => app.scene.setView('keyboard'), { cls: 'small' })),
+      app.sim.hasLid && btn(t('view.keyboard'), () => app.scene.setView('keyboard'), { cls: 'small' })),
     rows.length > 0 && h('table', null, rows.map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))),
     b?.warnings.length > 0 && [h('h4', null, t('sys.warnings')), h('ul', { class: 'warns' }, b.warnings.map((w) => h('li', null, t(`warn.${w}`))))],
     b?.notes.length > 0 && [h('h4', null, t('sys.notes')), h('ul', { class: 'notes' }, b.notes.map((n) => h('li', null, t(`note.${n}`))))],

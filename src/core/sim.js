@@ -15,6 +15,8 @@
 //   lidOpen   : (top access) the lid must be open — e.g. a keyboard deck lifted from above
 //   consumable: the manufacturer says to fit a NEW one after removal (feet, some screws);
 //               refitting the removed one is allowed but recorded (state.used) and reported as a note
+//   fit[].code: optional refusal code for a fit rule (default 'collision'); 'needFirst' = "that part goes in first"
+// model.system.form = 'tablet': no lid (the screen always faces the user); setLid is refused with 'noLid'.
 
 import { evaluateBoot } from './boot.js';
 
@@ -43,6 +45,7 @@ export class Sim {
     this.redoStack = [];
     this.log = [];
     this.seq = 0;
+    this.hasLid = model.system.form !== 'tablet';
     this.state = this.freshState(model.variants[0].id);
   }
 
@@ -113,6 +116,7 @@ export class Sim {
     if (p.access === 'bottom' && !this.state.flipped) return no('needFlip');
     if (p.access === 'top') {
       if (this.state.flipped) return no('needUpright');
+      if (!this.hasLid) return null;
       if (p.lidClosed && this.state.lidOpen) return no('needLidClosed');
       const display = this.model.system.roles.display;
       if (p.lidOpen && !this.state.lidOpen && !(display && this.isOut(display))) return no('needLidOpen');
@@ -153,7 +157,7 @@ export class Sim {
       if (!p.slot.forms.includes(item.form)) return no('mechanical', id, { item: item.id });
     }
     for (const rule of p.fit || []) {
-      if (rule.when.every(([pid, st]) => (st === 'in' ? this.isIn(pid) : this.isOut(pid)))) return no('collision', rule.part, { rule: rule.id });
+      if (rule.when.every(([pid, st]) => (st === 'in' ? this.isIn(pid) : this.isOut(pid)))) return no(rule.code || 'collision', rule.part, { rule: rule.id });
     }
     if (!ignoreOrientation) { const o = this.orientationCheck(p); if (o) return o; }
     return ok;
@@ -182,7 +186,7 @@ export class Sim {
       const iso = this.model.system.isolation;
       if ((id === iso.connector || id === iso.battery) && iso.rtcLoss !== false) s.rtcLost = true;
       if (p.consumable) { s.used = s.used || {}; s.used[id] = true; }
-      if (id === this.model.system.roles.display) s.lidOpen = false; // no lid left to be open or closed
+      if (this.hasLid && id === this.model.system.roles.display) s.lidOpen = false; // no lid left to be open or closed
       if (p.thermalInterface && s.thermal.paste !== 'none') s.thermal.paste = s.thermal.paste === 'clean' ? 'clean' : 'disturbed';
     });
   }
@@ -194,7 +198,7 @@ export class Sim {
     return this.commit({ type: 'install', part: id, kind: p.kind }, (s) => {
       delete s.out[id];
       for (const latch of p.seatLatch || []) s.out[latch] = true; // module goes in tilted; latches must be closed to seat it
-      if (id === this.model.system.roles.display && p.lidOpen) s.lidOpen = true; // refitted standing open (hinges at 90°)
+      if (this.hasLid && id === this.model.system.roles.display && p.lidOpen) s.lidOpen = true; // refitted standing open (hinges at 90°)
     });
   }
 
@@ -202,6 +206,7 @@ export class Sim {
 
   setLid(open) {
     const s = this.state;
+    if (!this.hasLid) return no('noLid');
     if (s.lidOpen === open) return no('noChange');
     const display = this.model.system.roles.display;
     if (display && this.isOut(display)) return no('displayMissing', display);
@@ -213,7 +218,8 @@ export class Sim {
     const s = this.state;
     if (s.lidOpen) return no('needLidClosed');
     if (s.power.on) return no('powerOn');
-    for (const p of this.model.parts) if (p.lidOpen && p.access === 'top' && p.kind === 'latch' && this.isOut(p.id) && this.isIn(p.retains)) return no('deckLifted', p.retains);
+    // a top-side latch that is "out" while its part is still fitted means something is lifted and loose (laptop deck, tablet display)
+    for (const p of this.model.parts) if ((p.lidOpen || !this.hasLid) && p.access === 'top' && p.kind === 'latch' && this.isOut(p.id) && this.isIn(p.retains)) return no('deckLifted', p.retains);
     if (s.power.charger) return no('chargerConnected');
     return this.commit({ type: s.flipped ? 'unflip' : 'flip' }, (st) => { st.flipped = !st.flipped; });
   }
@@ -243,7 +249,7 @@ export class Sim {
     }
     if (s.flipped) return no('needUpright');
     const display = this.model.system.roles.display;
-    if (!s.lidOpen && !(display && this.isOut(display))) return no('lidClosed');
+    if (this.hasLid && !s.lidOpen && !(display && this.isOut(display))) return no('lidClosed');
     const boot = evaluateBoot(this);
     return this.commit({ type: 'powerOn', result: boot.code }, (st) => {
       st.power.on = boot.on;
@@ -283,7 +289,8 @@ export class Sim {
     if (!p?.consumable) return no('fixed', partId);
     if (!this.isOut(partId)) return no('mustRemoveFirst', partId);
     if (!this.state.used?.[partId]) return no('noChange');
-    return this.commit({ type: 'newPart', part: partId }, (st) => { delete st.used[partId]; });
+    // a new module that carries its own thermal interface (Surface Pro thermal module) brings fresh TIM
+    return this.commit({ type: 'newPart', part: partId }, (st) => { delete st.used[partId]; if (p.thermalInterface) st.thermal.paste = 'fresh'; });
   }
 
   /** Consumables currently installed that were removed and refitted instead of replaced. */

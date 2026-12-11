@@ -70,6 +70,13 @@ qual vive (`frame`) e de que lado é acessível (`access`).
   procedimentos, defeitos parametrizados, Master Eggs com opções). Cada modelo mantém suas próprias
   fontes: toda chave citada no módulo comum precisa existir no `sources` de cada modelo (o teste de
   dados verifica).
+- **Família com interior variável (Surface Pro)**: `surface-pro.parts.js` → `buildSurfacePro(spec)`
+  monta a parte comum da família (kickstand com trava `ks_open`, tampa, rSSD, tela colada com adesivo
+  `disp_psa`, blindagem `disp_shield` e flex `disp_fpc`) e transforma `spec.modules` em peças: cada
+  módulo declara `after` (módulos que saem antes, segundo o guia), `screws` (grupos com chave, posição e
+  uso único), `covers` (blindagens/fitas que liberam os cabos) e `conns` (cabos ligados à placa).
+  `system.form = 'tablet'` desliga a tampa no núcleo (`Sim.hasLid`), no planejador, na cena e na
+  interface. `fit[].code = 'needFirst'` expressa "esta peça entra antes" (blindagem antes de colar).
 
 ### `src/i18n` e `src/ui`
 

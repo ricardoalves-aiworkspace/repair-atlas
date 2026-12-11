@@ -161,7 +161,8 @@ function heatsink(geo) {
     for (let i = 0; i < path.pts.length - 1; i++) {
       const [x0, z0] = path.pts[i]; const [x1, z1] = path.pts[i + 1];
       const len = Math.hypot(x1 - x0, z1 - z0);
-      const seg = rbox(len + path.w * 0.5, 2.2, path.w, 1.0, MAT.copper, (x0 + x1) / 2, 2.0, (z0 + z1) / 2);
+      const ph = path.h ?? 2.2; // flat heat pipes (tablets) pass a lower height
+      const seg = rbox(len + path.w * 0.5, ph, path.w, Math.min(1.0, ph / 2 - 0.05), MAT.copper, (x0 + x1) / 2, 0.9 + ph / 2, (z0 + z1) / 2);
       seg.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
       g.add(seg);
     }
@@ -513,6 +514,48 @@ function displayAssembly(geo, ctx) {
   return g;
 }
 
+// ---------- tablets (Surface Pro) ----------
+/**
+ * Bonded touch display of a tablet. Device frame, origin on the display's TOP edge (far from the user), glass face
+ * at local y = 0: the panel spans z ∈ [0, d] and y ∈ [-t, 0], so a negative rotation about X lifts the near edge
+ * like a book cover while the flex cable at the top edge stays plugged in. userData.screen is the lit panel.
+ */
+function tabletDisplay(geo, ctx) {
+  const { chassis: ch } = ctx.model.geometry; const { w, d, r } = ch; const t = geo.t;
+  const g = new THREE.Group();
+  g.add(flat(rrShape(w - 0.4, d - 0.4, r, 0, d / 2), t - 0.4, MAT.mylar, -t, 12));          // panel back + frame
+  g.add(flat(rrShape(w - 0.4, d - 0.4, r, 0, d / 2), 0.4, MAT.bezel, -0.4, 12));             // cover glass (black border)
+  const screenMat = new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.18, metalness: 0, emissive: 0x000000, specularIntensity: 0.7 });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(geo.screen.w, geo.screen.h), screenMat);
+  screen.rotation.x = -Math.PI / 2; screen.position.set(0, 0.02, d / 2 + (geo.screen.dz ?? 0));
+  screen.userData.sub = 'screen'; g.add(screen); g.userData.screen = screen;
+  const cam = cyl(1.4, 0.1, MAT.lens, 0, 0.03, geo.camInset, 16); cam.userData.sub = 'webcam'; cam.castShadow = false; g.add(cam);
+  // the FPC tail that stays plugged into the board while the panel is lifted
+  if (geo.fpc) g.add(box(geo.fpc.w, 0.2, geo.fpc.len, MAT.ribbon, geo.fpc.x, -t - 0.1, geo.fpc.z + geo.fpc.len / 2));
+  return g;
+}
+
+/** Kickstand: thin plate hinged on its top edge. Service (back) frame; origin on the hinge line, plate towards +Z. */
+function kickstand(geo, ctx) {
+  const { chassis: ch } = ctx.model.geometry;
+  const mat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.shell;
+  const g = group(flat(rrShape(geo.w, geo.len, 3, 0, geo.len / 2), geo.t, mat, 0, 10));
+  for (const x of geo.hinges) { const b = cyl(1.4, 14, MAT.steel, x, geo.t / 2, 0, 12); b.rotation.z = Math.PI / 2; g.add(b); }
+  if (geo.logo?.squares) {
+    const s = geo.logo.squares; const gap = s * 0.08;
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = box(s, 0.05, s, MAT.steel, dx * (s / 2 + gap / 2), geo.t + 0.03, geo.logo.z + dz * (s / 2 + gap / 2)); q.castShadow = false; g.add(q); }
+  }
+  return g;
+}
+
+/** Thermal module of a fanned tablet: copper plate + heat pipe + fins + blower, one service part. */
+function thermalModule(geo) {
+  const g = heatsink(geo);
+  const f = fan(geo.fan); f.position.set(geo.fan.x, geo.fan.y ?? 0, geo.fan.z); g.add(f);
+  g.userData.rotors = [f.userData.rotor]; g.userData.dusts = [f.userData.dust];
+  return g;
+}
+
 // ---------- bench props ----------
 export function screwTray(w = 150, d = 100) {
   const g = new THREE.Group();
@@ -538,7 +581,7 @@ export function chargerPlug(type) {
   return g;
 }
 
-export const BUILDERS = { bucket, cCover, foot, suction, screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly,
+export const BUILDERS = { bucket, cCover, foot, suction, screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly, tabletDisplay, kickstand, thermalModule,
   // opening pick (plectrum): the tool that releases the plastic latches of a cover
   plectrum: (geo) => group(flat(rrShape(geo.w, geo.d, Math.min(geo.w, geo.d) * 0.44, 0, 0), geo.h, MAT[geo.mat] || MAT.pick, 0, 14)),
   box: (geo) => group(rbox(geo.w, geo.h, geo.d, geo.r ?? 0.4, MAT[geo.mat] || MAT.plasticBlack, 0, geo.h / 2, 0)),

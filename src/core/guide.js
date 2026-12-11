@@ -75,6 +75,7 @@ export function stepToInstall(sim, id, depth = 0) {
     case 'hostMissing':
     case 'targetMissing':
       return stepToInstall(sim, c.part, depth + 1) || { kind: 'blocked', id, check: c };
+    case 'needFirst':
     case 'collision': {
       // something under this part is not seated: secure it first (close its latches / fit its screw)
       const rule = (sim.part(id).fit || []).find((r) => r.id === c.rule);
@@ -109,7 +110,7 @@ export function stepToBoot(sim) {
   if (s.power.on) return null;
   if (s.flipped) return toFlip(sim);
   const display = sim.model.system.roles.display;
-  if (!s.lidOpen && !(display && sim.isOut(display))) return sys('lidOpen');
+  if (sim.hasLid && !s.lidOpen && !(display && sim.isOut(display))) return sys('lidOpen');
   return sys('powerOn');
 }
 

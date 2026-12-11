@@ -498,6 +498,10 @@ export class AtlasScene {
       screen: { dir: [0, 0.36, 0.93], target: [0, 100, -55], span: W * 1.08, spanV: 330 },
       keyboard: { dir: [0, 0.74, 0.67], target: [0, g.baseH, 2], span: W * 1.06, spanV: D * 0.8 },
     };
+    if (this.sim && !this.sim.hasLid) { // tablet: the screen is the top face
+      views.screen = { dir: [0, 0.94, 0.34], target: [0, g.totalH, 0], span: W * 1.08, spanV: D * 1.1 };
+      views.keyboard = views.screen;
+    }
     const v = views[name] || views.persp;
     const dist = Math.max(v.span / (2 * Math.tan(fov.h)), v.spanV / (2 * Math.tan(fov.v)));
     const target = V(v.target);

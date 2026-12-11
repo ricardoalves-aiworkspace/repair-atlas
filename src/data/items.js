@@ -82,6 +82,7 @@ export const ITEMS = Object.fromEntries([
   // ---- Surface rSSD bay (M.2 2230 only). Microsoft lists a different part number per model: each set is scoped. ----
   ...[
     ['rssd-ms', 'microsoft-surface-laptop-4', [[128, '8LT-00002 (AMD)'], [256, '8LV-00002 (Intel) / 8LV-00003 (AMD)'], [512, '8LX-00002 (Intel) / 8LX-00003 (AMD)'], [1000, '8LU-00002 (Intel)']]],
+    ['rssd-sp9', 'microsoft-surface-pro-9', [[128, 'TGB-00001 / TIC-00001'], [256, 'TGI-00001 / TID-00001'], [512, 'TH1-00001 / TIF-00001'], [1000, 'TH8-00001 / TIG-00001']]],
     ['rssd-sl3', 'microsoft-surface-laptop-3', [[128, '8LT-00006'], [256, '8LV-00009'], [512, '8LX-00009'], [1000, '8LU-00005']]],
   ].flatMap(([prefix, model, list]) => list.map(([gb, pn]) => {
     const cap = gb >= 1000 ? '1 TB' : `${gb} GB`;
