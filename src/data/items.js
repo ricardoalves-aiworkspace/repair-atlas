@@ -14,6 +14,7 @@ const HP650 = 'hp-probook-650-g1';
 const T14G5 = 'lenovo-thinkpad-t14-gen5';
 const LAT5450 = 'dell-latitude-5450';
 const TECRA = 'dynabook-tecra-a50-j';
+const HP440 = 'hp-probook-440-g11';
 
 const ram = (id, sizeGB, speed, extra = {}) => ({
   id, slot: 'sodimm', form: 'ddr4-sodimm', sizeGB, speed, chips: sizeGB >= 16 ? 8 : 4,
@@ -178,18 +179,18 @@ export const ITEMS = Object.fromEntries([
   //      DDR5-5600 with Core Ultra, 5200 with 13th Gen Core, 64 GB). Generic modules described by their characteristics;
   //      no manufacturer part numbers. ----
   ...[8, 16, 32].map((gb) => ({
-    id: `ram-ddr5-${gb}g-5600`, models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5600, chips: gb >= 16 ? 8 : 4,
+    id: `ram-ddr5-${gb}g-5600`, models: gb === 32 ? [T14G5, LAT5450] : [T14G5, LAT5450, HP440], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5600, chips: gb >= 16 ? 8 : 4,
     label: `${gb}GB DDR5-5600`, spec: 'SO-DIMM 262-pin · 1.1 V', status: 'official',
     name: L(`SO-DIMM DDR5-5600 de ${gb} GB`, `${gb} GB DDR5-5600 SO-DIMM`, `SO-DIMM DDR5-5600 ${gb} Go`),
   })),
   {
-    id: 'ram-ddr5-16g-4800', models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 4800, chips: 8,
+    id: 'ram-ddr5-16g-4800', models: [T14G5, LAT5450, HP440], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 4800, chips: 8,
     label: '16GB DDR5-4800', spec: 'SO-DIMM 262-pin · 1.1 V', status: 'conditional',
     name: L('SO-DIMM DDR5-4800 de 16 GB', '16 GB DDR5-4800 SO-DIMM', 'SO-DIMM DDR5-4800 16 Go'),
     note: L('Encaixa e funciona, mas a memória passa a operar a 4800 MT/s, abaixo do máximo do equipamento.', 'Fits and works, but the memory then runs at 4800 MT/s, below the machine’s maximum.', 'Se monte et fonctionne, mais la mémoire tourne alors à 4800 MT/s, sous le maximum de la machine.'),
   },
   {
-    id: 'ram-ddr5-16g-faulty', models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 5600, chips: 8, faulty: true, status: 'diagnostic',
+    id: 'ram-ddr5-16g-faulty', models: [T14G5, LAT5450, HP440], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 5600, chips: 8, faulty: true, status: 'diagnostic',
     label: '16GB DDR5-5600 ⚠', spec: 'SO-DIMM 262-pin · 1.1 V',
     name: L('SO-DIMM DDR5 de 16 GB com defeito', 'Faulty 16 GB DDR5 SO-DIMM', 'SO-DIMM DDR5 16 Go défectueuse'),
     note: L('Módulo com defeito para exercícios de diagnóstico: impede o POST.', 'Defective module for diagnostic exercises: prevents POST.', 'Barrette défectueuse pour exercices de diagnostic : empêche le POST.'),
@@ -207,7 +208,7 @@ export const ITEMS = Object.fromEntries([
     note: L('Velocidade que o manual da Dell lista para os processadores Intel Core de 13ª geração. Com Core Ultra a memória fica limitada a 5200.', 'The speed Dell’s manual lists for 13th Gen Intel Core processors. With Core Ultra the memory is limited to 5200.', 'Vitesse listée par le manuel Dell pour les processeurs Intel Core de 13e génération. Avec un Core Ultra la mémoire est limitée à 5200.'),
   })),
   {
-    id: 'wlan-ax211-lat', models: [LAT5450], slot: 'm2e', form: 'm2-2230-e', label: 'AX211', spec: 'Wi-Fi 6E · BT 5.3', status: 'official',
+    id: 'wlan-ax211-lat', models: [LAT5450, HP440], slot: 'm2e', form: 'm2-2230-e', label: 'AX211', spec: 'Wi-Fi 6E · BT 5.3', status: 'official',
     name: L('Intel Wi-Fi 6E AX211 (até 2400 Mbps)', 'Intel Wi-Fi 6E AX211 (up to 2400 Mbps)', 'Intel Wi-Fi 6E AX211 (jusqu’à 2400 Mbit/s)'),
   },
   {
@@ -227,6 +228,17 @@ export const ITEMS = Object.fromEntries([
     id: 'ssd-2280-in-2230', models: [LAT5450], slot: 'm2s', form: 'm2-2280-m', sizeGB: 1000, lengthMM: 80, label: 'NVMe 1TB 2280', spec: 'M.2 2280 · NVMe', status: 'incompatible',
     name: L('SSD NVMe M.2 2280 de 1 TB', '1 TB M.2 2280 NVMe SSD', 'SSD NVMe M.2 2280 1 To'),
     why: L('O manual da Dell lista um único slot M.2 2230 para o SSD, coberto por uma blindagem térmica de 30 mm: uma unidade de 80 mm não cabe no espaço.', 'Dell’s manual lists a single M.2 2230 slot for the SSD, under a 30 mm thermal shield: an 80 mm drive does not fit the space.', 'Le manuel Dell liste un seul emplacement M.2 2230 pour le SSD, sous un blindage thermique de 30 mm : un disque de 80 mm ne tient pas dans l’espace.'),
+  },
+  // ---- HP ProBook 440 G11 (HP Maintenance and Service Guide): its second Wi-Fi option and the M.2 2230 drive the guide
+  //      shows fitted in the 2280 slot with a screw holder. ----
+  {
+    id: 'wlan-rtl8852ce', models: [HP440], slot: 'm2e', form: 'm2-2230-e', label: 'RTL8852CE', spec: 'Wi-Fi 6E · BT 5.3', status: 'official',
+    name: L('Realtek RTL8852CE Wi-Fi 6E + Bluetooth 5.3', 'Realtek RTL8852CE Wi-Fi 6E + Bluetooth 5.3', 'Realtek RTL8852CE Wi-Fi 6E + Bluetooth 5.3'),
+  },
+  {
+    id: 'ssd-2230-512-hp', models: [HP440], slot: 'm2', form: 'm2-2230-m', sizeGB: 512, lengthMM: 30, label: 'NVMe 512GB 2230', spec: 'M.2 2230 · PCIe 4.0 NVMe', status: 'official',
+    name: L('SSD M.2 2230 NVMe de 512 GB', '512 GB M.2 2230 NVMe SSD', 'SSD M.2 2230 NVMe 512 Go'),
+    note: L('O guia da HP mostra como instalar um SSD 2230 no slot de 2280: usa outro furo e um suporte de parafuso. Unidade nova: vem vazia.', 'HP’s guide shows how to fit a 2230 SSD in the 2280 slot: another screw hole and a screw holder. New drive: blank.', 'Le guide HP montre comment monter un SSD 2230 dans l’emplacement 2280 : autre trou et support de vis. Disque neuf : vide.'),
   },
 ].map((item) => [item.id, item]));
 

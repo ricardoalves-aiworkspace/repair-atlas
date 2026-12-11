@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.16** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.17** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -19,6 +19,7 @@ Versão atual: **0.16** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Lenovo ThinkPad T14 Gen 5 (Intel, 2024) | **3D interativo** (83 peças, 2 configurações de referência) — primeiro ThinkPad: teclado que sai por cima sem abrir a tampa, memória DDR5 em 2 slots, módulo térmico único, manual oficial da Lenovo |
 | Dell Latitude 5450 (14", 2024) | **3D interativo** (102 peças, 2 configurações de referência) — primeiro Dell: teclado que sai por dentro depois da placa-mãe, placa Wi-Fi removível, SSD M.2 2230, memória DDR5 cuja velocidade depende do processador, manual oficial da Dell |
 | Apple MacBook Air 13" (M3, 2024) | **3D interativo** (135 peças, 2 configurações da Apple) — segundo Mac e o primeiro com manual oficial da Apple: sem ventilador, chip, memória e SSD na placa lógica, bateria que sai sem tirar a placa, cada porta numa placa própria |
+| HP ProBook 440 G11 (14", 2024) | **3D interativo** (90 peças, 2 configurações de referência) — HP atual: bateria presa por travas giratórias, placa de E/S separada com rede e USB, touchpad que sai por dentro, placa-mãe que sai com o dissipador, guia oficial da HP |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -80,6 +81,26 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### HP ProBook 440 G11 (14", 2024)
+
+Ordem, pré-requisitos, parafusos e cabos vêm do **Maintenance and Service Guide oficial da HP** (1ª edição,
+abril de 2024), resumido com palavras próprias e vinculado. Sem logotipo da HP no 3D e na tela de setup (tela
+genérica "Computer Setup", tecla F10, menus Main, Security e Advanced, como o guia diz).
+
+- **Tampa inferior:** 5 parafusos cativos; soltar as bordas com ferramenta plástica começando perto das dobradiças.
+- **Cabo da bateria** é o isolamento: todo procedimento interno do guia começa por ele. O cabo da bateria do
+  relógio (RTC) nunca deve ser solto, diz o guia: no simulador essa peça não sai.
+- Autorreparo do cliente: **blindagem e 2 slots DDR5-5600** (até 32 GB) · **SSD M.2 2280** (2 parafusos; um
+  2230 entra com suporte de parafuso) · **módulo WLAN** (protetor das antenas, branco no Main, preto no Aux,
+  1 × M2.0×3.0).
+- Técnico autorizado: **bateria** (2 travas giratórias) · **alto-falantes** (4 × M2.0×2.0) · **ventilador** (cabo
+  da câmera no clipe, 3 × M2.0×4.0) · **dissipador** (4 cativos, na ordem marcada) · **leitor de digitais**
+  (bateria fora, alto-falante levantado) · **placa de E/S** (ventilador fora, 5 parafusos, porta da rede) ·
+  **placa do SSD** · **touchpad** (sai por dentro: 4 × M2.0×2.0 + 3 × M1.6×2.0).
+- **Placa-mãe:** bateria e ventilador fora, 8 cabos, 3 × M2.0×1.8 + 3 × M2.0×4.0 e o suporte plástico de E/S;
+  o dissipador pode ficar nela. **Tela:** antenas, cabo da tela, clipe da dobradiça e 6 × M2.5×4.0.
+- O teclado faz parte da carcaça superior: é o que resta no fim.
 
 ### Apple MacBook Air 13" (M3, 2024)
 
@@ -265,8 +286,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-169 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos nove equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+186 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos dez equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -313,6 +334,9 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   manual não diz; a ordem dele indica que não é na placa lógica) e a "cobertura dos cabos flex da tela", que o
   manual cita só no procedimento da tela. O comprimento dos parafusos aparece só nas imagens do manual, então
   não é afirmado.
+- **HP ProBook 440 G11 — confirmado** (88 das 90 peças) pelo guia oficial da HP. **Aproximado** (2 peças e
+  todas as posições): o quinto parafuso da placa de E/S (o guia dá a medida de quatro) e a ordem entre o SSD e a
+  placa do SSD. As configurações juntam opções do guia; a versão modelada é a de tampa plástica e só WLAN.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
   copiam o software da Dynabook, da Microsoft, da HP, da Apple, da Lenovo, nem o Windows ou o macOS.
 

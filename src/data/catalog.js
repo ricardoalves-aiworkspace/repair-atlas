@@ -13,8 +13,9 @@ import macbookPro16 from './models/macbook-pro-16-2019.js';
 import thinkpadT14g5 from './models/thinkpad-t14-gen5.js';
 import latitude5450 from './models/dell-latitude-5450.js';
 import macbookAir13m3 from './models/macbook-air-13-m3.js';
+import probook440g11 from './models/hp-probook-440-g11.js';
 
-export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, surfacePro9, probook650g1, macbookPro16, thinkpadT14g5, latitude5450, macbookAir13m3];
+export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, surfacePro9, probook650g1, macbookPro16, thinkpadT14g5, latitude5450, macbookAir13m3, probook440g11];
 
 export const getModel = (id) => MODELS.find((m) => m.id === id) || null;
 

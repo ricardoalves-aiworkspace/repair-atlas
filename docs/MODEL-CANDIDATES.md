@@ -71,8 +71,8 @@ nesta pesquisa. Isso precisa ser conferido no manual de cada modelo antes de mod
    - Manual oficial detalhado, e a Apple é o único dos quatro maiores que cresceu no Q3 2026
      (segundo a TechInsights).
    - Quase tudo é soldado: serve para ensinar bloqueios e peças não substituíveis, não upgrades.
-4. **HP ProBook 440 G11 ou EliteBook 840 G11** (a HP é a 2ª maior), **quando** o guia oficial for
-   baixado do site da HP. As cópias de revendedor não bastam como fonte.
+4. **HP ProBook 440 G11** (a HP é a 2ª maior). — **modelado na versão 0.17** (Maintenance and Service Guide
+   oficial, baixado do servidor da HP). O EliteBook 840 G11 fica para depois.
 5. **ASUS e Acer: por último.**
    - ASUS: documentação pública parcial (autorreparo de RAM e SSD); falta conferir o manual completo
      de algum Vivobook.

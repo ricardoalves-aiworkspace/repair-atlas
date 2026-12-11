@@ -1,5 +1,41 @@
 # Histórico de alterações
 
+## 0.17 — 2026-12-11
+
+### Novo
+
+- **HP ProBook 440 G11 (14", Intel Core Ultra, 2024)** em 3D interativo, com simulação. 90 peças (45 parafusos),
+  2 configurações de referência montadas com opções do guia ("Core Ultra 5 · 16 GB · 512 GB" com Intel Graphics
+  e Realtek RTL8852CE; "Core Ultra 7 · 32 GB · 1 TB" com Intel Arc e Intel AX211), 11 procedimentos, 9 defeitos,
+  7 Master Eggs, 10 observações. Ordem, pré-requisitos, parafusos, cabos, especificações e menus do setup vêm do
+  **Maintenance and Service Guide oficial da HP** (1ª edição, abril de 2024, N81605-001), resumido com palavras
+  próprias e vinculado. Tela de setup genérica ("Computer Setup", F10), sem logotipo.
+- Primeiro modelo com bateria presa por travas giratórias, placa de E/S separada (rede e USB-A), touchpad que sai
+  por dentro e placa-mãe que sai sem tirar o dissipador. A bateria do relógio fica marcada como "não desconectar".
+- Peças: módulo Wi-Fi Realtek RTL8852CE e SSD M.2 2230 (que o guia mostra preso no slot de 2280), restritos ao
+  440 G11. Os módulos DDR5-5600 de 8 e 16 GB, o 4800 e o com defeito também servem a ele; a placa Intel AX211
+  também.
+
+### Testes
+
+- `npm test`: **186/186** (13 novos do 440 G11: boot das duas configurações, parafusos por medida, isolamento e
+  bateria do relógio, blindagem da memória e protetor das antenas, slot que aceita 2280 e 2230, leitor de digitais e
+  placa de E/S, touchpad por dentro, placa-mãe com o dissipador e tela, peças soldadas e fixas, desmontagem e
+  remontagem completas, planejador em todas as peças, todos os procedimentos, 9 defeitos).
+- Navegador (painel do app): busca "440 g11", tampa aberta, desmontagem completa automática (87 de 87) com tudo na
+  bancada, remontagem com teste (sistema carregado: Core Ultra 5 125U, Intel Graphics, 16 GB DDR5-5600 em canal
+  duplo, SSD 512 GB, RTL8852CE com 2/2 antenas; alerta de pasta antiga porque o dissipador saiu), tela de setup F10,
+  cartão de pasta térmica presente na Manutenção, troca da placa de E/S até o fim, interface em inglês sem texto em
+  português; sem erros no console. Tela de celular (375 px) conferida: abas e barra de ferramentas rolam de lado.
+
+### Não testado / limites
+
+- Módulo e placa WWAN, cartão nano-SIM, gráficos RTX 2050, tampas metálicas (com outra fixação do SSD), tela de
+  toque e o desmonte interno da tela não são modelados; estão nas observações.
+- As posições internas são aproximadas; o tamanho dos parafusos cativos e do quinto parafuso da placa de E/S não
+  está no guia.
+- O 3D usa uma altura só (17,0 mm); o guia dá 10,9 mm na frente.
+
 ## 0.16 — 2026-12-11
 
 ### Novo
