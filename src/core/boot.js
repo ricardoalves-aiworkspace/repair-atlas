@@ -59,10 +59,11 @@ export function evaluateBoot(sim) {
 
   // ---- memory ----
   res.hw.ramType = model.system.ramType || 'DDR4';
+  const ramMax = variant.ramMaxSpeed ?? model.system.ramMaxSpeed;   // a configuration may cap memory lower (e.g. by processor)
   if (model.system.ramSoldered) {
     res.hw.ramSoldered = true;
     res.hw.ramTotalGB = variant.ramGB ?? null;
-    res.hw.ramSpeed = model.system.ramMaxSpeed ?? null;
+    res.hw.ramSpeed = ramMax ?? null;
     res.hw.gpu = variant.cpu.gpuDual;
   }
   let unseated = 0; let faulty = 0;
@@ -83,8 +84,8 @@ export function evaluateBoot(sim) {
   if (unseated) res.warnings.push('ramUnseated');
   if (faulty) res.warnings.push('ramFault');
   res.hw.ramTotalGB = detected.reduce((sum, m) => sum + m.sizeGB, 0);
-  res.hw.ramSpeed = Math.min(model.system.ramMaxSpeed, ...detected.map((m) => m.speed));
-  if (detected.some((m) => m.speed > res.hw.ramSpeed || m.speed < model.system.ramMaxSpeed)) res.notes.push('ramSpeedLimited');
+  res.hw.ramSpeed = Math.min(ramMax, ...detected.map((m) => m.speed));
+  if (detected.some((m) => m.speed > res.hw.ramSpeed || m.speed < ramMax)) res.notes.push('ramSpeedLimited');
   res.hw.channels = detected.length;
   res.hw.gpu = detected.length >= 2 ? variant.cpu.gpuDual : variant.cpu.gpuSingle;
   if (detected.length < 2 && variant.cpu.gpuDual !== variant.cpu.gpuSingle) res.notes.push('singleChannel');

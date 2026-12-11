@@ -32,11 +32,13 @@ Sem DOM e sem Three.js; é o que os testes de Node exercitam.
   `targetMissing`, `collision`, `mechanical`, `wrongSlot`, `needFlip`, `needUpright`, `soldered`, `undocumented`, `fixed`…), e a interface o traduz.
   `undocumented` marca peças cuja remoção as fontes usadas não descrevem: o simulador recusa e explica, em vez
   de inventar o procedimento.
-  Unidades de armazenamento são os slots de `DRIVE_SLOTS` (`m2`, `rssd`, `sata25`, `msata`): uma unidade
+  Unidades de armazenamento são os slots de `DRIVE_SLOTS` (`m2`, `m2s`, `rssd`, `sata25`, `msata`): uma unidade
   nova chega vazia (`os: false`) a menos que o item diga `preloaded`. Um processador declarado em
   `roles.cpu` que não seja soldado pode faltar; nesse caso o boot para em `noCpu`.
   Com `system.storageSoldered` (MacBook Pro 2016–2019 em diante) o armazenamento é da placa: aparece sempre
   detectado e com o sistema, sem slot. `roles.backlightConn` e `roles.keyboardConn` aceitam um cabo ou uma lista.
+  Uma configuração pode trazer `ramMaxSpeed` próprio, que tem prioridade sobre `system.ramMaxSpeed` (no Latitude 5450
+  a memória roda a 5200 MT/s com Core de 13ª geração e a 5600 com Core Ultra).
   Na geometria, `chassis.uniform` (com `metal` e `rough`) pinta a carcaça inferior e a tampa na cor do chassi,
   para gabinetes unibody; `battery` aceita `geo.packs` para baterias em vários blocos.
 - **`guide.js` — planejador**: dado um objetivo (remover X, instalar X, montar tudo, ligar), calcula o

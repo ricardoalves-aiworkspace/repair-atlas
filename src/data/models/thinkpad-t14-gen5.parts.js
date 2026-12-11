@@ -125,7 +125,7 @@ const ramSlot = (i, z) => {
   return [latch('a', -1), latch('b', 1), {
     id, kind: 'component', group: 'memory', ...SV, host: 'board', ...blocked,
     name: L(`Memória DDR5 · slot ${i}`, `DDR5 memory · slot ${i}`, `Mémoire DDR5 · emplacement ${i}`),
-    pos: at(RAM_X, ON_BOARD + 2.0, z), geo: { type: 'sodimm' }, slot: { type: 'sodimm5', forms: ['ddr5-sodimm'], shape: 'ram-ddr5-8g-5600-t14' },
+    pos: at(RAM_X, ON_BOARD + 2.0, z), geo: { type: 'sodimm' }, slot: { type: 'sodimm5', forms: ['ddr5-sodimm'], shape: 'ram-ddr5-8g-5600' },
     seatLatch: [`${id}_la`, `${id}_lb`], poses: [{ when: [[`${id}_la`, 'out'], [`${id}_lb`, 'out']], rot: TILT(0.44) }],
     motion: { type: 'slide', dir: [0, 0, 1], dist: 16 }, bench: 'right',
     info: 'ram', conf: 'confirmed', src: ['hmm', 'psref'],

@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.14** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.15** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -17,6 +17,7 @@ Versão atual: **0.14** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Microsoft Surface Pro 9 (Intel, 2038) | **3D interativo** (83 peças, 1 variante) — primeiro tablet |
 | Apple MacBook Pro 16" (2019, A2141) | **3D interativo** (134 peças, 2 configurações básicas) — primeiro Mac: memória, SSD, processador e GPU soldados, bateria colada, fontes comunitárias (iFixit) |
 | Lenovo ThinkPad T14 Gen 5 (Intel, 2024) | **3D interativo** (83 peças, 2 configurações de referência) — primeiro ThinkPad: teclado que sai por cima sem abrir a tampa, memória DDR5 em 2 slots, módulo térmico único, manual oficial da Lenovo |
+| Dell Latitude 5450 (14", 2024) | **3D interativo** (102 peças, 2 configurações de referência) — primeiro Dell: teclado que sai por dentro depois da placa-mãe, placa Wi-Fi removível, SSD M.2 2230, memória DDR5 cuja velocidade depende do processador, manual oficial da Dell |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -78,6 +79,26 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### Dell Latitude 5450 (14", 2024)
+
+Ordem, parafusos, conectores (JEDP1, JFAN1, JRTC1…), pré-requisitos, especificações, menus do BIOS e
+códigos do LED de diagnóstico vêm do **Owner's Manual oficial da Dell** (edição online, revisão A07,
+outubro de 2026), resumido com palavras próprias e vinculado. Sem logotipo da Dell no 3D e na tela de setup
+(tela genérica "BIOS Setup", tecla F2).
+
+- **Tampa inferior:** 8 parafusos cativos; abrir com estilete plástico pela borda de cima.
+- **Cabo da bateria** é o ponto de isolamento (o manual prefere o Modo de serviço, B + liga/desliga, que
+  o simulador não tem) → **2 slots DDR5** (5200 MT/s com Core de 13ª geração, 5600 com Core Ultra; até
+  64 GB) · **SSD M.2 2230** sob blindagem térmica (2 × M2x3) · **placa Wi-Fi** (suporte com parafuso
+  cativo, 2 antenas; RTL8852BE ou AX211).
+- **Bateria de botão** (o cabo passa sobre o ventilador) → **ventilador** (JFAN1, fita, 2 × M2x5) ·
+  **dissipador** (4 parafusos cativos, de 4 para 1) · **bateria** (5 parafusos cativos).
+- Placa Wi-Fi fora → **alto-falantes** → **estrutura interna** (8 × M2x3) → **tela** (suporte do cabo,
+  JEDP1, 4 × M2.5x5) e **placa-mãe** (suportes, cabos JIR1/JUSH1/JITP1, 3 × M2x5 do suporte USB-C, 3 × M2x4).
+- Depois da placa-mãe: **botão liga/desliga** (2 × M2x2.5) e **teclado** (cabos no touchpad, 17 × M2x2).
+  O apoio de mãos com o touchpad é o que resta.
+- Iris Xe (Core de 13ª geração) e Arc (Core Ultra H) só com dois módulos; com um, UHD / Intel Graphics.
 
 ### Lenovo ThinkPad T14 Gen 5 (Intel, 2024)
 
@@ -222,8 +243,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-135 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos sete equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+153 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos oito equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -261,6 +282,10 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   da câmera) e o Wi-Fi tratado como soldado (o manual não lista placa WLAN). O manual manda desativar a
   bateria no UEFI antes de qualquer peça; o simulador não tem esse modo e usa a retirada da bateria como
   isolamento, por isso memória e SSD pedem a bateria fora (está nas observações).
+- **Dell Latitude 5450 — confirmado** (100 das 102 peças) pelo manual oficial. **Aproximado** (2 peças e
+  todas as posições): a cor do segundo cabo de antena e o cabo do leitor de digitais ligado à placa do botão.
+  O tamanho dos parafusos cativos não está no manual. O Modo de serviço não é simulado (o cabo da bateria
+  faz o isolamento) e o simulador não pisca os códigos do LED de diagnóstico: eles estão nas observações.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
   copiam o software da Dynabook, da Microsoft, da HP, da Apple, da Lenovo, nem o Windows ou o macOS.
 

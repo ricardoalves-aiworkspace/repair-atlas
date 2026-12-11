@@ -70,13 +70,13 @@ test('T14 Gen 5: DDR5 slots — 64 GB with two 32 GB modules, DDR4 does not go i
   assert.ok(itemsForSlot('sodimm5', model.id).some((i) => i.id === 'ram-ddr4-in-ddr5'));
   assert.ok(!itemsForSlot('sodimm5', model.id).some((i) => i.id === 'ram-ddr3l-4g-hp'));
   const s64 = fresh();
-  const p64 = new Procedure(s64, { fit: [{ part: 'ram1', item: 'ram-ddr5-32g-5600-t14' }, { part: 'ram2', item: 'ram-ddr5-32g-5600-t14' }], assemble: true, boot: true }); p64.runAll();
+  const p64 = new Procedure(s64, { fit: [{ part: 'ram1', item: 'ram-ddr5-32g-5600' }, { part: 'ram2', item: 'ram-ddr5-32g-5600' }], assemble: true, boot: true }); p64.runAll();
   assert.equal(p64.current().done, true, JSON.stringify(p64.current().step));
   assert.equal(s64.state.power.boot.hw.ramTotalGB, 64); assert.equal(s64.state.power.boot.notes.includes('ramAboveOfficial'), false);
   const ddr4 = new Procedure(fresh(), { fit: [{ part: 'ram2', item: 'ram-ddr4-in-ddr5' }] }); ddr4.runAll();
   assert.equal(ddr4.current().step.kind, 'blocked'); assert.equal(ddr4.current().step.check.code, 'mechanical');
   const slow = fresh();
-  new Procedure(slow, { fit: [{ part: 'ram2', item: 'ram-ddr5-16g-4800-t14' }], assemble: true, boot: true }).runAll();
+  new Procedure(slow, { fit: [{ part: 'ram2', item: 'ram-ddr5-16g-4800' }], assemble: true, boot: true }).runAll();
   assert.equal(slow.state.power.boot.hw.ramSpeed, 4800); assert.ok(slow.state.power.boot.notes.includes('ramSpeedLimited'));
 });
 

@@ -24,7 +24,7 @@ export const REMOVABLE_KINDS = new Set(['component', 'screw', 'panel', 'assembly
 /** Kinds whose "out" state keeps the object on the device (unplugged / released) instead of on the bench. */
 export const INPLACE_KINDS = new Set(['connector', 'latch']);
 /** Slot types that hold a drive: a drive carries an operating system (factory) or arrives blank (new). */
-export const DRIVE_SLOTS = new Set(['m2', 'rssd', 'sata25', 'msata']);
+export const DRIVE_SLOTS = new Set(['m2', 'm2s', 'rssd', 'sata25', 'msata']);
 
 const ok = { ok: true };
 const no = (code, part = null, extra = {}) => ({ ok: false, code, part, ...extra });

@@ -63,10 +63,10 @@ nesta pesquisa. Isso precisa ser conferido no manual de cada modelo antes de mod
    - Um só manual cobre T14 Gen 5, T16 Gen 3 e P14s Gen 5: dá para usar um construtor comum, como já
      foi feito para os Surface Laptop 3/4.
    - A Lenovo publica HMMs de quase toda a linha ThinkPad, então o caminho se repete para os próximos.
-2. **Dell Latitude 5450.**
+2. **Dell Latitude 5450.** — **modelado na versão 0.15** (Intel; Owner's Manual online, revisão A07).
    - A Dell (3º lugar) publica Owner's Manual e guias 3D oficiais: dois documentos para conferir um
      contra o outro.
-   - Falta o link direto do PDF; baixar pela página de suporte.
+   - O manual foi lido nas páginas HTML públicas da Dell, sem baixar o PDF.
 3. **Apple MacBook Air 13" M3.**
    - Manual oficial detalhado, e a Apple é o único dos quatro maiores que cresceu no Q3 2026
      (segundo a TechInsights).

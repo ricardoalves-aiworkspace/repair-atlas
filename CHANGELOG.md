@@ -1,5 +1,50 @@
 # Histórico de alterações
 
+## 0.15 — 2026-12-11
+
+### Novo
+
+- **Dell Latitude 5450 (14", Intel, P165G)** em 3D interativo, com simulação. 102 peças (62 parafusos),
+  2 configurações de referência montadas com opções do manual ("Core i5 · 16 GB · 512 GB" com DDR5-5200 e
+  Iris Xe; "Core Ultra 5 · 16 GB · 512 GB" com DDR5-5600 e Arc), 7 procedimentos, 8 defeitos, 7 Master Eggs,
+  10 observações. Ordem, parafusos, conectores, especificações, menus do BIOS e códigos de LED vêm do
+  Owner's Manual oficial da Dell (edição online, rev. A07), resumido com palavras próprias e vinculado. Tela
+  de setup genérica ("BIOS Setup", F2), sem logotipo.
+- Primeiro modelo com teclado que sai **por dentro**, depois da placa-mãe, e primeiro com placa Wi-Fi
+  removível fora do Tecra.
+- Peças: SO-DIMM DDR5-5200 de 8 e 16 GB, placas Wi-Fi Intel AX211 e Realtek RTL8852BE, SSDs M.2 2230 de
+  256 GB a 2 TB e um SSD 2280 (incompatível, explicado), todos restritos ao Latitude 5450.
+- Motor: uma configuração pode limitar a memória com `ramMaxSpeed` (no Dell, depende do processador);
+  novo tipo de slot de armazenamento `m2s` (M.2 2230 sob blindagem).
+
+### Alterado
+
+- Os módulos DDR5 (5600 de 8/16/32 GB, 4800 e o com defeito) agora servem ao T14 Gen 5 e ao Latitude 5450;
+  os ids perderam o sufixo `-t14`. A nota do módulo 4800 deixou de citar 5600.
+- As placas Wi-Fi AX201, AX210 e AX211 antigas, cujas notas falam do Tecra, ficaram restritas ao Tecra.
+
+### Testes
+
+- `npm test`: **153/153** (14 novos do Latitude: boot de fábrica a 5200 e 5600 com Iris Xe e Arc, contagem e
+  medidas dos parafusos do manual, cabo da bateria como isolamento, placa Wi-Fi e o que depende dela,
+  ventilador preso pelo cabo da bateria de botão, 64 GB / 5600 num Core i5 / DDR4, Arc só com dois módulos,
+  SSD 2230 de 2 TB e 2280 recusado, teclado por dentro, pré-requisitos da placa-mãe e botão liga, peças
+  soldadas, desmontagem e remontagem completas, planejador em todas as peças, 8 defeitos).
+- Navegador (painel do app): busca "5450", desmontagem completa automática (100 de 100) e remontagem com
+  teste (POST e sistema carregado, Core i5, Iris Xe, 16 GB DDR5-5200 em canal duplo, AX211), tela de setup
+  (F2), limpeza do ventilador e troca do teclado até o fim, com o teclado saindo por dentro; sem erros no
+  console.
+
+### Não testado / limites
+
+- Modo de serviço (B + liga/desliga), códigos do LED piscando, intrusão de chassi e reset do relógio não são
+  simulados; estão nas observações.
+- WWAN, gaveta nano-SIM, leitor de smart card e placa USH, gráficos RTX 2050 e o desmonte interno da tela não
+  são modelados.
+- Teclado e suporte são uma peça só (o manual separa o teclado do suporte com mais 4 parafusos).
+- As posições internas são aproximadas; não há CAD nem medidas dos desenhos.
+- A animação do teclado saindo por dentro foi vista só no estado final (teclado fora, poço vazio).
+
 ## 0.14.1 — 2026-12-11
 
 ### Alterado

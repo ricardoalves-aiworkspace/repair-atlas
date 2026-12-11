@@ -12,6 +12,8 @@ import { L } from '../i18n/index.js';
 
 const HP650 = 'hp-probook-650-g1';
 const T14G5 = 'lenovo-thinkpad-t14-gen5';
+const LAT5450 = 'dell-latitude-5450';
+const TECRA = 'dynabook-tecra-a50-j';
 
 const ram = (id, sizeGB, speed, extra = {}) => ({
   id, slot: 'sodimm', form: 'ddr4-sodimm', sizeGB, speed, chips: sizeGB >= 16 ? 8 : 4,
@@ -70,16 +72,16 @@ export const ITEMS = Object.fromEntries([
     why: L('Este chassi não possui baia de 2,5" nem conector SATA de cabo: o único armazenamento interno é o slot M.2 2280.', 'This chassis has no 2.5" bay and no cabled SATA connector: the only internal storage is the M.2 2280 slot.', 'Ce châssis n’a ni baie 2,5" ni connecteur SATA câblé : le seul stockage interne est l’emplacement M.2 2280.'),
   },
   {
-    id: 'wlan-ax201', slot: 'm2e', form: 'm2-2230-e', label: 'AX201', spec: 'Wi-Fi 6 · BT 5', status: 'official',
+    id: 'wlan-ax201', models: [TECRA], slot: 'm2e', form: 'm2-2230-e', label: 'AX201', spec: 'Wi-Fi 6 · BT 5', status: 'official',
     name: L('Intel Wi-Fi 6 AX201 (CNVi) — original', 'Intel Wi-Fi 6 AX201 (CNVi) — stock', 'Intel Wi-Fi 6 AX201 (CNVi) — d’origine'),
   },
   {
-    id: 'wlan-ax210', slot: 'm2e', form: 'm2-2230-e', label: 'AX210', spec: 'Wi-Fi 6E · BT 5.3', status: 'experimental', unverified: true,
+    id: 'wlan-ax210', models: [TECRA], slot: 'm2e', form: 'm2-2230-e', label: 'AX210', spec: 'Wi-Fi 6E · BT 5.3', status: 'experimental', unverified: true,
     name: L('Intel Wi-Fi 6E AX210 (PCIe + USB)', 'Intel Wi-Fi 6E AX210 (PCIe + USB)', 'Intel Wi-Fi 6E AX210 (PCIe + USB)'),
     note: L('Interface padrão PCIe/USB. Sem relato de teste neste modelo e sem informação sobre lista branca de BIOS.', 'Standard PCIe/USB interface. No test report on this model and no information about a BIOS whitelist.', 'Interface standard PCIe/USB. Aucun test rapporté sur ce modèle, aucune information sur une liste blanche BIOS.'),
   },
   {
-    id: 'wlan-ax211', slot: 'm2e', form: 'm2-2230-e', label: 'AX211', spec: 'Wi-Fi 6E · CNVio2', status: 'incompatible', unsupported: true,
+    id: 'wlan-ax211', models: [TECRA], slot: 'm2e', form: 'm2-2230-e', label: 'AX211', spec: 'Wi-Fi 6E · CNVio2', status: 'incompatible', unsupported: true,
     name: L('Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)'),
     why: L('Encaixa fisicamente, mas usa a interface CNVio2. A plataforma Tiger Lake deste laptop fornece CNVio (v1): a placa não é reconhecida.', 'It fits physically but uses the CNVio2 interface. This laptop’s Tiger Lake platform provides CNVio (v1): the card is not recognised.', 'Elle s’insère physiquement mais utilise l’interface CNVio2. La plateforme Tiger Lake de ce portable fournit CNVio (v1) : la carte n’est pas reconnue.'),
   },
@@ -172,21 +174,22 @@ export const ITEMS = Object.fromEntries([
     id: 'wlan-hp-ar9485', models: [HP650], slot: 'wlan650', form: 'hp-wlan', label: 'AR9485', spec: 'Wi-Fi 4 · 1×1', status: 'official', pn: '675794-001',
     name: L('Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)'),
   },
-  // ---- Lenovo ThinkPad T14 Gen 5 (Intel). Slot type is its own: DDR5 SO-DIMM (262-pin), up to DDR5-5600 and 64 GB in
-  //      total according to Lenovo PSREF. Generic modules described by their characteristics; no Lenovo part numbers. ----
+  // ---- DDR5 SO-DIMM (262-pin): Lenovo ThinkPad T14 Gen 5 (PSREF: DDR5-5600, 64 GB) and Dell Latitude 5450 (owner's manual:
+  //      DDR5-5600 with Core Ultra, 5200 with 13th Gen Core, 64 GB). Generic modules described by their characteristics;
+  //      no manufacturer part numbers. ----
   ...[8, 16, 32].map((gb) => ({
-    id: `ram-ddr5-${gb}g-5600-t14`, models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5600, chips: gb >= 16 ? 8 : 4,
+    id: `ram-ddr5-${gb}g-5600`, models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5600, chips: gb >= 16 ? 8 : 4,
     label: `${gb}GB DDR5-5600`, spec: 'SO-DIMM 262-pin · 1.1 V', status: 'official',
     name: L(`SO-DIMM DDR5-5600 de ${gb} GB`, `${gb} GB DDR5-5600 SO-DIMM`, `SO-DIMM DDR5-5600 ${gb} Go`),
   })),
   {
-    id: 'ram-ddr5-16g-4800-t14', models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 4800, chips: 8,
+    id: 'ram-ddr5-16g-4800', models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 4800, chips: 8,
     label: '16GB DDR5-4800', spec: 'SO-DIMM 262-pin · 1.1 V', status: 'conditional',
     name: L('SO-DIMM DDR5-4800 de 16 GB', '16 GB DDR5-4800 SO-DIMM', 'SO-DIMM DDR5-4800 16 Go'),
-    note: L('Encaixa e funciona, mas a memória passa a operar a 4800 MT/s em vez de 5600.', 'Fits and works, but the memory then runs at 4800 MT/s instead of 5600.', 'Se monte et fonctionne, mais la mémoire tourne alors à 4800 MT/s au lieu de 5600.'),
+    note: L('Encaixa e funciona, mas a memória passa a operar a 4800 MT/s, abaixo do máximo do equipamento.', 'Fits and works, but the memory then runs at 4800 MT/s, below the machine’s maximum.', 'Se monte et fonctionne, mais la mémoire tourne alors à 4800 MT/s, sous le maximum de la machine.'),
   },
   {
-    id: 'ram-ddr5-16g-faulty-t14', models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 5600, chips: 8, faulty: true, status: 'diagnostic',
+    id: 'ram-ddr5-16g-faulty', models: [T14G5, LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 5600, chips: 8, faulty: true, status: 'diagnostic',
     label: '16GB DDR5-5600 ⚠', spec: 'SO-DIMM 262-pin · 1.1 V',
     name: L('SO-DIMM DDR5 de 16 GB com defeito', 'Faulty 16 GB DDR5 SO-DIMM', 'SO-DIMM DDR5 16 Go défectueuse'),
     note: L('Módulo com defeito para exercícios de diagnóstico: impede o POST.', 'Defective module for diagnostic exercises: prevents POST.', 'Barrette défectueuse pour exercices de diagnostic : empêche le POST.'),
@@ -195,6 +198,35 @@ export const ITEMS = Object.fromEntries([
     id: 'ram-ddr4-in-ddr5', slot: 'sodimm5', form: 'ddr4-sodimm', sizeGB: 16, speed: 3200, chips: 8, label: '16GB DDR4-3200', spec: 'SO-DIMM 260-pin · 1.2 V', status: 'incompatible',
     name: L('SO-DIMM DDR4 de 16 GB', '16 GB DDR4 SO-DIMM', 'SO-DIMM DDR4 16 Go'),
     why: L('DDR4 tem 260 pinos e o chanfro em outra posição: não entra no slot DDR5 de 262 pinos. Além disso, o DDR5 leva o regulador de tensão no próprio módulo, o DDR4 não.', 'DDR4 has 260 pins and its notch elsewhere: it cannot enter the 262-pin DDR5 slot. DDR5 also carries its voltage regulator on the module; DDR4 does not.', 'La DDR4 a 260 broches et son détrompeur ailleurs : elle n’entre pas dans l’emplacement DDR5 de 262 broches. La DDR5 porte en outre son régulateur de tension sur la barrette, pas la DDR4.'),
+  },
+  // ---- Dell Latitude 5450: DDR5-5200 (13th Gen Core configurations), its own Wi-Fi options and the M.2 2230 drive slot. ----
+  ...[8, 16].map((gb) => ({
+    id: `ram-ddr5-${gb}g-5200`, models: [LAT5450], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5200, chips: gb >= 16 ? 8 : 4,
+    label: `${gb}GB DDR5-5200`, spec: 'SO-DIMM 262-pin · 1.1 V', status: 'official',
+    name: L(`SO-DIMM DDR5-5200 de ${gb} GB`, `${gb} GB DDR5-5200 SO-DIMM`, `SO-DIMM DDR5-5200 ${gb} Go`),
+    note: L('Velocidade que o manual da Dell lista para os processadores Intel Core de 13ª geração. Com Core Ultra a memória fica limitada a 5200.', 'The speed Dell’s manual lists for 13th Gen Intel Core processors. With Core Ultra the memory is limited to 5200.', 'Vitesse listée par le manuel Dell pour les processeurs Intel Core de 13e génération. Avec un Core Ultra la mémoire est limitée à 5200.'),
+  })),
+  {
+    id: 'wlan-ax211-lat', models: [LAT5450], slot: 'm2e', form: 'm2-2230-e', label: 'AX211', spec: 'Wi-Fi 6E · BT 5.3', status: 'official',
+    name: L('Intel Wi-Fi 6E AX211 (até 2400 Mbps)', 'Intel Wi-Fi 6E AX211 (up to 2400 Mbps)', 'Intel Wi-Fi 6E AX211 (jusqu’à 2400 Mbit/s)'),
+  },
+  {
+    id: 'wlan-rtl8852be', models: [LAT5450], slot: 'm2e', form: 'm2-2230-e', label: 'RTL8852BE', spec: 'Wi-Fi 6 · BT 5.3', status: 'official',
+    name: L('Realtek RTL8852BE Wi-Fi 6 (até 1201 Mbps, sem 6 GHz)', 'Realtek RTL8852BE Wi-Fi 6 (up to 1201 Mbps, no 6 GHz)', 'Realtek RTL8852BE Wi-Fi 6 (jusqu’à 1201 Mbit/s, sans 6 GHz)'),
+  },
+  ...[256, 512, 1000, 2000].map((gb) => {
+    const cap = gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`;
+    return {
+      id: `ssd-2230-${gb >= 1000 ? `${gb / 1000}tb` : gb}-lat`, models: [LAT5450], slot: 'm2s', form: 'm2-2230-m', sizeGB: gb, lengthMM: 30,
+      label: `NVMe ${cap.replace(' ', '')} 2230`, spec: 'M.2 2230 · PCIe 4.0 NVMe', status: 'official',
+      name: L(`SSD M.2 2230 NVMe de ${cap}`, `${cap} M.2 2230 NVMe SSD`, `SSD M.2 2230 NVMe ${cap.replace('GB', 'Go').replace('TB', 'To')}`),
+      note: L('Unidade nova: vem vazia, sem sistema operacional.', 'New drive: blank, no operating system.', 'Disque neuf : vide, sans système d’exploitation.'),
+    };
+  }),
+  {
+    id: 'ssd-2280-in-2230', models: [LAT5450], slot: 'm2s', form: 'm2-2280-m', sizeGB: 1000, lengthMM: 80, label: 'NVMe 1TB 2280', spec: 'M.2 2280 · NVMe', status: 'incompatible',
+    name: L('SSD NVMe M.2 2280 de 1 TB', '1 TB M.2 2280 NVMe SSD', 'SSD NVMe M.2 2280 1 To'),
+    why: L('O manual da Dell lista um único slot M.2 2230 para o SSD, coberto por uma blindagem térmica de 30 mm: uma unidade de 80 mm não cabe no espaço.', 'Dell’s manual lists a single M.2 2230 slot for the SSD, under a 30 mm thermal shield: an 80 mm drive does not fit the space.', 'Le manuel Dell liste un seul emplacement M.2 2230 pour le SSD, sous un blindage thermique de 30 mm : un disque de 80 mm ne tient pas dans l’espace.'),
   },
 ].map((item) => [item.id, item]));
 

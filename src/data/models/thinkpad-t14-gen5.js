@@ -19,13 +19,13 @@ const variants = [
       'Reference configuration built from PSREF options: Core Ultra 5 125U, 16 GB (2 × 8 GB DDR5-5600), 512 GB SSD, Wi-Fi 6E AX211, 52.5 Wh battery',
       'Configuration de référence composée d’options PSREF : Core Ultra 5 125U, 16 Go (2 × 8 Go DDR5-5600), SSD 512 Go, Wi-Fi 6E AX211, batterie 52,5 Wh'),
     cpu: U5_125U, ramGB: 16, ssdGB: 512,
-    fitted: { ram1: 'ram-ddr5-8g-5600-t14', ram2: 'ram-ddr5-8g-5600-t14', ssd: 'ssd-nvme-512' } },
+    fitted: { ram1: 'ram-ddr5-8g-5600', ram2: 'ram-ddr5-8g-5600', ssd: 'ssd-nvme-512' } },
   { id: 't14g5-155h', name: L('Core Ultra 7 · 32 GB · 1 TB', 'Core Ultra 7 · 32 GB · 1 TB', 'Core Ultra 7 · 32 Go · 1 To'), code: '21ML / 21MM', conf: 'approx', src: ['psref'],
     market: L('Configuração de referência montada com opções da PSREF: Core Ultra 7 155H, 32 GB (2 × 16 GB), SSD 1 TB, gráficos Intel Arc em canal duplo',
       'Reference configuration built from PSREF options: Core Ultra 7 155H, 32 GB (2 × 16 GB), 1 TB SSD, Intel Arc graphics in dual channel',
       'Configuration de référence composée d’options PSREF : Core Ultra 7 155H, 32 Go (2 × 16 Go), SSD 1 To, graphiques Intel Arc en double canal'),
     cpu: U7_155H, ramGB: 32, ssdGB: 1000,
-    fitted: { ram1: 'ram-ddr5-16g-5600-t14', ram2: 'ram-ddr5-16g-5600-t14', ssd: 'ssd-nvme-1tb' } },
+    fitted: { ram1: 'ram-ddr5-16g-5600', ram2: 'ram-ddr5-16g-5600', ssd: 'ssd-nvme-1tb' } },
 ];
 
 const specs = [
@@ -129,19 +129,19 @@ const TOOLS = L('Chave Phillips, ferramenta plástica de abertura, pulseira e ma
 const ACCESS = L('Desligar, tirar o carregador, soltar os 7 parafusos cativos, abrir a tampa pelos cantos traseiros e tirar a bateria (2 parafusos cativos).', 'Shut down, unplug, loosen the 7 captive screws, open the cover from the rear corners and take out the battery (2 captive screws).', 'Éteindre, débrancher, desserrer les 7 vis imperdables, ouvrir le capot par les coins arrière et retirer la batterie (2 vis imperdables).');
 
 const eggs = [
-  { id: 'ram64', cls: 'official', try: { part: 'ram1', item: 'ram-ddr5-32g-5600-t14' }, title: L('64 GB de RAM (2 × 32 GB)', '64 GB of RAM (2 × 32 GB)', '64 Go de RAM (2 × 32 Go)'),
+  { id: 'ram64', cls: 'official', try: { part: 'ram1', item: 'ram-ddr5-32g-5600' }, title: L('64 GB de RAM (2 × 32 GB)', '64 GB of RAM (2 × 32 GB)', '64 Go de RAM (2 × 32 Go)'),
     summary: L('É o máximo que a PSREF lista: dois módulos DDR5-5600 de 32 GB.', 'The maximum PSREF lists: two 32 GB DDR5-5600 modules.', 'Le maximum listé par PSREF : deux barrettes DDR5-5600 de 32 Go.'),
     needs: L('2 × SO-DIMM DDR5-5600 de 32 GB.', '2 × 32 GB DDR5-5600 SO-DIMM.', '2 × SO-DIMM DDR5-5600 32 Go.'), procedure: L(`${ACCESS.pt} Depois, a tampa de blindagem da memória.`, `${ACCESS.en} Then the memory shielding cap.`, `${ACCESS.fr} Puis le capot de blindage de la mémoire.`),
     benefits: L('Mais memória para máquinas virtuais, IA local e muitas abas.', 'More memory for virtual machines, local AI and many tabs.', 'Plus de mémoire pour les machines virtuelles, l’IA locale et beaucoup d’onglets.'),
     limits: L('A PSREF diz que o máximo vem dos testes com os módulos Lenovo atuais.', 'PSREF says the maximum comes from tests with current Lenovo modules.', 'PSREF précise que le maximum vient des tests avec les barrettes Lenovo actuelles.'),
     risks: L('Descarga eletrostática; módulo mal encaixado impede o POST.', 'Electrostatic discharge; a badly seated module prevents POST.', 'Décharge électrostatique ; une barrette mal enfoncée empêche le POST.'), src: ['psref', 'hmm'] },
-  { id: 'arc', cls: 'conditional', try: { part: 'ram2', item: 'ram-ddr5-16g-5600-t14' }, title: L('Gráficos Intel Arc', 'Intel Arc graphics', 'Graphiques Intel Arc'),
+  { id: 'arc', cls: 'conditional', try: { part: 'ram2', item: 'ram-ddr5-16g-5600' }, title: L('Gráficos Intel Arc', 'Intel Arc graphics', 'Graphiques Intel Arc'),
     summary: L('Os gráficos Arc só aparecem com processador série H e pelo menos 16 GB em canal duplo; senão funcionam como Intel Graphics.', 'Arc graphics only appear with an H-series processor and at least 16 GB in dual channel; otherwise they run as Intel Graphics.', 'Les graphiques Arc n’apparaissent qu’avec un processeur série H et au moins 16 Go en double canal ; sinon ils fonctionnent comme Intel Graphics.'),
     needs: L('Processador H (ex.: Core Ultra 7 155H) e dois módulos.', 'An H processor (e.g. Core Ultra 7 155H) and two modules.', 'Un processeur H (ex. Core Ultra 7 155H) et deux barrettes.'), procedure: ACCESS,
     benefits: L('Mais desempenho gráfico.', 'More graphics performance.', 'Plus de performances graphiques.'),
     limits: L('Nos processadores U não há Arc. O processador é soldado: não dá para trocar U por H.', 'U processors have no Arc. The processor is soldered: you cannot swap U for H.', 'Pas d’Arc sur les processeurs U. Le processeur est soudé : impossible de passer de U à H.'),
     risks: L('Nenhum além dos cuidados com ESD.', 'None beyond ESD care.', 'Aucun au-delà des précautions ESD.'), src: ['psref'] },
-  { id: 'ddr4800', cls: 'conditional', try: { part: 'ram2', item: 'ram-ddr5-16g-4800-t14' }, title: L('Módulo DDR5-4800', 'DDR5-4800 module', 'Barrette DDR5-4800'),
+  { id: 'ddr4800', cls: 'conditional', try: { part: 'ram2', item: 'ram-ddr5-16g-4800' }, title: L('Módulo DDR5-4800', 'DDR5-4800 module', 'Barrette DDR5-4800'),
     summary: L('É DDR5 e encaixa, mas a memória passa a trabalhar a 4800 MT/s.', 'It is DDR5 and fits, but memory then runs at 4800 MT/s.', 'C’est de la DDR5 et elle se monte, mais la mémoire tourne alors à 4800 MT/s.'),
     needs: L('SO-DIMM DDR5 de qualquer velocidade padrão.', 'A DDR5 SO-DIMM of any standard speed.', 'Une SO-DIMM DDR5 de vitesse standard.'), procedure: ACCESS,
     benefits: L('Aproveita módulos que você já tem.', 'Reuses modules you already have.', 'Réutilise des barrettes que vous avez déjà.'),
@@ -195,7 +195,7 @@ const faults = [
   { id: 'badram', title: L('Tela preta após trocar a memória', 'Black screen after a memory swap', 'Écran noir après un échange de mémoire'),
     symptom: L('Depois de instalar um módulo usado, o laptop liga sem imagem.', 'After fitting a second-hand module, the laptop powers on with no image.', 'Après l’installation d’une barrette d’occasion, le portable s’allume sans image.'),
     hint: L('Teste com um módulo DDR5 sabidamente bom, no slot 1.', 'Test with a known-good DDR5 module, in slot 1.', 'Testez avec une barrette DDR5 réputée bonne, dans l’emplacement 1.'),
-    apply: { fitted: { ram1: 'ram-ddr5-16g-faulty-t14' } } },
+    apply: { fitted: { ram1: 'ram-ddr5-16g-faulty' } } },
   { id: 'noboot', title: L('"Nenhum sistema" depois de trocar o SSD', '"No operating system" after an SSD swap', '« Aucun système » après un échange de SSD'),
     symptom: L('O POST passa, mas não há sistema para iniciar. O SSD foi trocado há pouco.', 'POST passes but there is nothing to boot. The SSD was replaced recently.', 'Le POST passe mais rien ne démarre. Le SSD a été remplacé récemment.'),
     hint: L('SSD novo vem vazio: instale ou restaure o sistema.', 'A new SSD is blank: install or restore the system.', 'Un SSD neuf est vide : installez ou restaurez le système.'),
