@@ -152,6 +152,17 @@ Surface Laptop 4:
 Desktops cabem no mesmo esquema: nada no `core` pressupõe tampa, dobradiça ou bateria. Elas existem
 porque o modelo as declara (`system.roles`, `lid`).
 
+## Distribuição
+
+- **Desenvolvimento:** `index.html` + módulos ES, sem build (`npm start`).
+- **Arquivo único:** `npm run build` → `dist/repair-atlas.html`, com tudo embutido (abre do disco; é o
+  que vai para o artifact).
+- **App instalável:** o mesmo build gera `dist/site/` = a página + `pwa/manifest.webmanifest` + ícones de
+  `pwa/icons/` + `pwa/sw.js` preenchido (nome do cache = versão + hash dos arquivos; lista de arquivos).
+  O service worker só é registrado quando a página declara o manifesto e não está dentro de um frame, então
+  o modo de desenvolvimento e o arquivo único não o usam. Estratégia: cache primeiro; uma versão nova
+  substitui a antiga em segundo plano e a interface oferece "Recarregar".
+
 ## Decisões de projeto
 
 - **Estado binário por peça** (`in` / `out`) mais relações. Posições intermediárias (módulo a 30°, tampa

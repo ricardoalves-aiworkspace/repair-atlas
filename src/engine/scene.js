@@ -554,7 +554,8 @@ export class AtlasScene {
     });
     el.addEventListener('pointerleave', (e) => { this.pendingMove = null; this.setHover(null, e); });
     el.addEventListener('pointerup', (e) => {
-      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; }
+      // a finger moves more than a mouse during a tap
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 12 : 5)) { down = null; return; }
       down = null;
       const hit = this.pick(e.clientX, e.clientY);
       if (hit) this.hooks.onPick?.(hit, e);

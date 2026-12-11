@@ -163,4 +163,19 @@ body.failed footer { color: #ffb1ab; }
   .toast { top: 58px; }
   #left { border-right: 0; border-top: 1px solid var(--line); } #right { border-left: 0; border-top: 1px solid var(--line); }
 }
+/* Phones: brand and languages on one row, search on its own row, then the model and its variant. */
+@media (max-width: 640px) {
+  .top { gap: 6px 8px; padding: 6px 10px; }
+  .brand span { display: none; }
+  .langs { order: 1; margin-left: auto; }
+  .search { order: 2; flex: 1 1 100%; max-width: none; }
+  .model-name { order: 3; }
+  #variant { order: 4; flex: 1 1 auto; }
+}
+/* Touch screens: targets big enough for a finger; 16px inputs so iOS does not zoom in on focus. */
+@media (pointer: coarse) {
+  .btn, .toolbar select, .tab, .langs button, #variant { min-height: 40px; }
+  .btn.sq { width: 40px; }
+  .search input { font-size: 16px; min-height: 40px; }
+}
 @media (prefers-reduced-motion: reduce) { .toast, .meter i { transition: none; } }

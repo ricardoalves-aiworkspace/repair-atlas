@@ -2,8 +2,10 @@
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.10 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.10 · open source (MIT) · educational simulation', 'Repair Atlas 0.10 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.11 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.11 · open source (MIT) · educational simulation', 'Repair Atlas 0.11 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
+  'pwa.updated': ['Nova versão do Repair Atlas disponível.', 'A new version of Repair Atlas is available.', 'Une nouvelle version de Repair Atlas est disponible.'],
+  'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],
 
   'catalog.search': ['Buscar fabricante, modelo ou código…', 'Search manufacturer, model or code…', 'Chercher fabricant, modèle ou code…'],
   'catalog.variant': ['Variante do equipamento', 'Device variant', 'Variante de l’appareil'],

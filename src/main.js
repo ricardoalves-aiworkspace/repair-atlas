@@ -95,14 +95,15 @@ function whyInfo(c) {
 }
 
 // ---------- feedback ----------
-function toast(text, kind = 'info', fix = null) {
+/** `ms`: how long it stays; Infinity keeps it until closed. */
+function toast(text, kind = 'info', fix = null, ms = kind === 'warn' ? 9000 : 5000) {
   const el = $('toast');
   clear(el, h('span', { class: 'toast-text' }, text),
     fix && h('button', { class: 'btn small', onclick: () => { hideToast(); fix.run(); } }, fix.label),
     h('button', { class: 'icon', title: t('ui.close'), 'aria-label': t('ui.close'), onclick: hideToast }, '×'));
   el.className = `toast show ${kind}`;
   clearTimeout(app.toastTimer);
-  app.toastTimer = setTimeout(hideToast, kind === 'warn' ? 9000 : 5000);
+  if (Number.isFinite(ms)) app.toastTimer = setTimeout(hideToast, ms);
 }
 function hideToast() { $('toast').className = 'toast'; }
 
@@ -677,3 +678,13 @@ async function init() {
 
 Object.assign(app, { loadModel, setMode, select, startTeardown, startReassembly, startGuided, startUpgrade, startMaintenance, doStep, autoPlay, stopProc, pressKey, exportGLB, openPreview, closePreview, onPick, renderAll, restoreOS });
 init().catch((err) => { console.error(err); document.body.classList.add('failed'); $('status').textContent = String(err?.message || err); });
+
+// Installable build only (dist/site carries the manifest link): keep the app offline with the service
+// worker. A newer deploy takes over in the background; the open session is never reloaded by itself.
+if (!FRAMED && 'serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) toast(t('pwa.updated'), 'info', { label: t('pwa.reload'), run: () => location.reload() }, Infinity);
+  });
+  navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('service worker', err));
+}

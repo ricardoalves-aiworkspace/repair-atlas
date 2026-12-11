@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Repair Atlas — simulador virtual de hardware",
+  "short_name": "Repair Atlas",
+  "description": "Simulador 3D educacional de desmontagem, reparo, upgrade e diagnóstico de laptops e tablets. Funciona offline.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#11181d",
+  "theme_color": "#182229",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

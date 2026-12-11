@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.10** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.11** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -119,7 +119,32 @@ Para gerar um único arquivo HTML que abre direto do disco, como a V0.6:
 npm run build
 ```
 
-O resultado fica em `dist/repair-atlas.html` (cerca de 0,9 MB, sem requisições externas).
+O resultado fica em `dist/repair-atlas.html` (cerca de 1 MB, sem requisições externas).
+
+O mesmo comando gera também `dist/site/`: o app **instalável** (PWA), com manifesto, ícones e um
+service worker que guarda tudo para uso **offline**.
+
+## Instalar no computador e no celular
+
+O app instalável precisa estar num endereço HTTPS. O caminho gratuito é o GitHub Pages:
+
+1. Crie um repositório público no GitHub e envie este projeto para a branch `main`.
+2. No repositório: **Settings → Pages → Source: GitHub Actions**.
+3. A cada envio para `main`, o workflow [.github/workflows/pages.yml](.github/workflows/pages.yml)
+   roda os testes, gera `dist/site/` e publica em `https://<usuário>.github.io/<repositório>/`.
+
+Com o endereço aberto:
+
+- **Windows / Mac / Linux (Edge ou Chrome):** ícone "Instalar app" na barra de endereço. Ele abre em
+  janela própria, com ícone no menu Iniciar ou no Dock.
+- **Android (Chrome):** menu ⋮ → "Instalar app" ou "Adicionar à tela inicial".
+- **iPhone / iPad (Safari):** botão Compartilhar → "Adicionar à Tela de Início".
+
+Depois da primeira visita o app abre **sem internet**. Quando sai uma versão nova, ela é baixada em
+segundo plano e o app mostra um aviso com o botão "Recarregar"; a sessão aberta nunca é recarregada
+sozinha.
+
+Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta `dist/site/`.
 
 ## Testes
 
@@ -127,7 +152,7 @@ O resultado fica em `dist/repair-atlas.html` (cerca de 0,9 MB, sem requisições
 npm test
 ```
 
-84 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+87 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
 a desmontagem e remontagem completas dos quatro equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
@@ -167,7 +192,9 @@ src/data/             catálogo: modelos, peças de reposição, fontes
 src/i18n/             textos em pt, en, fr
 src/ui/               utilitários de DOM e a tela do equipamento
 tests/                testes automatizados
-tools/                servidor estático, cópia do Three.js, build de arquivo único
+tools/                servidor estático, cópia do Three.js, build (arquivo único e PWA), ícones
+pwa/                  manifesto, service worker e ícones do app instalável
+.github/workflows/    publicação no GitHub Pages
 baseline/             a V0.6 original, sem alterações
 docs/                 arquitetura e auditoria da V0.6
 ```

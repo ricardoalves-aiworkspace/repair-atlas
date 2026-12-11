@@ -1,5 +1,36 @@
 # Histórico de alterações
 
+## 0.11 — 2026-12-11
+
+### Novo
+
+- **App instalável (PWA)** no computador e no celular. `npm run build` gera também `dist/site/`: a
+  mesma página com manifesto, ícones (192, 512, "maskable" e o do iPhone) e um service worker que guarda
+  o app inteiro para uso offline. Versão nova: baixada em segundo plano, com aviso "Recarregar" que só
+  fecha quando tocado; a sessão aberta nunca é recarregada sozinha.
+- **Publicação automática no GitHub Pages** (`.github/workflows/pages.yml`): testes → build → publicação.
+- **Celular:** cabeçalho em três linhas (marca e idiomas, busca, modelo e variante); em telas de toque,
+  botões, abas e seletores com 40 px de altura e campo de busca com 16 px (o iPhone não dá zoom). Um toque
+  com o dedo tolera mais deslocamento (12 px) antes de virar giro da câmera.
+- Ícones desenhados por código (`npm run icons`, sem dependências).
+- O arquivo único (`dist/repair-atlas.html`) e o artifact continuam sem manifesto nem service worker,
+  que não funcionam em páginas abertas do disco ou em visualizações isoladas.
+
+### Testes
+
+- `npm test`: **87/87** (3 novos: manifesto e ícones, service worker, cabeçalho da página).
+- Navegador (painel do app, 375 × 812 com toque emulado): o service worker registra e guarda os 8
+  arquivos; a página é servida do cache (0 bytes transferidos); uma versão nova é instalada sozinha e o
+  aviso "Recarregar" aparece, fica na tela e recarrega; sem rolagem lateral; sem erros no console.
+
+### Não testado
+
+- Instalação de fato no Windows, Android e iPhone (precisa do endereço HTTPS publicado).
+- Uso com a rede realmente cortada: a parada do servidor local foi bloqueada nesta sessão; o modo offline
+  foi verificado pela página vinda do cache.
+- Gestos de toque reais (girar e aproximar com os dedos) num aparelho.
+- O workflow do GitHub Pages ainda não rodou: o projeto não tem repositório no GitHub.
+
 ## 0.10 — 2026-12-11
 
 ### Novo
