@@ -1,0 +1,670 @@
+// Repair Atlas — application shell. Wires the simulation core, the 3D workbench and the panels.
+// All visible text comes from i18n (t / tl); all device knowledge comes from the catalog data.
+import { Sim } from './core/sim.js';
+import { Procedure, stepTarget } from './core/guide.js';
+import { AtlasScene, PartPreview } from './engine/scene.js';
+import { MODELS, getModel, searchCatalog } from './data/catalog.js';
+import { ITEMS, itemsForSlot } from './data/items.js';
+import { t, tl, setLang, getLang, onLang, LANGS } from './i18n/index.js';
+import { drawScreen, SCREEN_W, SCREEN_H } from './ui/screen.js';
+import { h, clear, $, sleep } from './ui/dom.js';
+
+export const MODES = ['free', 'guided', 'upgrade', 'maintenance', 'diagnostic', 'teardown'];
+export const TABS = ['details', 'inventory', 'history', 'system', 'eggs', 'sheet'];
+export const VIEWS = ['persp', 'top', 'front', 'back', 'left', 'right', 'keyboard', 'screen', 'bench'];
+export const GROUPS = ['enclosure', 'power', 'memory', 'storage', 'wireless', 'cooling', 'input', 'audio', 'display', 'board'];
+export const EGG_CLASSES = ['official', 'validated', 'conditional', 'experimental', 'incompatible'];
+const SPEEDS = [0.5, 1, 2, 4];
+const BOOT_LOGO_MS = 1300;
+
+const app = {
+  model: null, sim: null, scene: null, preview: null,
+  mode: 'free', tab: 'details', selected: null, sub: null,
+  proc: null, procKind: null, procTitle: '', auto: false,
+  fwTab: 0, typed: '', bootUntil: 0,
+  upgrade: { part: null, item: null }, eggFilter: 'all', hintShown: false, solvedShown: false,
+  openGroups: new Set(['memory', 'storage']), toastTimer: 0, speed: 1,
+};
+window.atlas = app; // exposed for automated browser tests and debugging
+
+const screenCanvas = Object.assign(document.createElement('canvas'), { width: SCREEN_W, height: SCREEN_H });
+const modeled = () => app.model?.status === 'modeled';
+const R = () => app.model.system.roles;
+
+// ---------- naming helpers ----------
+function partName(id) {
+  if (id === '@charger') return t('part.charger');
+  return tl(app.sim.part(id)?.name) || id;
+}
+const verbKind = (part) => (part.kind === 'screw' || part.kind === 'connector' || part.kind === 'latch' ? part.kind : 'part');
+
+function stateKey(id) {
+  const sim = app.sim; const p = sim.part(id);
+  if (p.soldered) return 'soldered';
+  if (!sim.isRemovable(id)) return 'fixed';
+  if (p.slot && !sim.state.fitted[id]) return 'empty';
+  const out = sim.isOut(id);
+  if (p.kind === 'connector') return out ? 'disconnected' : 'connected';
+  if (p.kind === 'latch') return out ? 'released' : 'locked';
+  return out ? 'removed' : 'installed';
+}
+
+function stepText(step) {
+  if (!step) return '';
+  if (step.kind === 'sys') return t(`step.${step.op}`);
+  if (step.kind === 'out' || step.kind === 'in') return t(`step.${step.kind}.${verbKind(app.sim.part(step.id))}`, { part: partName(step.id) });
+  if (step.kind === 'fit') return t('step.fit', { item: tl(ITEMS[step.item].name), part: partName(step.part) });
+  if (step.kind === 'act') return t(`step.act.${step.action}`);
+  return t('step.blocked', { reason: whyInfo(step.check).text });
+}
+
+function logText(e) {
+  const part = e.part ? partName(e.part) : '';
+  if (e.type === 'remove' || e.type === 'install') return t(`log.${e.type}.${verbKind(app.sim.part(e.part))}`, { part });
+  if (e.type === 'powerOn') return t('log.powerOn', { result: t(`boot.${e.result}`) });
+  if (e.type === 'fit') return t('log.fit', { part, item: tl(ITEMS[e.item].name) });
+  if (e.type === 'scenario') return t('log.scenario', { name: tl(app.model.faults.find((f) => f.id === e.scenario)?.title) });
+  return t(`log.${e.type}`, { part });
+}
+
+/** Human explanation (and a one-click way forward, when there is one) for a refused action. */
+function whyInfo(c) {
+  const sim = app.sim;
+  const params = { part: c.part ? partName(c.part) : '' };
+  let text = t(`why.${c.code}`, params);
+  if (c.code === 'mechanical' && c.item) text += ` ${tl(ITEMS[c.item].why)}`;
+  let fix = null;
+  switch (c.code) {
+    case 'needFlip': fix = { label: t('fix.flip'), run: () => run(sim.flip()) }; break;
+    case 'needUpright': fix = { label: t('fix.unflip'), run: () => run(sim.flip()) }; break;
+    case 'needLidClosed': fix = { label: t('fix.closeLid'), run: () => run(sim.setLid(false)) }; break;
+    case 'lidClosed': fix = { label: t('fix.openLid'), run: () => run(sim.setLid(true)) }; break;
+    case 'powerOn': fix = { label: t('fix.powerOff'), run: () => run(sim.pressPower()) }; break;
+    case 'chargerConnected': fix = { label: t('fix.unplug'), run: () => run(sim.setCharger(false)) }; break;
+    case 'notIsolated': case 'blockedBy': case 'retainedBy': case 'hasChild': case 'hostMissing': case 'targetMissing': case 'collision': case 'mustRemoveFirst':
+      if (c.part) fix = { label: t('fix.show'), run: () => select(c.part, true) };
+      break;
+    default: break;
+  }
+  return { text, fix };
+}
+
+// ---------- feedback ----------
+function toast(text, kind = 'info', fix = null) {
+  const el = $('toast');
+  clear(el, h('span', { class: 'toast-text' }, text),
+    fix && h('button', { class: 'btn small', onclick: () => { hideToast(); fix.run(); } }, fix.label),
+    h('button', { class: 'icon', title: t('ui.close'), 'aria-label': t('ui.close'), onclick: hideToast }, '×'));
+  el.className = `toast show ${kind}`;
+  clearTimeout(app.toastTimer);
+  app.toastTimer = setTimeout(hideToast, kind === 'warn' ? 9000 : 5000);
+}
+function hideToast() { $('toast').className = 'toast'; }
+
+/** Report the outcome of a simulation command; refused commands are always explained. */
+function run(res) {
+  if (!res.ok && res.code !== 'noChange') { const info = whyInfo(res); toast(info.text, 'warn', info.fix); }
+  return res;
+}
+
+// ---------- model loading ----------
+async function loadModel(id, variantId = null) {
+  const model = getModel(id); if (!model) return;
+  stopProc(false);
+  app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
+  document.body.classList.toggle('datasheet', model.status !== 'modeled');
+  if (model.status === 'modeled') {
+    const sim = new Sim(model, ITEMS);
+    if (variantId) sim.reset(variantId);
+    app.sim = sim;
+    app.upgrade = { part: model.upgrades?.[0] ?? null, item: null };
+    sim.onChange(onSimChange);
+    await app.scene.loadModel(model, sim);
+    app.scene.setScreenCanvas(screenCanvas);
+    if (!TABS.includes(app.tab)) app.tab = 'details';
+  } else {
+    app.sim = null; app.mode = 'free';
+    app.tab = 'eggs'; // the sheet itself fills the stage
+  }
+  renderAll();
+}
+
+function onSimChange(ev) {
+  const sim = app.sim;
+  if (ev.type === 'powerOn' && sim.state.power.on) { app.bootUntil = performance.now() + BOOT_LOGO_MS; setTimeout(redrawScreen, BOOT_LOGO_MS + 30); }
+  if (ev.type === 'powerOn') { app.tab = 'system'; app.fwTab = 0; }
+  if (ev.type === 'powerOn' && sim.state.power.on && sim.state.lidOpen && app.scene.autoFocus) app.scene.queue.then(() => app.scene.setView('screen'));
+  if (ev.type === 'reset') { app.typed = ''; app.solvedShown = false; app.hintShown = false; }
+  app.scene.sync();
+  if (sim.state.scenario && !app.solvedShown && sim.scenarioSolved()) {
+    app.solvedShown = true;
+    toast(t('diag.solved'), 'good');
+  }
+  if (ev.type === 'unplug' && sim.state.powerLost) toast(t('boot.powerLost'), 'warn');
+  renderAll();
+}
+
+// ---------- procedures ----------
+function startProc(kind, spec, title) {
+  app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
+  renderAll();
+  const cur = app.proc.current();
+  if (!cur.done) app.scene.focusPart(stepTarget(app.sim, cur.step), 1);
+}
+function stopProc(render = true) { app.proc = null; app.procKind = null; app.auto = false; if (render) renderAll(); }
+
+function doStep() {
+  const cur = app.proc?.current();
+  if (!cur || cur.done) return { ok: false, code: 'noChange' };
+  if (cur.step.kind === 'blocked') return run(cur.step.check);
+  return run(app.proc.advance());
+}
+
+async function autoPlay() {
+  if (app.auto) { app.auto = false; renderStepbar(); return; }
+  app.auto = true; renderStepbar();
+  while (app.auto && app.proc) {
+    const cur = app.proc.current();
+    if (cur.done || cur.step.kind === 'blocked') break;
+    if (!doStep().ok) break;
+    await app.scene.queue;
+    await sleep(90);
+  }
+  app.auto = false; renderAll();
+}
+
+const removableIds = () => app.model.parts.filter((p) => app.sim.isRemovable(p.id)).map((p) => p.id);
+/** Removable parts that actually exist on this unit (an empty slot and its screw are not counted). */
+const workedIds = () => removableIds().filter((id) => app.sim.exists(id));
+const startTeardown = () => startProc('teardown', { remove: removableIds() }, t('mode.teardown'));
+const startReassembly = () => startProc('reassemble', { assemble: true, boot: true }, t('proc.reassemble'));
+function startGuided(id) { closePreview(); app.selected = id; startProc('guided', { remove: [id] }, t('proc.guidedTo', { part: partName(id) })); }
+function startUpgrade(part, item) {
+  if ((app.sim.state.fitted[part]?.item ?? null) === item && app.sim.isIn(part)) { toast(t('upg.same'), 'info'); return; }
+  setMode('upgrade', false);
+  startProc('upgrade', { fit: [{ part, item }], assemble: true, boot: true }, t('proc.upgradeTo', { item: tl(ITEMS[item].name) }));
+}
+function startMaintenance(p) {
+  if (p.wear) app.sim.applyWear();
+  startProc('maintenance', { remove: p.remove, actions: p.actions, assemble: true, boot: true }, tl(p.title));
+}
+
+// ---------- interactions ----------
+function select(id, focus = false) {
+  app.selected = id; app.sub = null; app.tab = 'details';
+  renderAll();
+  if (focus && modeled()) app.scene.focusPart(id, 1);
+}
+
+function setMode(mode, render = true) {
+  if (!modeled()) return;
+  if (app.mode !== mode) stopProc(false);
+  app.mode = mode;
+  if (render) renderAll();
+}
+
+function onPick(hit) {
+  const sim = app.sim; if (!sim) return;
+  if (hit.id === '@charger') { run(sim.setCharger(!sim.state.power.charger)); return; }
+  if (hit.sub?.startsWith('key:')) { pressKey(hit.sub.slice(4)); return; }
+  if (hit.sub?.startsWith('port:')) {
+    app.selected = hit.id; app.sub = hit.sub; app.tab = 'details';
+    if (hit.sub.slice(5) === app.model.system.chargePort) run(sim.setCharger(!sim.state.power.charger)); else renderAll();
+    return;
+  }
+  app.selected = hit.id; app.sub = null; app.tab = 'details';
+  if (!sim.isRemovable(hit.id)) { const c = sim.canRemove(hit.id); renderAll(); if (sim.part(hit.id).soldered) run(c); return; }
+  if (hit.id === R().display && sim.isIn(hit.id) && !sim.canRemove(hit.id).ok) { if (!run(sim.setLid(!sim.state.lidOpen)).ok) renderAll(); return; }
+  if (!run(sim.toggle(hit.id)).ok) renderAll();
+}
+
+function onHover(hit, e) {
+  const tip = $('tip');
+  if (!hit || !app.sim) { tip.hidden = true; return; }
+  let title; let sub = '';
+  if (hit.id === '@charger') { title = t('part.charger'); sub = t(app.sim.state.power.charger ? 'state.connected' : 'state.disconnected'); }
+  else if (hit.sub?.startsWith('key:')) { title = t('tip.key', { key: hit.sub.slice(4) }); sub = hit.sub === 'key:Power' ? t('tip.powerKey') : ''; }
+  else if (hit.sub?.startsWith('port:')) { title = tl(app.model.geometry.ports.find((p) => p.id === hit.sub.slice(5))?.name); sub = partName(hit.id); }
+  else { title = partName(hit.id); sub = t(`state.${stateKey(hit.id)}`); }
+  clear(tip, h('b', null, title), sub && h('span', null, sub));
+  const r = $('stage').getBoundingClientRect();
+  tip.style.left = `${Math.min(e.clientX - r.left + 14, r.width - 260)}px`;
+  tip.style.top = `${e.clientY - r.top + 16}px`;
+  tip.hidden = false;
+}
+
+const CHAR_KEYS = { Space: ' ', Enter: '\n', Tab: '  ' };
+function pressKey(code) {
+  const sim = app.sim; const s = sim.state;
+  app.scene.pressKey(code);
+  if (code === 'Power') { run(sim.pressPower()); return; }
+  if (!s.power.on) { toast(t('key.off'), 'info'); return; }
+  if (!s.power.boot?.post) { toast(t('key.noPost'), 'info'); return; }
+  if (s.power.boot.warnings.includes('keyboardNotDetected')) { toast(t('warn.keyboardNotDetected'), 'warn'); return; }
+  if (s.power.firmware) {
+    const n = app.model.firmware.tabs.length;
+    if (code === 'Left') app.fwTab = (app.fwTab + n - 1) % n;
+    else if (code === 'Right') app.fwTab = (app.fwTab + 1) % n;
+    else if (code === 'Esc') { run(sim.setFirmware(false)); return; }
+    else if (code === 'Enter' && app.model.firmware.tabs[app.fwTab] === 'Boot') { restoreOS(); return; }
+    redrawScreen(); return;
+  }
+  if (code === app.model.firmware.setupKey) { run(sim.setFirmware(true)); return; }
+  if (s.power.boot.code !== 'os') return;
+  if (code === 'Backspace') app.typed = app.typed.slice(0, -1);
+  else if (CHAR_KEYS[code]) app.typed += CHAR_KEYS[code];
+  else if (/^Num.$/.test(code)) app.typed += code.slice(3);
+  else if (code.length === 1) app.typed += code.toLowerCase();
+  redrawScreen();
+}
+
+function restoreOS() {
+  const sim = app.sim; const drive = sim.state.power.boot?.hw.storage.find((d) => d.detected && !d.os);
+  if (!drive) { toast(t('fw.nothingToRestore'), 'info'); return; }
+  if (run(sim.installOS(drive.part)).ok) toast(t('fw.restored'), 'good');
+}
+
+function redrawScreen() {
+  if (!modeled()) return;
+  const lit = drawScreen(screenCanvas, { sim: app.sim, model: app.model, items: ITEMS, fwTab: app.fwTab, typed: app.typed, booting: performance.now() < app.bootUntil });
+  app.scene.refreshScreen(lit);
+}
+
+function updateGuide() {
+  if (!modeled()) return;
+  const ids = [];
+  const cur = app.proc?.current();
+  if (cur && !cur.done) { const target = stepTarget(app.sim, cur.step); if (target) ids.push(target); }
+  else if (app.selected && !app.proc) ids.push(app.selected);
+  app.scene.setGuide(ids, cur && !cur.done ? 'guide' : 'select');
+}
+
+async function exportGLB() {
+  const buf = await app.scene.exportGLB();
+  const url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+  const a = h('a', { href: url, download: `${app.model.id}.glb` }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast(t('tool.exported', { kb: Math.round(buf.byteLength / 1024) }), 'good');
+  return buf.byteLength;
+}
+
+// ---------- small render helpers ----------
+const badge = (cls, text) => h('span', { class: `badge ${cls}` }, text);
+const btn = (label, onclick, opts = {}) => h('button', { class: `btn ${opts.cls || ''}`, onclick, disabled: opts.disabled, title: opts.title }, label);
+function srcLinks(keys) {
+  const srcs = app.model.sources || {};
+  return h('span', { class: 'srcs' }, (keys || []).filter((k) => srcs[k]).map((k) => h('a', { href: srcs[k].url, target: '_blank', rel: 'noopener noreferrer', title: srcs[k].title }, k.toUpperCase())));
+}
+const field = (label, value) => value && h('div', { class: 'field' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value));
+
+// ---------- header ----------
+function renderHeader() {
+  $('tagline').textContent = t('app.tagline');
+  const q = $('q'); q.placeholder = t('catalog.search'); q.setAttribute('aria-label', t('catalog.search'));
+  clear($('langs'), LANGS.map((l) => h('button', { class: `chip ${l === getLang() ? 'on' : ''}`, onclick: () => { setLang(l); try { localStorage.setItem('repair-atlas-lang', l); } catch { /* storage unavailable */ } }, 'aria-pressed': String(l === getLang()) }, l.toUpperCase())));
+  clear($('modelName'), h('b', null, `${app.model.manufacturer} ${app.model.name}`), badge(modeled() ? 'official' : 'conditional', t(`status.${app.model.status}`)));
+  const vs = $('variant');
+  clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, `${v.code}${v.market ? ` · ${v.market}` : ''}`)));
+  vs.disabled = !modeled(); vs.title = t('catalog.variant');
+  clear($('modes'), MODES.map((m) => h('button', { class: `tab ${app.mode === m && modeled() ? 'on' : ''}`, disabled: !modeled(), onclick: () => setMode(m) }, t(`mode.${m}`))));
+}
+
+function renderSearch() {
+  const box = $('results'); const q = $('q').value.trim();
+  if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
+  const hits = searchCatalog(q);
+  clear(box, hits.length ? hits.map(({ model, variant }) => h('button', { class: 'result', onmousedown: (e) => { e.preventDefault(); $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id, model.status === 'modeled' ? variant?.id : null); } },
+    h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${variant.code}` : '', h('small', null, ` ${model.year} · ${(model.codes || []).slice(0, 4).join(', ')}`)),
+    badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
+  box.hidden = false;
+}
+
+// ---------- left: mode panel ----------
+function renderModePanel() {
+  const el = $('modePanel');
+  if (!modeled()) {
+    clear(el, h('h3', null, t('sheet.onlyTitle')), h('p', null, tl(app.model.confidence)),
+      btn(t('sheet.backToModeled'), () => loadModel(MODELS.find((m) => m.status === 'modeled').id), { cls: 'primary' }));
+    return;
+  }
+  const sim = app.sim; const mode = app.mode;
+  $('left').dataset.mode = mode;
+  const kids = [h('h3', null, t(`mode.${mode}`)), h('p', { class: 'hint' }, t(`mode.${mode}.desc`))];
+  if (mode === 'guided') {
+    const targets = app.model.parts.filter((p) => sim.isRemovable(p.id) && sim.exists(p.id) && ['component', 'assembly', 'panel'].includes(p.kind));
+    kids.push(h('div', { class: 'list' }, targets.map((p) => h('button', { class: `row ${app.selected === p.id ? 'on' : ''}`, onclick: () => openPreview(p.id, true) },
+      h('span', { class: `dot ${stateKey(p.id)}` }), h('span', { class: 'grow' }, tl(p.name)), h('small', null, t('guided.steps', { n: sim.plan([p.id]).filter((id) => sim.isIn(id) && sim.exists(id)).length }))))));
+  } else if (mode === 'upgrade') {
+    const up = app.upgrade;
+    kids.push(h('div', { class: 'seg' }, (app.model.upgrades || []).map((id) => h('button', { class: `chip ${up.part === id ? 'on' : ''}`, onclick: () => { app.upgrade = { part: id, item: null }; renderModePanel(); } }, partName(id).split('·').pop().trim()))));
+    if (up.part) {
+      const part = sim.part(up.part); const cur = sim.state.fitted[up.part]?.item ?? null;
+      kids.push(h('p', { class: 'hint' }, `${t(cur && sim.isOut(up.part) ? 'upg.onBench' : 'upg.current')}: ${cur ? tl(ITEMS[cur].name) : t('state.empty')}`));
+      kids.push(h('div', { class: 'list' }, itemsForSlot(part.slot.type).filter((i) => i.status !== 'diagnostic').map((item) => h('button', { class: `row tall ${up.item === item.id ? 'on' : ''}`, onclick: () => { app.upgrade.item = item.id; renderModePanel(); } },
+        h('span', { class: 'grow' }, tl(item.name), h('small', null, item.spec)), badge(item.status, t(`cls.${item.status}`))))));
+      if (up.item) {
+        const item = ITEMS[up.item];
+        kids.push(h('p', { class: `note ${item.status}` }, tl(item.why || item.note) || t(`cls.${item.status}.desc`)));
+        kids.push(btn(t('upg.start'), () => startUpgrade(up.part, up.item), { cls: 'primary' }));
+      }
+    }
+  } else if (mode === 'maintenance') {
+    kids.push(h('div', { class: 'cards' }, app.model.procedures.map((p) => h('div', { class: 'card' }, h('b', null, tl(p.title)), h('p', null, tl(p.desc)), h('div', { class: 'rowline' }, btn(t('maint.start'), () => startMaintenance(p), { cls: 'primary small' }), srcLinks(p.src))))));
+  } else if (mode === 'diagnostic') {
+    const sc = app.model.faults.find((f) => f.id === sim.state.scenario);
+    if (sc) {
+      const solved = sim.scenarioSolved();
+      kids.push(h('div', { class: `card ${solved ? 'good' : 'warn'}` }, h('b', null, tl(sc.title)), h('p', null, tl(sc.symptom)),
+        h('p', { class: 'hint' }, t(solved ? 'diag.solved' : 'diag.todo')),
+        app.hintShown && h('p', { class: 'note conditional' }, tl(sc.hint)),
+        h('div', { class: 'rowline' }, !solved && btn(t('diag.hint'), () => { app.hintShown = true; renderModePanel(); }, { cls: 'small' }),
+          btn(t('diag.test'), () => { const step = new Procedure(sim, { boot: true }); step.runAll(); }, { cls: 'small primary' }),
+          btn(t('diag.end'), () => sim.reset(), { cls: 'small' }))));
+    }
+    kids.push(h('div', { class: 'list' }, app.model.faults.map((f) => h('button', { class: `row tall ${sim.state.scenario === f.id ? 'on' : ''}`, onclick: () => { stopProc(false); sim.loadScenario(f.id); } }, h('span', { class: 'grow' }, tl(f.title), h('small', null, tl(f.symptom)))))));
+  } else if (mode === 'teardown') {
+    const ids = workedIds(); const out = ids.filter((id) => sim.isOut(id)).length;
+    kids.push(h('div', { class: 'meter' }, h('i', { style: `width:${(out / ids.length) * 100}%` })), h('p', { class: 'hint' }, t('teardown.progress', { done: out, total: ids.length })));
+    kids.push(h('div', { class: 'rowline' }, btn(t('teardown.start'), startTeardown, { cls: 'primary', disabled: sim.isFullyTornDown() }), btn(t('proc.reassemble'), startReassembly, { disabled: sim.isFullyAssembled() })));
+  } else {
+    kids.push(h('ul', { class: 'tips' }, ['free.tip1', 'free.tip2', 'free.tip3', 'free.tip4'].map((k) => h('li', null, t(k)))));
+  }
+  clear(el, kids);
+}
+
+// ---------- left: component tree ----------
+function renderTree() {
+  const el = $('tree');
+  if (!modeled()) { clear(el); return; }
+  const sim = app.sim;
+  clear(el, h('h3', null, t('tree.title')), GROUPS.map((g) => {
+    const parts = app.model.parts.filter((p) => p.group === g);
+    if (!parts.length) return null;
+    const outCount = parts.filter((p) => sim.isRemovable(p.id) && sim.exists(p.id) && sim.isOut(p.id)).length;
+    return h('details', { open: app.openGroups.has(g) || parts.some((p) => p.id === app.selected), ontoggle: (e) => { if (e.target.open) app.openGroups.add(g); else app.openGroups.delete(g); } },
+      h('summary', null, t(`group.${g}`), h('small', null, outCount ? t('tree.out', { n: outCount, total: parts.length }) : String(parts.length))),
+      parts.map((p) => h('button', { class: `row ${app.selected === p.id ? 'on' : ''}`, onclick: () => select(p.id, true), title: t(`state.${stateKey(p.id)}`) }, h('span', { class: `dot ${stateKey(p.id)}` }), h('span', { class: 'grow' }, tl(p.name)))));
+  }));
+}
+
+// ---------- stage ----------
+function renderToolbar() {
+  const el = $('toolbar');
+  if (!modeled()) { clear(el); return; }
+  const sim = app.sim; const s = sim.state;
+  clear(el,
+    h('div', { class: 'group' }, h('select', { id: 'viewSel', title: t('tool.view'), 'aria-label': t('tool.view'), onchange: (e) => { app.scene.setView(e.target.value); e.target.selectedIndex = 0; } },
+      h('option', { value: '' }, t('tool.view')), VIEWS.map((v) => h('option', { value: v }, t(`view.${v}`)))),
+    btn('−', () => app.scene.zoomBy(1.25), { title: t('tool.zoomOut'), cls: 'sq' }), btn('+', () => app.scene.zoomBy(0.8), { title: t('tool.zoomIn'), cls: 'sq' })),
+    h('div', { class: 'group' },
+      btn(t(s.lidOpen ? 'tool.closeLid' : 'tool.openLid'), () => run(sim.setLid(!s.lidOpen))),
+      btn(t(s.flipped ? 'tool.unflip' : 'tool.flip'), () => run(sim.flip())),
+      btn(t(s.power.charger ? 'tool.unplug' : 'tool.plug'), () => run(sim.setCharger(!s.power.charger)), { cls: s.power.charger ? 'lit' : '' }),
+      btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: s.power.on ? 'lit' : '' })),
+    h('div', { class: 'group' },
+      btn(t('tool.undo'), () => run(sim.undo()), { disabled: !sim.undoStack.length }),
+      btn(t('tool.redo'), () => run(sim.redo()), { disabled: !sim.redoStack.length }),
+      btn(t('tool.reset'), () => { stopProc(false); sim.reset(); app.scene.setView('persp'); })),
+    h('div', { class: 'group' },
+      btn(t('tool.replay'), async () => { if (!(await app.scene.replay())) toast(t('tool.noReplay'), 'info'); }),
+      h('select', { title: t('tool.speed'), 'aria-label': t('tool.speed'), onchange: (e) => { app.speed = Number(e.target.value); app.scene.setSpeed(app.speed); } }, SPEEDS.map((v) => h('option', { value: v, selected: v === app.speed }, `${v}×`))),
+      h('label', { class: 'check', title: t('tool.autoCamHint') }, h('input', { type: 'checkbox', checked: app.scene.autoFocus, onchange: (e) => { app.scene.autoFocus = e.target.checked; } }), t('tool.autoCam')),
+      btn('GLB', exportGLB, { title: t('tool.export') })));
+}
+
+function renderStepbar() {
+  const el = $('stepbar');
+  if (!app.proc || !modeled()) { el.hidden = true; clear(el); return; }
+  const cur = app.proc.current(); const prog = cur.done ? null : app.proc.progress();
+  el.hidden = false;
+  if (cur.done) {
+    const more = [];
+    if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
+    clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
+    return;
+  }
+  clear(el,
+    h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),
+      prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
+    h('div', { class: 'step-actions' },
+      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
+      btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
+      btn(t('proc.stop'), () => stopProc())));
+}
+
+function renderSheetStage() {
+  const el = $('sheetStage');
+  if (modeled()) { el.hidden = true; clear(el); return; }
+  const m = app.model;
+  el.hidden = false;
+  clear(el, h('div', { class: 'sheet-card' },
+    h('h2', null, `${m.manufacturer} ${m.name}`, ' ', badge('conditional', t('status.datasheet'))),
+    h('p', { class: 'note conditional' }, tl(m.confidence)),
+    h('h4', null, t('sheet.variants')),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code)), h('td', null, v.market || ''), h('td', null, badge(v.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${v.conf}`)), srcLinks(v.src))))),
+    h('h4', null, t('sheet.specs')),
+    h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
+    h('h4', null, t('sheet.notes')),
+    h('table', null, (m.notes || []).map((n) => h('tr', null, h('td', null, tl(n.k)), h('td', null, tl(n.v), ' ', srcLinks(n.src)))))));
+}
+
+// ---------- right panel ----------
+function renderTabs() {
+  const tabs = modeled() ? TABS : ['eggs', 'sheet'];
+  if (!tabs.includes(app.tab)) app.tab = tabs[0];
+  clear($('tabs'), tabs.map((k) => h('button', { class: `tab ${app.tab === k ? 'on' : ''}`, onclick: () => { app.tab = k; renderTabs(); renderPanel(); } }, t(`tab.${k}`))));
+}
+
+function maintenanceButtons(id) {
+  const sim = app.sim; const s = sim.state; const roles = R();
+  if (id === roles.cpu || id === roles.heatsink) {
+    return h('div', { class: 'card' }, h('b', null, t('maint.paste')), h('p', null, t(`paste.${s.thermal.paste}`)),
+      h('div', { class: 'rowline' }, btn(t('step.act.cleanPaste'), () => run(sim.maintenance('cleanPaste')), { cls: 'small' }), btn(t('step.act.applyPaste'), () => run(sim.maintenance('applyPaste')), { cls: 'small' })));
+  }
+  if ((roles.fans || []).some((f) => f.part === id)) {
+    return h('div', { class: 'card' }, h('b', null, t('maint.dust')), h('p', null, t(s.thermal.dust ? 'dust.yes' : 'dust.no')),
+      h('div', { class: 'rowline' }, btn(t('step.act.cleanFan'), () => run(sim.maintenance('cleanFan')), { cls: 'small' }), !s.thermal.dust && btn(t('maint.wear'), () => run(sim.applyWear()), { cls: 'small' })));
+  }
+  return null;
+}
+
+function renderDetails() {
+  const sim = app.sim; const id = app.selected;
+  if (!id || !sim.part(id)) return [h('p', { class: 'empty' }, t('details.none'))];
+  const p = sim.part(id); const st = stateKey(id); const info = p.info ? app.model.info[p.info] : null;
+  const item = sim.itemOf(id);
+  const removable = sim.isRemovable(id);
+  const check = removable ? sim.canToggle(id) : sim.canRemove(id);
+  const out = sim.isOut(id);
+  const port = app.sub?.startsWith('port:') ? app.model.geometry.ports.find((x) => x.id === app.sub.slice(5)) : null;
+  return [
+    h('h3', null, tl(p.name)),
+    h('div', { class: 'badges' }, badge(`st-${st}`, t(`state.${st}`)), badge('plain', t(`kind.${p.kind}`)), badge(p.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${p.conf}`)), srcLinks(p.src)),
+    port && h('div', { class: 'card' }, h('b', null, t('details.port')), h('p', null, tl(port.name))),
+    p.soldered && h('p', { class: 'note incompatible' }, t('why.soldered', { part: tl(p.name) })),
+    item && h('div', { class: 'card' }, h('b', null, tl(item.name)), h('p', null, item.spec), h('div', { class: 'badges' }, badge(item.status, t(`cls.${item.status}`))), (item.why || item.note) && h('p', { class: `note ${item.status}` }, tl(item.why || item.note))),
+    p.spec && field(t('details.fastener'), p.spec),
+    info && [field(t('details.role'), tl(info.role)), field(t('details.spec'), tl(info.spec)), field(t('details.compat'), tl(info.compat))],
+    maintenanceButtons(id),
+    removable && h('div', { class: `card ${check.ok ? '' : 'warn'}` },
+      h('b', null, t(check.ok ? 'details.canAct' : 'details.blocked')),
+      !check.ok && h('p', null, whyInfo(check).text),
+      h('div', { class: 'rowline' },
+        btn(t(`act.${out ? 'in' : 'out'}.${verbKind(p)}`), () => run(sim.toggle(id)), { cls: 'primary small' }),
+        !check.ok && whyInfo(check).fix && btn(whyInfo(check).fix.label, whyInfo(check).fix.run, { cls: 'small' }))),
+    h('div', { class: 'rowline' }, btn(t('details.focus'), () => app.scene.focusPart(id, 1), { cls: 'small' }), btn(t('details.preview'), () => openPreview(id, false), { cls: 'small' }),
+      removable && !out && btn(t('details.guide'), () => startGuided(id), { cls: 'small' })),
+  ];
+}
+
+function renderInventory() {
+  const sim = app.sim;
+  const bench = app.model.parts.filter((p) => sim.placement(p.id) === 'bench');
+  const screws = bench.filter((p) => p.kind === 'screw'); const others = bench.filter((p) => p.kind !== 'screw');
+  const loose = app.model.parts.filter((p) => (p.kind === 'connector' || p.kind === 'latch') && sim.isOut(p.id));
+  const slots = app.model.parts.filter((p) => p.slot);
+  return [
+    h('h3', null, t('inv.bench')),
+    !bench.length && !loose.length && h('p', { class: 'empty' }, t('inv.empty')),
+    others.length > 0 && h('div', { class: 'list' }, others.map((p) => h('div', { class: 'row static' }, h('button', { class: 'link grow', onclick: () => select(p.id, true) }, tl(p.name)), btn(t('act.in.part'), () => run(sim.install(p.id)), { cls: 'small' })))),
+    screws.length > 0 && [h('h4', null, t('inv.screws', { n: screws.length })), h('div', { class: 'chips' }, screws.map((p) => h('button', { class: 'chip', title: `${tl(p.name)} · ${p.spec}`, onclick: () => run(sim.install(p.id)) }, `${tl(p.name).replace(/^.*? (\S+)$/, '$1')} · ${p.spec}`)))],
+    loose.length > 0 && [h('h4', null, t('inv.loose', { n: loose.length })), h('div', { class: 'list' }, loose.map((p) => h('div', { class: 'row static' }, h('button', { class: 'link grow', onclick: () => select(p.id, true) }, tl(p.name)), btn(t(`act.in.${verbKind(p)}`), () => run(sim.install(p.id)), { cls: 'small' }))))],
+    h('h3', null, t('inv.shelf')), h('p', { class: 'hint' }, t('inv.shelfHint')),
+    slots.map((p) => {
+      const cur = sim.state.fitted[p.id]?.item ?? '';
+      return h('div', { class: 'card' }, h('b', null, tl(p.name)), h('small', null, t(`state.${stateKey(p.id)}`)),
+        h('select', { 'aria-label': tl(p.name), onchange: (e) => { if (!run(sim.fitItem(p.id, e.target.value || null)).ok) e.target.value = cur; } },
+          h('option', { value: '', selected: !cur }, t('inv.noItem')),
+          itemsForSlot(p.slot.type).map((i) => h('option', { value: i.id, selected: i.id === cur }, `${tl(i.name)} — ${t(`cls.${i.status}`)}`))));
+    }),
+  ];
+}
+
+function renderHistory() {
+  const sim = app.sim;
+  return [
+    h('div', { class: 'rowline' }, btn(t('tool.undo'), () => run(sim.undo()), { cls: 'small', disabled: !sim.undoStack.length }), btn(t('tool.redo'), () => run(sim.redo()), { cls: 'small', disabled: !sim.redoStack.length }),
+      h('small', null, t('hist.count', { n: sim.log.length }))),
+    !sim.log.length && h('p', { class: 'empty' }, t('hist.empty')),
+    h('ol', { class: 'log', reversed: true }, [...sim.log].reverse().map((e) => h('li', { value: e.n }, logText(e)))),
+  ];
+}
+
+function renderSystem() {
+  const sim = app.sim; const s = sim.state; const b = s.power.boot;
+  const rows = [];
+  if (b?.on) {
+    const hw = b.hw;
+    rows.push([t('hw.cpu'), hw.cpu], [t('hw.gpu'), hw.gpu || '—']);
+    if (b.post) rows.push([t('hw.ram'), `${hw.ramTotalGB} ${t('unit.gb')} · DDR4-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
+    hw.ram.forEach((m, i) => rows.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
+    hw.storage.forEach((d) => rows.push([t('hw.storage'), d.detected ? `${tl(ITEMS[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
+    if (hw.wlan) rows.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${ITEMS[hw.wlan.item].label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
+    rows.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);
+    hw.fans.forEach((f, i) => rows.push([t('hw.fan', { n: i + 1 }), t(f.connected ? 'hw.spinning' : f.present ? 'hw.disconnected' : 'hw.none')]));
+    rows.push([t('hw.thermal'), t(`thermal.${hw.thermal}`)]);
+  }
+  const fwOk = s.power.on && b?.post && b?.video;
+  return [
+    h('h3', null, t('sys.title')),
+    h('div', { class: `card ${!b ? '' : b.code === 'os' && !b.warnings.length ? 'good' : 'warn'}` },
+      h('b', null, !b ? t('sys.off') : t(`boot.${b.code}`)),
+      h('p', null, !b ? t('sys.offHint') : t(`bootd.${b.code}`)),
+      b && !b.video && b.on && b.post && h('p', { class: 'note conditional' }, t('warn.noInternalDisplay'))),
+    h('div', { class: 'rowline' },
+      btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: 'small primary' }),
+      btn(t(s.power.firmware ? 'fw.exit' : 'fw.enter'), () => run(sim.setFirmware(!s.power.firmware)), { cls: 'small', disabled: !fwOk }),
+      btn(t('fw.restore'), restoreOS, { cls: 'small', disabled: !fwOk || !b.hw.storage.some((d) => d.detected && !d.os) }),
+      btn(t('view.keyboard'), () => app.scene.setView('keyboard'), { cls: 'small' })),
+    rows.length > 0 && h('table', null, rows.map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))),
+    b?.warnings.length > 0 && [h('h4', null, t('sys.warnings')), h('ul', { class: 'warns' }, b.warnings.map((w) => h('li', null, t(`warn.${w}`))))],
+    b?.notes.length > 0 && [h('h4', null, t('sys.notes')), h('ul', { class: 'notes' }, b.notes.map((n) => h('li', null, t(`note.${n}`))))],
+    h('p', { class: 'hint' }, t('sys.disclaimer')),
+  ];
+}
+
+function renderEggs() {
+  const eggs = app.model.eggs || [];
+  const shown = eggs.filter((e) => app.eggFilter === 'all' || e.cls === app.eggFilter);
+  const part = (label, v) => v && h('p', null, h('b', null, `${label}: `), tl(v));
+  return [
+    h('h3', null, t('eggs.title')), h('p', { class: 'hint' }, t('eggs.intro')),
+    h('div', { class: 'chips' }, ['all', ...EGG_CLASSES.filter((c) => eggs.some((e) => e.cls === c))].map((c) => h('button', { class: `chip ${app.eggFilter === c ? 'on' : ''}`, onclick: () => { app.eggFilter = c; renderPanel(); } }, c === 'all' ? t('eggs.all', { n: eggs.length }) : t(`cls.${c}`)))),
+    shown.map((e) => h('div', { class: 'card egg' },
+      h('div', { class: 'badges' }, badge(e.cls, t(`cls.${e.cls}`))), h('b', null, tl(e.title)), h('p', null, tl(e.summary)),
+      part(t('eggs.why'), e.why), part(t('eggs.needs'), e.needs), part(t('eggs.procedure'), e.procedure), part(t('eggs.benefits'), e.benefits), part(t('eggs.limits'), e.limits), part(t('eggs.risks'), e.risks),
+      (e.links || []).length > 0 && h('p', null, h('b', null, `${t('eggs.links')}: `), e.links.map((l) => h('a', { href: app.model.sources[l.src].url, target: '_blank', rel: 'noopener noreferrer' }, l.label))),
+      h('div', { class: 'rowline' }, h('small', null, t('eggs.sources')), srcLinks(e.src),
+        e.try && modeled() && btn(t('eggs.try'), () => { app.upgrade = { part: e.try.part, item: e.try.item }; startUpgrade(e.try.part, e.try.item); }, { cls: 'small primary' })))),
+    h('p', { class: 'hint' }, t('eggs.legend')),
+  ];
+}
+
+function renderSheet() {
+  const m = app.model;
+  const conf = (c) => badge(c === 'confirmed' ? 'official' : 'conditional', t(`conf.${c}`));
+  return [
+    h('h3', null, `${m.manufacturer} ${m.name}`), h('p', { class: 'note conditional' }, tl(m.confidence)),
+    m.variantNote && h('p', { class: 'hint' }, tl(m.variantNote)),
+    h('h4', null, t('sheet.variants')),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code), h('br'), h('small', null, v.market || '')), h('td', null, v.cpu ? `${v.cpu.name} · ${v.ramGB} GB · ${v.ssdGB} GB` : '', ' ', conf(v.conf), srcLinks(v.src))))),
+    h('h4', null, t('sheet.specs')),
+    h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
+    (m.notes || []).length > 0 && [h('h4', null, t('sheet.notes')), h('table', null, m.notes.map((n) => h('tr', null, h('td', null, tl(n.k)), h('td', null, tl(n.v), ' ', srcLinks(n.src)))))],
+    m.tools && field(t('sheet.tools'), tl(m.tools)),
+    h('h4', null, t('sheet.sources')),
+    h('ul', { class: 'sources' }, Object.entries(m.sources).map(([k, s]) => h('li', null, h('b', null, k.toUpperCase()), ' ', h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title), ' ', badge('plain', t(`srcKind.${s.kind}`))))),
+    h('p', { class: 'hint' }, t('sheet.license')),
+  ];
+}
+
+function renderPanel() {
+  const el = $('panel');
+  const fn = { details: renderDetails, inventory: renderInventory, history: renderHistory, system: renderSystem, eggs: renderEggs, sheet: renderSheet }[app.tab];
+  clear(el, fn());
+  el.scrollTop = 0;
+}
+
+// ---------- preview dialog ----------
+function openPreview(id, guided) {
+  const sim = app.sim; const p = sim.part(id); const info = p.info ? app.model.info[p.info] : null; const item = sim.itemOf(id);
+  app.selected = id;
+  const dlg = $('preview');
+  const canvas = h('canvas', { class: 'preview-canvas' });
+  const steps = sim.plan([id]).filter((x) => sim.isIn(x)).length;
+  clear(dlg,
+    h('div', { class: 'dlg-head' }, h('h3', null, tl(p.name)), h('button', { class: 'icon', 'aria-label': t('ui.close'), title: t('ui.close'), onclick: closePreview }, '×')),
+    h('div', { class: 'dlg-body' }, canvas,
+      h('div', { class: 'dlg-info' },
+        h('div', { class: 'badges' }, badge(`st-${stateKey(id)}`, t(`state.${stateKey(id)}`)), badge(p.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${p.conf}`)), srcLinks(p.src)),
+        item && field(t('details.fitted'), `${tl(item.name)} · ${item.spec}`),
+        info && [field(t('details.role'), tl(info.role)), field(t('details.spec'), tl(info.spec)), field(t('details.compat'), tl(info.compat))],
+        !info && h('p', { class: 'hint' }, t('details.noInfo')),
+        p.soldered && h('p', { class: 'note incompatible' }, t('why.soldered', { part: tl(p.name) })))),
+    h('div', { class: 'dlg-foot' },
+      sim.isRemovable(id) && sim.isIn(id) && h('small', null, t('guided.steps', { n: steps })),
+      sim.isRemovable(id) && sim.isIn(id) && btn(t('guided.start'), () => startGuided(id), { cls: 'primary' }),
+      btn(t('ui.close'), closePreview)));
+  if (!dlg.open) dlg.showModal();
+  app.preview ??= null;
+  if (app.preview) app.preview.stop();
+  app.preview = new PartPreview(canvas);
+  app.preview.show(p, { model: app.model, item: item || (p.slot ? ITEMS[p.slot.shape] : null) });
+  if (!guided) renderAll();
+}
+function closePreview() {
+  const dlg = $('preview');
+  if (app.preview) { app.preview.stop(); app.preview.renderer.dispose(); app.preview = null; }
+  if (dlg.open) dlg.close();
+}
+
+// ---------- orchestration ----------
+function renderAll() {
+  document.documentElement.lang = { pt: 'pt-BR', en: 'en', fr: 'fr' }[getLang()];
+  document.title = `Repair Atlas — ${app.model.manufacturer} ${app.model.name}`;
+  renderHeader(); renderModePanel(); renderTree(); renderToolbar(); renderStepbar(); renderSheetStage(); renderTabs(); renderPanel();
+  $('status').textContent = modeled() ? t('status.line', { out: workedIds().filter((id) => app.sim.isOut(id)).length, total: workedIds().length, power: t(app.sim.state.power.on ? 'sys.on' : 'sys.offShort'), side: t(app.sim.state.flipped ? 'sys.bottomUp' : 'sys.topUp') }) : t('status.datasheet');
+  $('version').textContent = t('app.version');
+  redrawScreen(); updateGuide();
+}
+
+async function init() {
+  try { const saved = localStorage.getItem('repair-atlas-lang'); if (saved) setLang(saved); } catch { /* storage unavailable */ }
+  app.scene = new AtlasScene($('view'), { onPick, onHover });
+  $('q').addEventListener('input', renderSearch);
+  $('q').addEventListener('focus', renderSearch);
+  $('q').addEventListener('blur', () => setTimeout(() => { $('results').hidden = true; }, 120));
+  $('variant').addEventListener('change', (e) => { stopProc(false); app.sim.reset(e.target.value); });
+  $('preview').addEventListener('close', closePreview);
+  window.addEventListener('keydown', (e) => {
+    if (!modeled() || e.target.matches('input, select, textarea')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(e.shiftKey ? app.sim.redo() : app.sim.undo()); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }
+  });
+  onLang(() => renderAll());
+  await loadModel(MODELS[0].id);
+  document.body.classList.add('ready');
+}
+
+Object.assign(app, { loadModel, setMode, select, startTeardown, startReassembly, startGuided, startUpgrade, startMaintenance, doStep, autoPlay, stopProc, pressKey, exportGLB, openPreview, closePreview, onPick, renderAll, restoreOS });
+init().catch((err) => { console.error(err); document.body.classList.add('failed'); $('status').textContent = String(err?.message || err); });

@@ -1,0 +1,133 @@
+# Arquitetura
+
+O projeto é um conjunto de módulos ES sem etapa de build. A regra que organiza tudo: **o equipamento é
+um dado, não um programa.** Motor, regras e interface não conhecem o Tecra A50-J; eles leem a descrição
+de um modelo e a executam.
+
+```
+            src/data  (modelos, peças de reposição, fontes)
+                 │
+                 ▼
+  src/core ── Sim ──────────────┐   estado + regras + planejador + boot   (puro, testável em Node)
+                 │ onChange     │
+                 ▼              ▼
+  src/engine  AtlasScene     src/main.js  interface (DOM)
+  (Three.js: reconcilia       (modos, painéis, tela do equipamento)
+   a cena com o estado)             │
+                                    ▼
+                              src/i18n  t(chave) → pt | en | fr
+```
+
+## Camadas
+
+### `src/core` — simulação pura
+
+Sem DOM e sem Three.js; é o que os testes de Node exercitam.
+
+- **`sim.js` — `Sim`**: o estado (`out`, `fitted`, `lidOpen`, `flipped`, `power`, `thermal`…), os
+  comandos (`remove`, `install`, `toggle`, `fitItem`, `flip`, `setLid`, `setCharger`, `pressPower`,
+  `maintenance`, `loadScenario`…), desfazer/refazer por instantâneos e o registro de ações. Todo comando
+  devolve `{ ok: true }` ou `{ ok: false, code, … }`. O código é o motivo do bloqueio
+  (`powerOn`, `chargerConnected`, `notIsolated`, `blockedBy`, `retainedBy`, `hasChild`, `hostMissing`,
+  `targetMissing`, `collision`, `mechanical`, `wrongSlot`, `needFlip`, `needUpright`, `soldered`, `fixed`…), e a interface o traduz.
+- **`guide.js` — planejador**: dado um objetivo (remover X, instalar X, montar tudo, ligar), calcula o
+  **próximo passo primitivo** consultando as mesmas regras que o usuário enfrenta. Por isso o guia nunca
+  propõe um passo que a simulação recusa (há um teste que verifica isso para cada peça). `Procedure`
+  encadeia fases: `remove → fit → install → act → assemble → boot`.
+- **`boot.js` — `evaluateBoot`**: a partir do estado, decide o resultado ao ligar: um código
+  (`noPower`, `noBoard`, `thermalTrip`, `noRam`, `ramUnseated`, `ramFault`, `noBootDevice`, `noOS`, `os`),
+  alertas, observações e o inventário de hardware reconhecido.
+
+### `src/engine` — cena 3D
+
+- **`builders.js`**: geometria paramétrica (placa, SO-DIMM, M.2, ventiladores, dissipador, bateria,
+  tampa, carcaça com teclado, conjunto da tela…). Tudo em milímetros.
+- **`materials.js`**: materiais PBR compartilhados e texturas geradas em canvas (legendas de teclas,
+  etiquetas).
+- **`scene.js` — `AtlasScene`**: carrega um modelo e **reconcilia** a cena com o estado da simulação
+  (`sync()`): compara onde cada peça está com onde deveria estar e anima a diferença. A interface nunca
+  move objetos; ela envia comandos à `Sim`. Também cuida de câmera e vistas, seleção por raio, destaque,
+  bancada, repetição de animação e exportação GLB.
+- **`tween.js`**: fila de animações com velocidade global e modo instantâneo.
+
+Dois referenciais, ambos em mm: `top` (posição de uso) e `service` (base para cima). Uma peça declara em
+qual vive (`frame`) e de que lado é acessível (`access`).
+
+### `src/data` — catálogo
+
+- **`catalog.js`**: lista de modelos e busca por fabricante, modelo, código de produto ou de variante
+  (um código de variante fixa aquela variante; variantes nunca são misturadas).
+- **`models/<id>.js`**: identificação, variantes, especificações, notas, Master Eggs, procedimentos de
+  manutenção, defeitos de diagnóstico e fontes.
+- **`models/<id>.parts.js`**: geometria e a lista de peças com suas relações.
+- **`items.js`**: peças de reposição que cabem em um slot (memórias, SSDs, placas Wi-Fi), com formato,
+  encaixe e classificação de compatibilidade.
+
+### `src/i18n` e `src/ui`
+
+- `t('chave', params)` para textos da interface; `tl({ pt, en, fr })` para textos que vêm dos dados.
+  Um teste falha se uma chave usada no código não existir, se faltar um idioma ou se os marcadores
+  `{x}` divergirem entre idiomas.
+- `ui/screen.js` desenha a tela do equipamento (logotipo, erro de POST, Setup, sistema) em um canvas que
+  a cena usa como textura.
+
+## Descrição de uma peça
+
+```js
+{
+  id: 'ram1', kind: 'component', group: 'memory',
+  frame: 'service', access: 'bottom',          // referencial e lado de acesso
+  host: 'board', blockedBy: ['cover'],         // montada na placa; a tampa impede o acesso
+  name: L('Memória RAM · slot 1', 'RAM module · slot 1', 'Barrette RAM · emplacement 1'),
+  pos: [x, y, z], geo: { type: 'sodimm' },     // ou { type: 'gltf', url, scale, rot }
+  seatLatch: ['ram1_la', 'ram1_lb'],           // travas que a prendem
+  safety: 'isolated',                          // 'off' = desligado; 'isolated' = bateria desconectada
+  slot: { type: 'sodimm', forms: ['ddr4-sodimm'], shape: 'ram-ddr4-8g-3200' },
+  poses: [{ when: [['ram1_la', 'out'], ['ram1_lb', 'out']], rot: [...] }],  // pose condicional: módulo inclinado
+  motion: { type: 'slide', dir: [0, 0, 1], dist: 16 },  // como sai: unscrew | slide | lift
+  conf: 'confirmed', src: ['mm', 'st', 'ds'], info: 'ram',
+}
+```
+
+| Campo | Significado |
+| --- | --- |
+| `kind` | `component`, `assembly`, `panel`, `screw`, `connector`, `latch`, `frame` (fixa), `soldered` |
+| `blockedBy` | peças que impedem o acesso físico |
+| `retains` | para parafusos, travas e conectores: a peça que eles prendem |
+| `connects` | para conectores: as duas peças ligadas eletricamente |
+| `host` | a peça em que esta está montada (não se remove o hospedeiro com filhos) |
+| `requiresOut` | peças que precisam estar fora antes desta |
+| `fit` | regras de colisão ao recolocar (ex.: módulo inclinado impede fechar a tampa) |
+| `follows` | visível apenas enquanto a peça indicada está no equipamento |
+| `conf` / `src` | nível de confiança e chaves das fontes |
+
+O bloco `system` do modelo liga peças a papéis elétricos (slots de memória, armazenamento, ventiladores,
+isolamento da bateria, porta de carga), que é o que `evaluateBoot` lê.
+
+## Como adicionar um equipamento
+
+1. **Reúna fontes antes de modelar**: manual de serviço, lista de peças, fotos de desmontagem. Registre
+   cada uma em `sources` e marque cada dado como `confirmed` ou `approx`.
+2. Crie `src/data/models/<id>.js` com `status: 'datasheet'` (identificação, variantes, especificações,
+   notas, Master Eggs). Já aparece na busca como ficha técnica.
+3. Crie `<id>.parts.js`: geometria externa, depois as peças com suas relações. Reaproveite os
+   construtores de `builders.js` ou aponte para arquivos GLB (`geo.type: 'gltf'`).
+4. Declare `system`, `procedures`, `faults` e `upgrades`; mude para `status: 'modeled'`.
+5. Registre o modelo em `catalog.js` e rode `npm test`. Os testes de dados verificam, para qualquer
+   modelo: grafo de peças fechado, ausência de ciclos de dependência, peças dentro da carcaça, fontes
+   resolvíveis e textos nos três idiomas.
+
+Desktops cabem no mesmo esquema: nada no `core` pressupõe tampa, dobradiça ou bateria. Elas existem
+porque o modelo as declara (`system.roles`, `lid`).
+
+## Decisões de projeto
+
+- **Estado binário por peça** (`in` / `out`) mais relações. Posições intermediárias (módulo a 30°, tampa
+  solta) são poses derivadas do estado de outras peças, não um estado próprio.
+- **Clique age direto** (herdado da V0.6); o que não pode ser feito é explicado em um aviso com o
+  próximo passo.
+- **Sem bateria CMOS** no Tecra A50-J: a documentação não lista uma; o relógio é mantido pela bateria
+  principal, e por isso desconectá-la gera a observação "data e hora zeradas".
+- **Fichas honestas**: um equipamento sem modelo 3D é mostrado como ficha, nunca com geometria genérica.
+- **Alvos de clique ampliados**: parafusos e conectores pequenos recebem um volume invisível só para
+  seleção, que não é desenhado nem exportado.

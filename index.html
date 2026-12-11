@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair Atlas</title>
+<link rel="stylesheet" href="./src/styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>REPAIR ATLAS</b><span id="tagline"></span></div>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <div id="modelName" class="model-name"></div>
+  <select id="variant"></select>
+  <div id="langs" class="langs"></div>
+</header>
+<nav id="modes" class="modes"></nav>
+<main>
+  <aside id="left" class="side">
+    <section id="modePanel" class="pane"></section>
+    <section id="tree" class="pane tree"></section>
+  </aside>
+  <section id="stage" class="stage">
+    <canvas id="view"></canvas>
+    <div id="toolbar" class="toolbar"></div>
+    <div id="tip" class="tip" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="stepbar" class="stepbar" hidden></div>
+    <div id="sheetStage" class="sheet-stage" hidden></div>
+  </section>
+  <aside id="right" class="side">
+    <nav id="tabs" class="tabs"></nav>
+    <div id="panel" class="pane panel"></div>
+  </aside>
+</main>
+<footer><span id="status"></span><span id="version"></span></footer>
+<dialog id="preview" class="dlg"></dialog>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
