@@ -93,7 +93,7 @@ export function evaluateBoot(sim) {
 
   // ---- display / input ----
   if (R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)) || (R.displayConns || []).some((c) => !present(c)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
-  if (R.keyboardConn && !present(R.keyboardConn)) res.warnings.push('keyboardNotDetected');
+  if (R.keyboardConn && [].concat(R.keyboardConn).some((c) => !present(c))) res.warnings.push('keyboardNotDetected');
   if (R.backlightConn && [].concat(R.backlightConn).some((c) => !present(c))) res.warnings.push('backlightDisconnected');
   if (R.ioBoard && (!present(R.ioBoard.part) || R.ioBoard.conns.some((c) => !present(c)))) res.warnings.push('ioBoardMissing');
   if (state.rtcLost) res.notes.push('rtcReset');

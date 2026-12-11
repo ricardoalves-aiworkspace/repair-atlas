@@ -36,7 +36,7 @@ Sem DOM e sem Three.js; é o que os testes de Node exercitam.
   nova chega vazia (`os: false`) a menos que o item diga `preloaded`. Um processador declarado em
   `roles.cpu` que não seja soldado pode faltar; nesse caso o boot para em `noCpu`.
   Com `system.storageSoldered` (MacBook Pro 2016–2019 em diante) o armazenamento é da placa: aparece sempre
-  detectado e com o sistema, sem slot. `roles.backlightConn` aceita um cabo ou uma lista.
+  detectado e com o sistema, sem slot. `roles.backlightConn` e `roles.keyboardConn` aceitam um cabo ou uma lista.
   Na geometria, `chassis.uniform` (com `metal` e `rough`) pinta a carcaça inferior e a tampa na cor do chassi,
   para gabinetes unibody; `battery` aceita `geo.packs` para baterias em vários blocos.
 - **`guide.js` — planejador**: dado um objetivo (remover X, instalar X, montar tudo, ligar), calcula o
@@ -52,7 +52,8 @@ Sem DOM e sem Three.js; é o que os testes de Node exercitam.
 - **`builders.js`**: geometria paramétrica (placa, SO-DIMM, M.2, ventiladores, dissipador, bateria,
   tampa, carcaça com teclado, conjunto da tela…). Tudo em milímetros. Para laptops com teclado
   removível há `keyboardPanel` (teclado como peça própria, articulado na borda da frente) e `cCover`
-  com `noKeys` (só o apoio de mãos); `bucket` aceita `openings` (baias abertas no fundo, como a da
+  com `noKeys` (só o apoio de mãos); `topCover` também aceita `noKeys` quando a moldura é fixa e o
+  teclado sai por cima (ThinkPad T14 Gen 5); `bucket` aceita `openings` (baias abertas no fundo, como a da
   bateria e a da tampa de serviço); `drive25` (disco ou SSD de 2,5", altura do item) e `msata`.
 - **`materials.js`**: materiais PBR compartilhados e texturas geradas em canvas (legendas de teclas,
   etiquetas).

@@ -10,8 +10,9 @@ import surfaceLaptop3 from './models/surface-laptop-3.js';
 import surfacePro9 from './models/surface-pro-9.js';
 import probook650g1 from './models/hp-probook-650-g1.js';
 import macbookPro16 from './models/macbook-pro-16-2019.js';
+import thinkpadT14g5 from './models/thinkpad-t14-gen5.js';
 
-export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, surfacePro9, probook650g1, macbookPro16];
+export const MODELS = [tecra, surfaceLaptop4, surfaceLaptop3, surfacePro9, probook650g1, macbookPro16, thinkpadT14g5];
 
 export const getModel = (id) => MODELS.find((m) => m.id === id) || null;
 

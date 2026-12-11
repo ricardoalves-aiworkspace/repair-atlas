@@ -111,7 +111,7 @@ for (const m of modeled) {
 
   test(`${m.id}: system roles, variants, faults and procedures reference real things`, () => {
     const R = m.system.roles;
-    for (const k of ['frame', 'keys', 'cover', 'board', 'cpu', 'battery', 'battConn', 'heatsink', 'display', 'displayConn', 'wlan', 'keyboardConn', 'touchpad', 'touchpadConn']) if (R[k]) has(R[k], `roles.${k}`);
+    for (const k of ['frame', 'keys', 'cover', 'board', 'cpu', 'battery', 'battConn', 'heatsink', 'display', 'displayConn', 'wlan', 'keyboardConn', 'touchpad', 'touchpadConn']) if (R[k]) for (const id of [].concat(R[k])) has(id, `roles.${k}`);
     for (const id of [...(R.powerGate || []), ...(R.displayConns || [])]) has(id, 'roles.powerGate/displayConns');
     for (const f of R.fans) { has(f.part, 'roles.fans'); if (f.conn) has(f.conn, 'roles.fans'); }
     for (const r of R.ram) { has(r.part, 'roles.ram'); r.latches.forEach((l) => has(l, 'roles.ram')); }

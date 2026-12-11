@@ -58,7 +58,7 @@ nesta pesquisa. Isso precisa ser conferido no manual de cada modelo antes de mod
 
 ## 3. Ordem sugerida e por quê
 
-1. **Lenovo ThinkPad T14 Gen 5.**
+1. **Lenovo ThinkPad T14 Gen 5.** — **modelado na versão 0.14** (Intel; 4ª edição do HMM, fevereiro de 2026).
    - Manual completo hospedado pela Lenovo, e a Lenovo é a maior fabricante.
    - Um só manual cobre T14 Gen 5, T16 Gen 3 e P14s Gen 5: dá para usar um construtor comum, como já
      foi feito para os Surface Laptop 3/4.

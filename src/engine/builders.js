@@ -256,7 +256,7 @@ function ribbon(geo) {
 
 /** Coaxial antenna lead. Origin at the far (fixed) end; the u.FL tip sits at geo.tip. */
 function antenna(geo) {
-  const mat = geo.color === 'white' ? MAT.wireWhite : MAT.wireBlack;
+  const mat = geo.color === 'white' ? MAT.wireWhite : geo.color === 'grey' ? MAT.wireGrey : MAT.wireBlack;
   const pts = geo.path.map(([x, z]) => [x, 1.4, z]);
   const tip = geo.path[geo.path.length - 1];
   pts[pts.length - 1][1] = geo.tipY ?? 2.4;
@@ -371,12 +371,14 @@ function topCover(geo, ctx) {
   // perimeter wall
   const wall = rrShape(w, d, r); wall.holes.push(rrHole(w - 3.2, d - 3.2, r - 1.6));
   g.add(flat(wall, baseH - deckT - wallBottom, bodyMat(ch), wallBottom, 12));
-  // keyboard: backplate (visible from inside) + well floor + keys
-  g.add(box(kb.well.w + 6, 0.5, kb.well.d + 6, MAT.backplate, kb.well.x, ceilingY + 0.25, kb.well.z));
-  g.add(box(kb.well.w, 0.4, kb.well.d, MAT.keyWell, kb.well.x, ceilingY + 0.7, kb.well.z));
-  const keyTop = baseH - 0.25;
-  const keys = buildKeys(g, kb, keyTop);
-  g.add(keys); g.userData.keys = keys;
+  // keyboard: backplate (visible from inside) + well floor + keys. A frame whose keyboard is a separate part
+  // (ThinkPad: it lifts out from above) leaves the well open instead.
+  if (!geo.noKeys) {
+    g.add(box(kb.well.w + 6, 0.5, kb.well.d + 6, MAT.backplate, kb.well.x, ceilingY + 0.25, kb.well.z));
+    g.add(box(kb.well.w, 0.4, kb.well.d, MAT.keyWell, kb.well.x, ceilingY + 0.7, kb.well.z));
+    const keys = buildKeys(g, kb, baseH - 0.25);
+    g.add(keys); g.userData.keys = keys;
+  }
   // ports in the side walls
   const yMid = (wallBottom + baseH - deckT) / 2 + 0.3;
   for (const port of ports) g.add(portMesh(port, port.side === 'left' ? -w / 2 : w / 2, yMid, port.side === 'left' ? -1 : 1));

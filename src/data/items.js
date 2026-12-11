@@ -11,6 +11,7 @@
 import { L } from '../i18n/index.js';
 
 const HP650 = 'hp-probook-650-g1';
+const T14G5 = 'lenovo-thinkpad-t14-gen5';
 
 const ram = (id, sizeGB, speed, extra = {}) => ({
   id, slot: 'sodimm', form: 'ddr4-sodimm', sizeGB, speed, chips: sizeGB >= 16 ? 8 : 4,
@@ -59,9 +60,10 @@ export const ITEMS = Object.fromEntries([
   ssd('ssd-nvme-512', 512),
   ssd('ssd-nvme-1tb', 1000),
   ssd('ssd-nvme-2tb', 2000, {
-    status: 'conditional',
+    models: ['dynabook-tecra-a50-j'], status: 'conditional',
     note: L('Acima do máximo de fábrica (1 TB). Um fabricante de memória lista 2 TB para este modelo, exigindo unidade de face única. Vem vazia.', 'Above the factory maximum (1 TB). One memory vendor lists 2 TB for this model, requiring a single-sided drive. Ships blank.', 'Au-delà du maximum d’usine (1 To). Un fabricant liste 2 To pour ce modèle, en exigeant un disque simple face. Livré vide.'),
   }),
+  ssd('ssd-nvme-2tb-t14', 2000, { models: [T14G5] }),   // Lenovo PSREF: one drive, up to 2 TB M.2 2280
   {
     id: 'ssd-sata-25', slot: 'm2', form: 'sata-2.5', sizeGB: 1000, lengthMM: 100, label: 'SATA 2.5" 1TB', spec: '2.5" · SATA III', status: 'incompatible',
     name: L('SSD SATA de 2,5" de 1 TB', '1 TB 2.5" SATA SSD', 'SSD SATA 2,5" 1 To'),
@@ -169,6 +171,30 @@ export const ITEMS = Object.fromEntries([
   {
     id: 'wlan-hp-ar9485', models: [HP650], slot: 'wlan650', form: 'hp-wlan', label: 'AR9485', spec: 'Wi-Fi 4 · 1×1', status: 'official', pn: '675794-001',
     name: L('Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)', 'Qualcomm Atheros AR9485 802.11b/g/n 1×1 (HP 675794-001)'),
+  },
+  // ---- Lenovo ThinkPad T14 Gen 5 (Intel). Slot type is its own: DDR5 SO-DIMM (262-pin), up to DDR5-5600 and 64 GB in
+  //      total according to Lenovo PSREF. Generic modules described by their characteristics; no Lenovo part numbers. ----
+  ...[8, 16, 32].map((gb) => ({
+    id: `ram-ddr5-${gb}g-5600-t14`, models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: gb, speed: 5600, chips: gb >= 16 ? 8 : 4,
+    label: `${gb}GB DDR5-5600`, spec: 'SO-DIMM 262-pin · 1.1 V', status: 'official',
+    name: L(`SO-DIMM DDR5-5600 de ${gb} GB`, `${gb} GB DDR5-5600 SO-DIMM`, `SO-DIMM DDR5-5600 ${gb} Go`),
+  })),
+  {
+    id: 'ram-ddr5-16g-4800-t14', models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 4800, chips: 8,
+    label: '16GB DDR5-4800', spec: 'SO-DIMM 262-pin · 1.1 V', status: 'conditional',
+    name: L('SO-DIMM DDR5-4800 de 16 GB', '16 GB DDR5-4800 SO-DIMM', 'SO-DIMM DDR5-4800 16 Go'),
+    note: L('Encaixa e funciona, mas a memória passa a operar a 4800 MT/s em vez de 5600.', 'Fits and works, but the memory then runs at 4800 MT/s instead of 5600.', 'Se monte et fonctionne, mais la mémoire tourne alors à 4800 MT/s au lieu de 5600.'),
+  },
+  {
+    id: 'ram-ddr5-16g-faulty-t14', models: [T14G5], slot: 'sodimm5', form: 'ddr5-sodimm', sizeGB: 16, speed: 5600, chips: 8, faulty: true, status: 'diagnostic',
+    label: '16GB DDR5-5600 ⚠', spec: 'SO-DIMM 262-pin · 1.1 V',
+    name: L('SO-DIMM DDR5 de 16 GB com defeito', 'Faulty 16 GB DDR5 SO-DIMM', 'SO-DIMM DDR5 16 Go défectueuse'),
+    note: L('Módulo com defeito para exercícios de diagnóstico: impede o POST.', 'Defective module for diagnostic exercises: prevents POST.', 'Barrette défectueuse pour exercices de diagnostic : empêche le POST.'),
+  },
+  {
+    id: 'ram-ddr4-in-ddr5', slot: 'sodimm5', form: 'ddr4-sodimm', sizeGB: 16, speed: 3200, chips: 8, label: '16GB DDR4-3200', spec: 'SO-DIMM 260-pin · 1.2 V', status: 'incompatible',
+    name: L('SO-DIMM DDR4 de 16 GB', '16 GB DDR4 SO-DIMM', 'SO-DIMM DDR4 16 Go'),
+    why: L('DDR4 tem 260 pinos e o chanfro em outra posição: não entra no slot DDR5 de 262 pinos. Além disso, o DDR5 leva o regulador de tensão no próprio módulo, o DDR4 não.', 'DDR4 has 260 pins and its notch elsewhere: it cannot enter the 262-pin DDR5 slot. DDR5 also carries its voltage regulator on the module; DDR4 does not.', 'La DDR4 a 260 broches et son détrompeur ailleurs : elle n’entre pas dans l’emplacement DDR5 de 262 broches. La DDR5 porte en outre son régulateur de tension sur la barrette, pas la DDR4.'),
   },
 ].map((item) => [item.id, item]));
 

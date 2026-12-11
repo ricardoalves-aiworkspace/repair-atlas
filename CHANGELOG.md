@@ -1,5 +1,45 @@
 # Histórico de alterações
 
+## 0.14 — 2026-12-11
+
+### Novo
+
+- **Lenovo ThinkPad T14 Gen 5 (Intel, 21ML / 21MM)** em 3D interativo, com simulação. 83 peças
+  (45 parafusos), 2 configurações de referência montadas com opções da PSREF (Core Ultra 5 125U com 16 GB;
+  Core Ultra 7 155H com 32 GB e gráficos Arc), 5 procedimentos, 8 defeitos, 7 Master Eggs, 11
+  observações. Ordem, parafusos, torques, conectores e pré-requisitos vêm do Hardware Maintenance Manual
+  oficial da Lenovo (4ª edição, fevereiro de 2026); medidas, portas, memória e bateria vêm da PSREF. Os
+  dois são resumidos com palavras próprias e vinculados. Tela de setup genérica, sem logotipo.
+- Peças: módulos SO-DIMM DDR5-5600 de 8, 16 e 32 GB, DDR5-4800 (condicional), DDR5 com defeito
+  (diagnóstico), DDR4 (incompatível, explicado) e SSD de 2 TB, todos restritos ao T14 Gen 5.
+- Motor: `topCover` aceita `noKeys` (moldura fixa com teclado removível por cima); `roles.keyboardConn`
+  aceita vários conectores; cabo de antena cinza.
+
+### Corrigido
+
+- O SSD de 2 TB genérico tinha uma nota que só vale para o Tecra; agora ele é restrito ao Tecra, e o T14
+  tem o próprio item.
+
+### Testes
+
+- `npm test`: **135/135** (12 novos do T14: boot de fábrica com DDR5 em canal duplo, contagem e medidas
+  dos parafusos do manual, teclado por cima sem abrir a tampa, bateria como isolamento, DDR5/DDR4/4800,
+  gráficos Arc só com dois módulos, pré-requisitos da tela e da placa-mãe, botão liga atrás da placa USB,
+  peças soldadas, desmontagem e remontagem completas, planejador em todas as peças, 8 defeitos).
+- Navegador (painel do app): busca "21ML", tampa aberta, desmontagem completa automática (80 de 80) e
+  remontagem com teste (POST e sistema carregado, 16 GB DDR5-5600 em canal duplo), tela de setup (F1), guia
+  de troca do teclado e teclado virado sobre o apoio de mãos; sem erros no console.
+
+### Não testado / limites
+
+- O passo do manual que desativa a bateria no UEFI não é simulado; o simulador usa a retirada da bateria
+  como isolamento (memória e SSD pedem a bateria fora, o manual só pede a tampa).
+- O manual mostra SSD curto com suporte em alguns modelos; o simulador segue a PSREF (2280).
+- WWAN, antenas WWAN, gaveta nano-SIM, leitor de smart card e NFC não são modelados (estão nas
+  observações). T16 Gen 3, P14s Gen 5 AMD e T14 Gen 5 AMD, cobertos pelo mesmo manual ou família, não
+  estão modelados.
+- As posições internas são estimadas dos desenhos do manual; não há CAD.
+
 ## 0.13 — 2026-12-11
 
 ### Novo

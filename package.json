@@ -1,6 +1,6 @@
 {
   "name": "repair-atlas",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Repair Atlas — open-source virtual hardware simulator (educational digital twin for laptop teardown, repair and upgrades).",
   "type": "module",
   "license": "MIT",

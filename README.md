@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.13** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.14** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -16,6 +16,7 @@ Versão atual: **0.13** · Licença: MIT · Idiomas: português (Brasil), inglê
 | Microsoft Surface Laptop 4 13,5" (1950, 1951, 1958, 1959) | **3D interativo** (37 peças, 4 variantes) |
 | Microsoft Surface Pro 9 (Intel, 2038) | **3D interativo** (83 peças, 1 variante) — primeiro tablet |
 | Apple MacBook Pro 16" (2019, A2141) | **3D interativo** (134 peças, 2 configurações básicas) — primeiro Mac: memória, SSD, processador e GPU soldados, bateria colada, fontes comunitárias (iFixit) |
+| Lenovo ThinkPad T14 Gen 5 (Intel, 2024) | **3D interativo** (83 peças, 2 configurações de referência) — primeiro ThinkPad: teclado que sai por cima sem abrir a tampa, memória DDR5 em 2 slots, módulo térmico único, manual oficial da Lenovo |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -77,6 +78,26 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### Lenovo ThinkPad T14 Gen 5 (Intel, 2024)
+
+Ordem, parafusos (tamanho, cor e torque), conectores e pré-requisitos vêm do **Hardware Maintenance
+Manual oficial da Lenovo** (4ª edição, fevereiro de 2026); medidas, portas, memória e bateria vêm da
+**PSREF** da Lenovo. Os dois são resumidos com palavras próprias e vinculados. Sem logotipo da Lenovo no 3D
+e na tela de setup (tela genérica "UEFI Setup", tecla F1).
+
+- **Teclado:** 2 parafusos soltos por baixo; por cima, com a tela aberta, empurrar em direção à tela,
+  virar sobre o apoio de mãos e soltar 2 conectores. Não depende da tampa inferior.
+- **Tampa inferior:** 7 parafusos cativos e ganchos nos cantos traseiros (menos de 5 kg de força).
+- **SSD** M.2 2280 (1 parafuso M2.0 × 2,5 mm, 0,18 N·m) · **tampa de blindagem** → **2 slots DDR5-5600**
+  (até 64 GB; DDR4 recusado; módulo 4800 reduz a velocidade) · **suporte de E/S** (3 parafusos) ·
+  **módulo térmico** (ventilador + dissipador, 5 parafusos cativos; pasta nova ao reinstalar).
+- **Bateria** (2 parafusos cativos) é o ponto de isolamento → alto-falantes (4 parafusos), bateria de
+  botão, trackpad (mylar e 7 parafusos M1.6 × 2,1 mm).
+- **Placa USB** (suporte RJ45 com 2 parafusos, cabo, 1 parafuso) → **botão liga/desliga** (2 parafusos).
+- **Tela:** suporte de E/S fora, cabos da tela, das antenas e da câmera, 6 parafusos M2.5 × 4,5 mm.
+- **Placa-mãe:** exige quase tudo fora (menos a tela) e 3 parafusos. Processador e Wi-Fi são soldados.
+- Gráficos Intel Arc só com processador H e dois módulos (canal duplo), como diz a PSREF.
 
 ### Apple MacBook Pro 16" (2019, A2141)
 
@@ -201,8 +222,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-119 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos seis equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+135 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos sete equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -235,8 +256,13 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
   do iFixit (que não são da Apple). **Aproximado** (26 peças e todas as posições): os trechos lidos só como
   resumo (parafusos da placa lógica, molas e dobradiças, parafuso da placa da bateria, retirada da bateria),
   conector dos microfones, ventiladores e dissipador. Dimensões, peso e configurações são as da Apple.
+- **ThinkPad T14 Gen 5 — confirmado** (81 das 83 peças) pelo manual oficial e pela PSREF.
+  **Aproximado** (2 peças e todas as posições): a identidade do cabo solto antes do ventilador (lido como o
+  da câmera) e o Wi-Fi tratado como soldado (o manual não lista placa WLAN). O manual manda desativar a
+  bateria no UEFI antes de qualquer peça; o simulador não tem esse modo e usa a retirada da bateria como
+  isolamento, por isso memória e SSD pedem a bateria fora (está nas observações).
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
-  copiam o software da Dynabook, da Microsoft, da HP, da Apple, nem o Windows ou o macOS.
+  copiam o software da Dynabook, da Microsoft, da HP, da Apple, da Lenovo, nem o Windows ou o macOS.
 
 Limites conhecidos desta versão estão listados no fim do [CHANGELOG.md](CHANGELOG.md).
 
