@@ -18,11 +18,11 @@ const sources = {
 };
 
 const variants = [
-  { id: 'a2141-i7', code: 'A2141 · 2,6 GHz', conf: 'confirmed', src: ['specs', 'tear'],
+  { id: 'a2141-i7', name: L('Core i7 · 16 GB · 512 GB', 'Core i7 · 16 GB · 512 GB', 'Core i7 · 16 Go · 512 Go'), code: 'A2141', conf: 'confirmed', src: ['specs', 'tear'],
     market: L('Configuração básica de 2,6 GHz: i7 de 6 núcleos, 16 GB, SSD de 512 GB, Radeon Pro 5300M', 'Base 2.6 GHz configuration: 6-core i7, 16 GB, 512 GB SSD, Radeon Pro 5300M', 'Configuration de base 2,6 GHz : i7 6 cœurs, 16 Go, SSD 512 Go, Radeon Pro 5300M'),
     cpu: { name: 'Intel Core i7-9750H (2,6 GHz, 6 núcleos)', cores: '6C', gpuDual: 'AMD Radeon Pro 5300M 4 GB + Intel UHD Graphics 630', gpuSingle: 'AMD Radeon Pro 5300M 4 GB + Intel UHD Graphics 630' },
     ramGB: 16, ssdGB: 512, fitted: {} },
-  { id: 'a2141-i9', code: 'A2141 · 2,3 GHz', conf: 'confirmed', src: ['specs'],
+  { id: 'a2141-i9', name: L('Core i9 · 16 GB · 1 TB', 'Core i9 · 16 GB · 1 TB', 'Core i9 · 16 Go · 1 To'), code: 'A2141', conf: 'confirmed', src: ['specs'],
     market: L('Configuração básica de 2,3 GHz: i9 de 8 núcleos, 16 GB, SSD de 1 TB, Radeon Pro 5500M', 'Base 2.3 GHz configuration: 8-core i9, 16 GB, 1 TB SSD, Radeon Pro 5500M', 'Configuration de base 2,3 GHz : i9 8 cœurs, 16 Go, SSD 1 To, Radeon Pro 5500M'),
     cpu: { name: 'Intel Core i9 (2,3 GHz, 8 núcleos)', cores: '8C', gpuDual: 'AMD Radeon Pro 5500M 4 GB', gpuSingle: 'AMD Radeon Pro 5500M 4 GB' },
     ramGB: 16, ssdGB: 1024, fitted: {} },

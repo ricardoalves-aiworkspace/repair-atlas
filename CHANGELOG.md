@@ -1,5 +1,19 @@
 # Histórico de alterações
 
+## 0.14.1 — 2026-12-11
+
+### Alterado
+
+- Cada configuração tem um nome simples, como "Core Ultra 5 · 16 GB · 512 GB" ou "Intel · teclado de metal".
+  O nome aparece no seletor, na busca e na ficha, em português, inglês e francês.
+- O código do fabricante (por exemplo 1951, A2141, 21ML) saiu do seletor e da busca. Ele fica na ficha, em
+  letra menor, e a busca por código continua funcionando.
+- "Variantes" passou a se chamar "Configurações".
+
+### Testes
+
+- `npm test`: 135/135. Navegador: seletor de 4 modelos, busca por "1951" e "thinkpad", ficha do T14.
+
 ## 0.14 — 2026-12-11
 
 ### Novo

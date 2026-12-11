@@ -31,8 +31,8 @@ const sources = {
 // [feat] 13.5" is Intel only; the AMD Surface Laptop 3 is the 15" (not simulated).
 const INTEL10 = { name: 'Intel Core i5-1035G7 / i7-1065G7 (10th Gen)', cores: '4C', gpuDual: 'Intel Iris Plus (integrated)', gpuSingle: 'Intel Iris Plus (integrated)' };
 const variants = [
-  { id: 'sl3-1868', code: '1868', market: L('13,5" · Intel · teclado metálico', '13.5" · Intel · metal keyboard', '13,5" · Intel · clavier métal'), conf: 'confirmed', src: ['parts', 'sku'], cpu: INTEL10, ramGB: null, ssdGB: 256, keyboard: 'metal', fitted: { rssd: 'rssd-sl3-256' } },
-  { id: 'sl3-1867', code: '1867', market: L('13,5" · Intel · teclado Alcantara', '13.5" · Intel · Alcantara keyboard', '13,5" · Intel · clavier Alcantara'), conf: 'confirmed', src: ['parts', 'sku'], cpu: INTEL10, ramGB: null, ssdGB: 256, keyboard: 'fabric', fitted: { rssd: 'rssd-sl3-256' } },
+  { id: 'sl3-1868', name: L('Intel · teclado de metal', 'Intel · metal keyboard', 'Intel · clavier métal'), code: '1868', market: L('13,5" · Intel · teclado metálico', '13.5" · Intel · metal keyboard', '13,5" · Intel · clavier métal'), conf: 'confirmed', src: ['parts', 'sku'], cpu: INTEL10, ramGB: null, ssdGB: 256, keyboard: 'metal', fitted: { rssd: 'rssd-sl3-256' } },
+  { id: 'sl3-1867', name: L('Intel · teclado de tecido (Alcantara)', 'Intel · fabric keyboard (Alcantara)', 'Intel · clavier tissu (Alcantara)'), code: '1867', market: L('13,5" · Intel · teclado Alcantara', '13.5" · Intel · Alcantara keyboard', '13,5" · Intel · clavier Alcantara'), conf: 'confirmed', src: ['parts', 'sku'], cpu: INTEL10, ramGB: null, ssdGB: 256, keyboard: 'fabric', fitted: { rssd: 'rssd-sl3-256' } },
 ];
 
 const specs = [

@@ -14,13 +14,13 @@ const U5_125U = { name: 'Intel Core Ultra 5 125U (12C / 14T, 4.3 GHz)', cores: '
 const U7_155H = { name: 'Intel Core Ultra 7 155H (16C / 22T, 4.8 GHz)', cores: '16C', gpuDual: 'Intel Arc Graphics', gpuSingle: 'Intel Graphics' };
 
 const variants = [
-  { id: 't14g5-125u', code: '21ML / 21MM · Core Ultra 5 125U', conf: 'approx', src: ['psref'],
+  { id: 't14g5-125u', name: L('Core Ultra 5 · 16 GB · 512 GB', 'Core Ultra 5 · 16 GB · 512 GB', 'Core Ultra 5 · 16 Go · 512 Go'), code: '21ML / 21MM', conf: 'approx', src: ['psref'],
     market: L('Configuração de referência montada com opções da PSREF: Core Ultra 5 125U, 16 GB (2 × 8 GB DDR5-5600), SSD 512 GB, Wi-Fi 6E AX211, bateria 52,5 Wh',
       'Reference configuration built from PSREF options: Core Ultra 5 125U, 16 GB (2 × 8 GB DDR5-5600), 512 GB SSD, Wi-Fi 6E AX211, 52.5 Wh battery',
       'Configuration de référence composée d’options PSREF : Core Ultra 5 125U, 16 Go (2 × 8 Go DDR5-5600), SSD 512 Go, Wi-Fi 6E AX211, batterie 52,5 Wh'),
     cpu: U5_125U, ramGB: 16, ssdGB: 512,
     fitted: { ram1: 'ram-ddr5-8g-5600-t14', ram2: 'ram-ddr5-8g-5600-t14', ssd: 'ssd-nvme-512' } },
-  { id: 't14g5-155h', code: '21ML / 21MM · Core Ultra 7 155H', conf: 'approx', src: ['psref'],
+  { id: 't14g5-155h', name: L('Core Ultra 7 · 32 GB · 1 TB', 'Core Ultra 7 · 32 GB · 1 TB', 'Core Ultra 7 · 32 Go · 1 To'), code: '21ML / 21MM', conf: 'approx', src: ['psref'],
     market: L('Configuração de referência montada com opções da PSREF: Core Ultra 7 155H, 32 GB (2 × 16 GB), SSD 1 TB, gráficos Intel Arc em canal duplo',
       'Reference configuration built from PSREF options: Core Ultra 7 155H, 32 GB (2 × 16 GB), 1 TB SSD, Intel Arc graphics in dual channel',
       'Configuration de référence composée d’options PSREF : Core Ultra 7 155H, 32 Go (2 × 16 Go), SSD 1 To, graphiques Intel Arc en double canal'),

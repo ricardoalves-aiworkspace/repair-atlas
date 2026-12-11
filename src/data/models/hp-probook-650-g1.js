@@ -12,7 +12,7 @@ const sources = {
 const HASWELL_I5 = { name: 'Intel Core i5-4300M (2,6 GHz, dual core, 37 W)', cores: '2C', gpuDual: 'Intel HD Graphics 4600', gpuSingle: 'Intel HD Graphics 4600' };
 
 const variants = [
-  { id: '650g1-ref', code: 'ProBook 650 G1', conf: 'approx', src: ['msg'],
+  { id: '650g1-ref', name: L('Core i5 · 4 GB · HD 500 GB', 'Core i5 · 4 GB · 500 GB HDD', 'Core i5 · 4 Go · DD 500 Go'), code: '', conf: 'approx', src: ['msg'],
     market: L('Configuração de referência montada com opções do guia: i5-4300M, 4 GB, HDD 500 GB, Wi-Fi AC 7265, gráficos Intel',
       'Reference configuration built from the guide’s options: i5-4300M, 4 GB, 500 GB HDD, AC 7265 Wi-Fi, Intel graphics',
       'Configuration de référence composée d’options du guide : i5-4300M, 4 Go, HDD 500 Go, Wi-Fi AC 7265, graphiques Intel'),

@@ -33,13 +33,13 @@ const sources = {
 };
 
 const variants = [
-  { id: 'a50j-18z', code: 'A50-J-18Z', market: 'EMEA', conf: 'third-party', src: ['nbc'],
+  { id: 'a50j-18z', name: L('Core i5 · 8 GB · 256 GB', 'Core i5 · 8 GB · 256 GB', 'Core i5 · 8 Go · 256 Go'), code: 'A50-J-18Z', market: 'EMEA', conf: 'third-party', src: ['nbc'],
     cpu: { name: 'Intel Core i5-1135G7', cores: '4C / 8T', gpuDual: 'Intel Iris Xe Graphics (80 EU)', gpuSingle: 'Intel UHD Graphics (Xe)' },
     ramGB: 8, ssdGB: 256, display: 'FHD IPS', fitted: { ram1: 'ram-ddr4-8g-3200', ram2: null, ssd: 'ssd-nvme-256', wlan: 'wlan-ax201' } },
-  { id: 'a50j-13w', code: 'A50-J-13W', market: 'EMEA', conf: 'third-party', src: ['nbc13w'],
+  { id: 'a50j-13w', name: L('Core i7 · 16 GB · 512 GB', 'Core i7 · 16 GB · 512 GB', 'Core i7 · 16 Go · 512 Go'), code: 'A50-J-13W', market: 'EMEA', conf: 'third-party', src: ['nbc13w'],
     cpu: { name: 'Intel Core i7-1165G7', cores: '4C / 8T', gpuDual: 'Intel Iris Xe Graphics (96 EU)', gpuSingle: 'Intel UHD Graphics (Xe)' },
     ramGB: 16, ssdGB: 512, display: 'FHD IPS + IR', fitted: { ram1: 'ram-ddr4-16g-3200', ram2: null, ssd: 'ssd-nvme-512', wlan: 'wlan-ax201' } },
-  { id: 'pml10u-00c04q', code: 'PML10U-00C04Q', market: 'US', conf: 'reseller', src: ['ba'],
+  { id: 'pml10u-00c04q', name: L('Core i7 · 16 GB · 512 GB · versão EUA', 'Core i7 · 16 GB · 512 GB · US version', 'Core i7 · 16 Go · 512 Go · version US'), code: 'PML10U-00C04Q', market: 'US', conf: 'reseller', src: ['ba'],
     cpu: { name: 'Intel Core i7-1165G7', cores: '4C / 8T', gpuDual: 'Intel Iris Xe Graphics (96 EU)', gpuSingle: 'Intel UHD Graphics (Xe)' },
     ramGB: 16, ssdGB: 512, display: 'FHD', fitted: { ram1: 'ram-ddr4-16g-3200', ram2: null, ssd: 'ssd-nvme-512', wlan: 'wlan-ax201' } },
 ];

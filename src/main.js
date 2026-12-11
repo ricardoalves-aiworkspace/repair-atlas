@@ -303,6 +303,8 @@ function srcLinks(keys) {
   const srcs = app.model.sources || {};
   return h('span', { class: 'srcs' }, (keys || []).filter((k) => srcs[k]).map((k) => h('a', { href: srcs[k].url, target: '_blank', rel: 'noopener noreferrer', title: srcs[k].title }, k.toUpperCase())));
 }
+const vname = (v) => (v.name ? tl(v.name) : v.code);
+const vcode = (v) => (v.name && v.code ? h('small', null, `${t('sheet.code')}: ${v.code}`) : null);
 const field = (label, value) => value && h('div', { class: 'field' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value));
 
 // ---------- header ----------
@@ -312,7 +314,7 @@ function renderHeader() {
   clear($('langs'), LANGS.map((l) => h('button', { class: `chip ${l === getLang() ? 'on' : ''}`, onclick: () => { setLang(l); try { localStorage.setItem('repair-atlas-lang', l); } catch { /* storage unavailable */ } }, 'aria-pressed': String(l === getLang()) }, l.toUpperCase())));
   clear($('modelName'), h('b', null, `${app.model.manufacturer} ${app.model.name}`), badge(modeled() ? 'official' : 'conditional', t(`status.${app.model.status}`)));
   const vs = $('variant');
-  clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, `${v.code}${v.market ? ` · ${tl(v.market)}` : ''}`)));
+  clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, vname(v))));
   vs.disabled = !modeled(); vs.title = t('catalog.variant');
   clear($('modes'), MODES.map((m) => h('button', { class: `tab ${app.mode === m && modeled() ? 'on' : ''}`, disabled: !modeled(), onclick: () => setMode(m) }, t(`mode.${m}`))));
 }
@@ -322,7 +324,7 @@ function renderSearch() {
   if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
   const hits = searchCatalog(q);
   clear(box, hits.length ? hits.map(({ model, variant }) => h('button', { class: 'result', onmousedown: (e) => { e.preventDefault(); $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id, model.status === 'modeled' ? variant?.id : null); } },
-    h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${variant.code}` : '', h('small', null, ` ${model.year} · ${(model.codes || []).slice(0, 4).join(', ')}`)),
+    h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${vname(variant)}` : '', h('small', null, ` ${model.year}`)),
     badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
   box.hidden = false;
 }
@@ -449,7 +451,7 @@ function renderSheetStage() {
     h('h2', null, `${m.manufacturer} ${m.name}`, ' ', badge('conditional', t('status.datasheet'))),
     h('p', { class: 'note conditional' }, tl(m.confidence)),
     h('h4', null, t('sheet.variants')),
-    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code)), h('td', null, tl(v.market)), h('td', null, badge(v.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${v.conf}`)), srcLinks(v.src))))),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, vname(v)), h('br'), vcode(v)), h('td', null, tl(v.market)), h('td', null, badge(v.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${v.conf}`)), srcLinks(v.src))))),
     h('h4', null, t('sheet.specs')),
     h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
     h('h4', null, t('sheet.notes')),
@@ -597,7 +599,7 @@ function renderSheet() {
     h('h3', null, `${m.manufacturer} ${m.name}`), h('p', { class: 'note conditional' }, tl(m.confidence)),
     m.variantNote && h('p', { class: 'hint' }, tl(m.variantNote)),
     h('h4', null, t('sheet.variants')),
-    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code), h('br'), h('small', null, tl(v.market))), h('td', null, v.cpu ? `${v.cpu.name}${v.ramGB ? ` · ${v.ramGB} GB` : ''} · ${v.ssdGB} GB` : '', ' ', conf(v.conf), srcLinks(v.src))))),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, vname(v)), h('br'), h('small', null, tl(v.market)), h('br'), vcode(v)), h('td', null, v.cpu ? `${v.cpu.name}${v.ramGB ? ` · ${v.ramGB} GB` : ''} · ${v.ssdGB} GB` : '', ' ', conf(v.conf), srcLinks(v.src))))),
     h('h4', null, t('sheet.specs')),
     h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
     (m.notes || []).length > 0 && [h('h4', null, t('sheet.notes')), h('table', null, m.notes.map((n) => h('tr', null, h('td', null, tl(n.k)), h('td', null, tl(n.v), ' ', srcLinks(n.src)))))],

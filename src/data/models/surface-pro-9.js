@@ -144,7 +144,7 @@ const sources = {
 
 const CPU = { name: 'Intel Core i5-1235U / i7-1255U (12th Gen)', gpuDual: 'Intel (integrated)', gpuSingle: 'Intel (integrated)' };
 const variants = [
-  { id: 'sp9-2038', code: '2038', market: L('Intel · Wi-Fi', 'Intel · Wi-Fi', 'Intel · Wi-Fi'), conf: 'confirmed', src: ['parts', 'feat'], cpu: CPU, ramGB: null, ssdGB: 256, fitted: { rssd: 'rssd-sp9-256' } },
+  { id: 'sp9-2038', name: L('Intel · Wi-Fi', 'Intel · Wi-Fi', 'Intel · Wi-Fi'), code: '2038', market: L('Intel · Wi-Fi', 'Intel · Wi-Fi', 'Intel · Wi-Fi'), conf: 'confirmed', src: ['parts', 'feat'], cpu: CPU, ramGB: null, ssdGB: 256, fitted: { rssd: 'rssd-sp9-256' } },
 ];
 
 const specs = [

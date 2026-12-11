@@ -8,7 +8,7 @@ export const STR = {
   'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],
 
   'catalog.search': ['Buscar fabricante, modelo ou código…', 'Search manufacturer, model or code…', 'Chercher fabricant, modèle ou code…'],
-  'catalog.variant': ['Variante do equipamento', 'Device variant', 'Variante de l’appareil'],
+  'catalog.variant': ['Configuração do equipamento', 'Device configuration', 'Configuration de l’appareil'],
   'catalog.none': ['Nenhum equipamento encontrado no catálogo.', 'No device found in the catalog.', 'Aucun appareil trouvé dans le catalogue.'],
   'status.modeled': ['3D interativo', 'Interactive 3D', '3D interactif'],
   'status.datasheet': ['Ficha técnica — 3D ainda não modelado', 'Data sheet — 3D not modelled yet', 'Fiche technique — 3D pas encore modélisé'],
@@ -454,7 +454,8 @@ export const STR = {
 
   'sheet.onlyTitle': ['Somente ficha técnica', 'Data sheet only', 'Fiche technique uniquement'],
   'sheet.backToModeled': ['Voltar ao modelo 3D disponível', 'Back to the available 3D model', 'Revenir au modèle 3D disponible'],
-  'sheet.variants': ['Variantes', 'Variants', 'Variantes'],
+  'sheet.variants': ['Configurações', 'Configurations', 'Configurations'],
+  'sheet.code': ['Código do fabricante', 'Manufacturer code', 'Code fabricant'],
   'sheet.specs': ['Especificações', 'Specifications', 'Caractéristiques'],
   'sheet.notes': ['Particularidades e componentes ausentes', 'Particulars and absent components', 'Particularités et composants absents'],
   'sheet.tools': ['Ferramentas', 'Tools', 'Outils'],
