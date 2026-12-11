@@ -329,7 +329,7 @@ function bottomCover(geo, ctx) {
   return g;
 }
 
-const PORT_SIZES = { usbc: [8.6, 2.8], usba: [13, 5.4], hdmi: [14.5, 5], rj45: [15.5, 7.6], audio: [5.2, 5.2], dc: [6.6, 6.6], microsd: [12, 1.6], lock: [7, 3.2], smartcard: [56, 1.8], sim: [14, 1.6], vent: [40, 5] };
+const PORT_SIZES = { surface: [14, 2.4], usbc: [8.6, 2.8], usba: [13, 5.4], hdmi: [14.5, 5], rj45: [15.5, 7.6], audio: [5.2, 5.2], dc: [6.6, 6.6], microsd: [12, 1.6], lock: [7, 3.2], smartcard: [56, 1.8], sim: [14, 1.6], vent: [40, 5] };
 function portMesh(port, wallX, yMid, outward) {
   const [len, hgt] = PORT_SIZES[port.type] || [8, 3];
   const g = new THREE.Group();
@@ -364,19 +364,89 @@ function topCover(geo, ctx) {
   // keyboard: backplate (visible from inside) + well floor + keys
   g.add(box(kb.well.w + 6, 0.5, kb.well.d + 6, MAT.backplate, kb.well.x, ceilingY + 0.25, kb.well.z));
   g.add(box(kb.well.w, 0.4, kb.well.d, MAT.keyWell, kb.well.x, ceilingY + 0.7, kb.well.z));
+  const keyTop = baseH - 0.25;
+  const keys = buildKeys(g, kb, keyTop);
+  g.add(keys); g.userData.keys = keys;
+  // ports in the side walls
+  const yMid = (wallBottom + baseH - deckT) / 2 + 0.3;
+  for (const port of ports) g.add(portMesh(port, port.side === 'left' ? -w / 2 : w / 2, yMid, port.side === 'left' ? -1 : 1));
+  // palm-rest inner ribs (visible once the battery is out)
+  for (const rib of geo.ribs || []) g.add(box(rib.w, rib.h, rib.d, MAT.shellInner, rib.x, baseH - deckT - rib.h / 2, rib.z));
+  for (const st of geo.status || []) { const m = box(st.w, 0.1, st.d, MAT.led, st.x, baseH + 0.03, st.z); m.castShadow = false; g.add(m); }
+  for (const lbl of geo.prints || []) { const pm = plane(lbl.w, lbl.d, printMaterial(lbl.text, { w: 512, h: Math.round(512 * lbl.d / lbl.w), color: lbl.color || '#8f98a3' }), lbl.x, baseH + 0.03, lbl.z); g.add(pm); }
+  return g;
+}
+
+const tint = (hex, rough = 0.5, metal = 0.3) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
+
+/** Lower enclosure ("bucket") of a laptop serviced from the top: floor + walls + side ports. Device frame. */
+function bucket(geo, ctx) {
+  const { chassis: ch, ports } = ctx.model.geometry; const { w, d, r } = ch;
+  const shellMat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.shell;
+  const g = new THREE.Group();
+  const y0 = geo.floorY; const top = geo.wallTop;
+  g.add(flat(rrShape(w, d, r), geo.floorT, shellMat, y0, 14));
+  const wall = rrShape(w, d, r); wall.holes.push(rrHole(w - 2 * geo.wallT, d - 2 * geo.wallT, r - geo.wallT));
+  g.add(flat(wall, top - y0, shellMat, y0, 14));
+  g.add(plane(w - 2 * r, d - 2 * r, MAT.shellInner, 0, y0 + geo.floorT + 0.02, 0));
+  for (const v of geo.vents || []) g.add(plane(v.w, v.d, grilleMaterial(v.w, v.d, [{ x: 0, z: 0, w: v.w, d: v.d, count: v.count }]), v.x, y0 - 0.03, v.z, false));
+  for (const lbl of geo.labels || []) { const p = plane(lbl.w, lbl.d, printMaterial(lbl.text, { w: 512, h: Math.round(512 * lbl.d / lbl.w), color: '#7d858e' }), lbl.x, y0 - 0.04, lbl.z, false); g.add(p); }
+  for (const rib of geo.ribs || []) g.add(box(rib.w, rib.h, rib.d, MAT.shellInner, rib.x, y0 + geo.floorT + rib.h / 2, rib.z));
+  const yMid = geo.portY;
+  for (const port of ports) g.add(portMesh(port, port.side === 'left' ? -w / 2 : w / 2, yMid, port.side === 'left' ? -1 : 1));
+  return g;
+}
+
+/** Removable keyboard deck (Surface "C-cover"): deck, keys, touchpad glass. Origin on its front edge so it can tilt up. */
+function cCover(geo, ctx) {
+  const { chassis: ch, keyboard: kb, touchpad: tp } = ctx.model.geometry; const { w, d, r } = ch;
+  const zOff = -geo.pivotZ; const t = geo.t;
+  const deckMat = ch.color != null ? tint(ch.color, 0.42, 0.6) : MAT.deck;
+  const g = new THREE.Group();
+  const deck = rrShape(w - 0.6, d - 0.6, r, 0, zOff);
+  deck.holes.push(rrHole(kb.well.w, kb.well.d, 2, kb.well.x, kb.well.z + zOff));
+  deck.holes.push(rrHole(tp.w, tp.d, 2.5, tp.x, tp.z + zOff));
+  g.add(flat(deck, t, deckMat, 0, 12));
+  g.add(box(kb.well.w + 4, 0.5, kb.well.d + 4, MAT.backplate, kb.well.x, -0.25, kb.well.z + zOff));
+  g.add(box(kb.well.w, 0.3, kb.well.d, MAT.keyWell, kb.well.x, 0.15, kb.well.z + zOff));
+  const keys = buildKeys(g, kb, t + (kb.keyRise ?? 0.3), zOff);
+  g.add(keys); g.userData.keys = keys;
+  g.add(rbox(tp.w - 0.6, 0.8, tp.d - 0.6, 0.5, MAT.glassPad, tp.x, t - 0.4, tp.z + zOff));
+  g.add(box(tp.w * 0.8, 0.6, tp.d * 0.6, MAT.pcb, tp.x, -0.5, tp.z + zOff));
+  for (const m of geo.steels || []) g.add(box(m.w, 0.6, m.d, MAT.steel, m.x, -0.3, m.z + zOff));
+  for (const p of geo.posts || []) g.add(cyl(1.2, 1.6, MAT.steel, p.x, -0.8, p.z + zOff, 10));
+  return g;
+}
+
+/** Rubber foot (adhesive). Service frame: grows away from the bottom face. */
+function foot(geo) {
+  const g = group(rbox(geo.w, geo.h, geo.d, Math.min(geo.h, geo.w, geo.d) * 0.45, MAT.rubber, 0, geo.h / 2, 0));
+  for (const p of geo.posts || []) g.add(cyl(0.9, 0.8, MAT.plasticBlack, p, -0.4, 0, 8));
+  return g;
+}
+
+/** Suction cup used to lift a magnet-held deck; drawn where the technician applies it. */
+function suction(geo) {
+  const cup = cyl(geo.r, 1.6, new THREE.MeshStandardMaterial({ color: 0x9fb6c8, roughness: 0.35, transparent: true, opacity: 0.75 }), 0, 0.8, 0, 28);
+  const g = group(cup, cyl(geo.r * 0.35, 6, MAT.plasticGrey, 0, 4.6, 0, 16), box(geo.r * 1.8, 2.4, 5, MAT.plasticGrey, 0, 8.6, 0));
+  return g;
+}
+
+/** Keycaps (one textured mesh per key) for a keyboard layout; z values are shifted by zOff. The power key may carry an LED. */
+function buildKeys(g, kb, keyTop, zOff = 0) {
   const flatKeys = [];
   kb.rows.forEach((row) => {
     let x = row.x ?? kb.x0;
     for (const key of row.keys) {
       const [label, units = 1, opts = {}] = key;
       const kw = units * kb.pitch - kb.gap; const kd = (row.h ?? kb.pitchZ) - kb.gap;
-      if (label !== null) flatKeys.push({ label, sub: opts.sub, code: opts.code || label, x: x + (units * kb.pitch) / 2, z: row.z, w: kw, d: kd, aspect: kw / kd });
+      if (label !== null) flatKeys.push({ label, sub: opts.sub, code: opts.code || label, x: x + (units * kb.pitch) / 2, z: row.z + zOff, w: kw, d: kd, aspect: kw / kd });
       x += units * kb.pitch;
     }
   });
-  for (const extra of kb.extra || []) flatKeys.push({ ...extra, aspect: extra.w / extra.d });
+  for (const extra of kb.extra || []) flatKeys.push({ ...extra, z: extra.z + zOff, aspect: extra.w / extra.d });
   const atlas = keyAtlas(flatKeys);
-  const keyH = 2.0; const keyTop = baseH - 0.25;
+  const keyH = kb.keyH ?? 2.0;
   const keys = new THREE.Group();
   flatKeys.forEach((key, i) => {
     const geom = new THREE.BoxGeometry(key.w, keyH, key.d);
@@ -390,17 +460,9 @@ function topCover(geo, ctx) {
     m.receiveShadow = true;
     m.userData.sub = `key:${key.code}`; m.userData.restY = m.position.y;
     keys.add(m);
-    if (key.code === 'Power') { const led = box(3, 0.1, 0.8, MAT.led, key.x, keyTop + 0.03, key.z + key.d / 2 - 1.4); led.castShadow = false; led.userData.sub = 'key:Power'; g.add(led); g.userData.powerLed = led; }
+    if (key.code === 'Power' && !kb.noLed) { const led = box(3, 0.1, 0.8, MAT.led, key.x, keyTop + 0.03, key.z + key.d / 2 - 1.4); led.castShadow = false; led.userData.sub = 'key:Power'; g.add(led); g.userData.powerLed = led; }
   });
-  g.add(keys); g.userData.keys = keys;
-  // ports in the side walls
-  const yMid = (wallBottom + baseH - deckT) / 2 + 0.3;
-  for (const port of ports) g.add(portMesh(port, port.side === 'left' ? -w / 2 : w / 2, yMid, port.side === 'left' ? -1 : 1));
-  // palm-rest inner ribs (visible once the battery is out)
-  for (const rib of geo.ribs || []) g.add(box(rib.w, rib.h, rib.d, MAT.shellInner, rib.x, baseH - deckT - rib.h / 2, rib.z));
-  for (const st of geo.status || []) { const m = box(st.w, 0.1, st.d, MAT.led, st.x, baseH + 0.03, st.z); m.castShadow = false; g.add(m); }
-  for (const lbl of geo.prints || []) { const pm = plane(lbl.w, lbl.d, printMaterial(lbl.text, { w: 512, h: Math.round(512 * lbl.d / lbl.w), color: lbl.color || '#8f98a3' }), lbl.x, baseH + 0.03, lbl.z); g.add(pm); }
-  return g;
+  return keys;
 }
 
 function touchpad(geo, ctx) {
@@ -437,7 +499,10 @@ function displayAssembly(geo, ctx) {
   const camZ = zc + d / 2 - lid.camInset;
   const cam = cyl(1.6, 0.2, MAT.lens, 0, -T / 2 - 0.02, camZ, 16); cam.userData.sub = 'webcam'; cam.castShadow = false; pivot.add(cam);
   for (const x of lid.mics || []) { const m = cyl(0.45, 0.2, MAT.portDark, x, -T / 2 - 0.02, camZ, 8); m.userData.sub = 'mic'; m.castShadow = false; pivot.add(m); }
-  if (lid.logo) { const lg = plane(lid.logo.w, lid.logo.h, printMaterial(lid.logo.text, { w: 512, h: Math.round(512 * lid.logo.h / lid.logo.w), color: '#9aa3ad', weight: 500 }), lid.logo.x, T / 2 + 0.03, zc + lid.logo.z); lg.rotation.z = Math.PI; pivot.add(lg); }
+  if (lid.logo?.squares) {
+    const s = lid.logo.squares; const gap = s * 0.08;
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = box(s, 0.05, s, MAT.steel, lid.logo.x + dx * (s / 2 + gap / 2), T / 2 + 0.03, zc + lid.logo.z + dz * (s / 2 + gap / 2)); q.castShadow = false; pivot.add(q); }
+  } else if (lid.logo) { const lg = plane(lid.logo.w, lid.logo.h, printMaterial(lid.logo.text, { w: 512, h: Math.round(512 * lid.logo.h / lid.logo.w), color: '#9aa3ad', weight: 500 }), lid.logo.x, T / 2 + 0.03, zc + lid.logo.z); lg.rotation.z = Math.PI; pivot.add(lg); }
   if (lid.bezelLogo) { const p = plane(lid.bezelLogo.w, lid.bezelLogo.h, printMaterial(lid.bezelLogo.text, { w: 256, h: 64, color: '#6c7580', weight: 500 }), 0, -T / 2 - 0.03, zc - d / 2 + lid.bezelLogo.inset, false); pivot.add(p); }
   // hinge barrels (rotate with the lid) and base-side brackets (static)
   for (const hx of lid.hinges) {
@@ -459,7 +524,10 @@ export function screwTray(w = 150, d = 100) {
 export function chargerPlug(type) {
   // origin at the tip of the plug; plug body extends towards +X (pulled out direction for a right-side port)
   const g = new THREE.Group();
-  if (type === 'usbc') {
+  if (type === 'surface') { // magnetic Surface Connect plug: thin flat tip, light body
+    g.add(rbox(5, 2.2, 13, 0.9, MAT.portMetal, 2.4, 0, 0));
+    g.add(rbox(18, 5, 20, 2.2, MAT.white, 13.5, 0, 0));
+  } else if (type === 'usbc') {
     g.add(rbox(6.5, 2.4, 8.2, 1.1, MAT.portMetal, 3.2, 0, 0));
     g.add(rbox(20, 6.2, 12, 2.2, MAT.plasticBlack, 16, 0, 0));
   } else {
@@ -470,7 +538,7 @@ export function chargerPlug(type) {
   return g;
 }
 
-export const BUILDERS = { screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly,
+export const BUILDERS = { bucket, cCover, foot, suction, screw, sodimm, m2ssd, m2card, fan, fanPair, speakerSet, heatsink, cpuPackage, battery, speaker, coinCell, plug, ribbon, antenna, board, bottomCover, topCover, touchpad, displayAssembly,
   // opening pick (plectrum): the tool that releases the plastic latches of a cover
   plectrum: (geo) => group(flat(rrShape(geo.w, geo.d, Math.min(geo.w, geo.d) * 0.44, 0, 0), geo.h, MAT[geo.mat] || MAT.pick, 0, 14)),
   box: (geo) => group(rbox(geo.w, geo.h, geo.d, geo.r ?? 0.4, MAT[geo.mat] || MAT.plasticBlack, 0, geo.h / 2, 0)),

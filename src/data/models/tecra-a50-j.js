@@ -329,6 +329,6 @@ export default {
   dimensions: { w: 358.2, d: 236.9, h: 19.9, weightKg: 1.65 },
   geometry, parts, system, variants, specs, notes, info, eggs, procedures, faults, sources,
   tools: TOOLS,
-  firmware: { name: 'dynabook Setup Utility', logo: 'dynabook', tabs: ['Main', 'Security', 'Power Management', 'Advanced', 'Boot', 'Exit'], setupKey: 'F2' },
+  firmware: { name: 'dynabook Setup Utility', logo: 'dynabook', tabs: ['Main', 'Security', 'Power Management', 'Advanced', 'Boot', 'Exit'], setupKey: 'F2', keyLabel: 'F2' },
   upgrades: ['ram1', 'ram2', 'ssd', 'wlan'],
 };

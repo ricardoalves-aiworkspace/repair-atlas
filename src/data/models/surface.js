@@ -1,4 +1,5 @@
-// Microsoft Surface Laptop 3, Surface Laptop 4 and Surface Pro 9 — catalog entries (data sheet level).
+// Microsoft Surface Laptop 3 and Surface Pro 9 — catalog entries (data sheet level).
+// Surface Laptop 4 13.5" is fully modelled in surface-laptop-4.js.
 // These devices are NOT modelled in 3D yet: `geometry` is null and the UI says so. What is recorded here
 // comes from Microsoft's service guides and specification pages, so that variants are not mixed up and
 // the 3D work can start from verified facts. Nothing below is a placeholder for a finished simulation.
@@ -71,29 +72,6 @@ export default [
         summary: L('Possível, mas a bateria não é peça oficial e fica colada sob a placa de fundo.', 'Possible, but the battery is not an official part and is glued under the bottom layer.', 'Possible, mais la batterie n’est pas une pièce officielle et elle est collée.'),
         needs: L('Bateria de terceiros compatível; solvente para adesivo.', 'A compatible third-party pack; adhesive remover.', 'Batterie tierce compatible ; dissolvant d’adhésif.'), procedure: L('Sem procedimento oficial.', 'No official procedure.', 'Pas de procédure officielle.'),
         benefits: L('Recupera autonomia.', 'Restores runtime.', 'Restaure l’autonomie.'), limits: L('Qualidade das peças de terceiros varia.', 'Third-party part quality varies.', 'La qualité des pièces tierces varie.'), risks: L('Perfurar uma célula de lítio ao descolar.', 'Puncturing a lithium cell while prying.', 'Percer une cellule lithium en décollant.'), src: ['sg'] }],
-    sources,
-  },
-  {
-    id: 'microsoft-surface-laptop-4', manufacturer: 'Microsoft', family: 'Surface', name: 'Surface Laptop 4', kind: 'laptop', year: 2021, status: 'datasheet',
-    codes: ['1950', '1951', '1952', '1953', '1958', '1959', '1978', '1979', 'Surface_Laptop_4'], geometry: null, confidence: pending,
-    variants: [
-      { id: 'sl4-135-intel', code: '1950 / 1951', market: '13.5" · Intel', conf: 'confirmed', src: ['sku'] },
-      { id: 'sl4-135-amd', code: '1958 / 1959', market: '13.5" · AMD', conf: 'confirmed', src: ['sku'] },
-      { id: 'sl4-15-amd', code: '1952 / 1953', market: '15" · AMD', conf: 'confirmed', src: ['sku'] },
-      { id: 'sl4-15-intel', code: '1978 / 1979', market: '15" · Intel', conf: 'confirmed', src: ['sku'] },
-    ],
-    specs: [
-      { k: L('Chassi', 'Chassis', 'Châssis'), v: L('Mesmo chassi e mesmo guia de serviço do Surface Laptop 3.', 'Same chassis and same service guide as Surface Laptop 3.', 'Même châssis et même guide de service que le Surface Laptop 3.'), conf: 'confirmed', src: ['sg'] },
-      { k: L('Bateria', 'Battery', 'Batterie'), v: L('47,4 Wh nominais', '47.4 Wh nominal', '47,4 Wh nominaux'), conf: 'confirmed', src: ['sg'] },
-      { k: L('Memória', 'Memory', 'Mémoire'), v: L('LPDDR4x soldada', 'Soldered LPDDR4x', 'LPDDR4x soudée'), conf: 'confirmed', src: ['sg'] },
-      { k: L('Portas', 'Ports', 'Ports'), v: L('USB-C 3.2 Gen 1 (sem Thunderbolt), USB-A, áudio 3,5 mm, Surface Connect', 'USB-C 3.2 Gen 1 (no Thunderbolt), USB-A, 3.5 mm audio, Surface Connect', 'USB-C 3.2 Gen 1 (sans Thunderbolt), USB-A, audio 3,5 mm, Surface Connect'), conf: 'confirmed', src: ['sg'] },
-    ],
-    notes: laptopNotes,
-    eggs: [eggSsdSame, eggSsdBig, eggSsdLong, eggRam, eggNoEgpu, eggLimit,
-      { id: 'battery', cls: 'experimental', title: L('Troca da bateria', 'Battery replacement', 'Remplacement de la batterie'),
-        summary: L('Sem peça oficial e sem procedimento verificado para este modelo.', 'No official part and no verified procedure for this model.', 'Ni pièce officielle ni procédure vérifiée pour ce modèle.'),
-        needs: L('Bateria de terceiros.', 'A third-party pack.', 'Batterie tierce.'), procedure: L('Sem procedimento oficial.', 'No official procedure.', 'Pas de procédure officielle.'),
-        benefits: L('Recupera autonomia.', 'Restores runtime.', 'Restaure l’autonomie.'), limits: L('Compatibilidade das peças não verificada.', 'Part compatibility not verified.', 'Compatibilité des pièces non vérifiée.'), risks: L('Dano à bateria colada.', 'Damage to the glued pack.', 'Dommage à la batterie collée.'), src: ['sg'] }],
     sources,
   },
   {

@@ -24,9 +24,11 @@ export function evaluateBoot(sim) {
 
   // ---- power path ----
   if (!present(R.board)) return fail('noBoard', { on: false, post: false, video: false });
+  // parts without which nothing in the machine receives power (e.g. Surface rSSD, which also breaks the battery path)
+  for (const gate of R.powerGate || []) if (!present(gate)) return fail('noPower', { on: false, post: false, video: false, gate });
   const ac = state.power.charger && (!R.dcin || (present(R.dcin) && (!R.dcinConn || present(R.dcinConn))));
   const battPresent = present(R.battery);
-  const battConnected = battPresent && present(R.battConn);
+  const battConnected = battPresent && (!R.battConn || present(R.battConn));
   res.hw.battery = { present: battPresent, connected: battConnected, charging: ac && battConnected };
   res.source = ac ? 'ac' : battConnected ? 'battery' : null;
   if (!res.source) return fail('noPower', { on: false, post: false, video: false });
@@ -49,6 +51,13 @@ export function evaluateBoot(sim) {
     : (state.thermal.paste === 'disturbed' || state.thermal.dust) ? 'elevated' : 'ok';
 
   // ---- memory ----
+  res.hw.ramType = model.system.ramType || 'DDR4';
+  if (model.system.ramSoldered) {
+    res.hw.ramSoldered = true;
+    res.hw.ramTotalGB = variant.ramGB ?? null;
+    res.hw.ramSpeed = model.system.ramMaxSpeed ?? null;
+    res.hw.gpu = variant.cpu.gpuDual;
+  }
   let unseated = 0; let faulty = 0;
   for (const slot of R.ram || []) {
     const item = sim.itemOf(slot.part);
@@ -60,9 +69,10 @@ export function evaluateBoot(sim) {
     res.hw.ram.push({ part: slot.part, item: inSlot ? item.id : null, seated, detected: good, sizeGB: good ? item.sizeGB : 0, speed: good ? item.speed : null });
   }
   const detected = res.hw.ram.filter((m) => m.detected);
-  if (!detected.length) {
+  if (res.hw.ramSoldered) { /* nothing to seat or swap */ } else if (!detected.length) {
     return fail(faulty ? 'ramFault' : unseated ? 'ramUnseated' : 'noRam', { post: false, video: false });
   }
+  if (!res.hw.ramSoldered) {
   if (unseated) res.warnings.push('ramUnseated');
   if (faulty) res.warnings.push('ramFault');
   res.hw.ramTotalGB = detected.reduce((sum, m) => sum + m.sizeGB, 0);
@@ -72,9 +82,10 @@ export function evaluateBoot(sim) {
   res.hw.gpu = detected.length >= 2 ? variant.cpu.gpuDual : variant.cpu.gpuSingle;
   if (detected.length < 2 && variant.cpu.gpuDual !== variant.cpu.gpuSingle) res.notes.push('singleChannel');
   if (res.hw.ramTotalGB > model.system.ramOfficialMaxGB) res.notes.push('ramAboveOfficial');
+  }
 
   // ---- display / input ----
-  if (R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
+  if (R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)) || (R.displayConns || []).some((c) => !present(c)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
   if (R.keyboardConn && !present(R.keyboardConn)) res.warnings.push('keyboardNotDetected');
   if (R.backlightConn && !present(R.backlightConn)) res.warnings.push('backlightDisconnected');
   if (R.ioBoard && (!present(R.ioBoard.part) || R.ioBoard.conns.some((c) => !present(c)))) res.warnings.push('ioBoardMissing');
@@ -84,12 +95,16 @@ export function evaluateBoot(sim) {
 
   // ---- wireless / audio ----
   const wlanItem = R.wlan ? sim.itemOf(R.wlan) : null;
-  if (R.wlan) {
+  if (R.wlanBuiltIn) { // radio soldered to the board: only its antenna leads can be disturbed
+    const antennas = (R.antennas || []).filter((a) => present(a)).length;
+    res.hw.wlan = { present: true, item: null, label: R.wlanBuiltIn, builtIn: true, works: true, antennas, antennaTotal: (R.antennas || []).length };
+    if (antennas < (R.antennas || []).length) res.warnings.push('antennaDisconnected');
+  } else if (R.wlan) {
     const card = present(R.wlan) && !!wlanItem;
     const works = card && !wlanItem.unsupported;
     if (works && wlanItem.unverified) res.notes.push('wlanUnverified');
     const antennas = (R.antennas || []).filter((a) => present(a)).length;
-    res.hw.wlan = { present: card, item: card ? wlanItem.id : null, works, antennas, antennaTotal: (R.antennas || []).length };
+    res.hw.wlan = { present: card, item: card ? wlanItem.id : null, label: card ? wlanItem.label : null, works, antennas, antennaTotal: (R.antennas || []).length };
     if (!card) res.warnings.push('wlanMissing');
     else if (!works) res.warnings.push('wlanUnsupported');
     else if (antennas < (R.antennas || []).length) res.warnings.push('antennaDisconnected');
@@ -106,6 +121,7 @@ export function evaluateBoot(sim) {
     if (inSlot && !item.undetected && slot.screw && !present(slot.screw)) res.warnings.push('ssdLoose');
     if (inSlot && item.undetected) res.warnings.push('ssdUnsupported');
   }
+  if (sim.reusedConsumables && sim.reusedConsumables().length) res.notes.push('reusedConsumables');
   const drives = res.hw.storage.filter((d) => d.detected);
   if (!drives.length) return fail('noBootDevice');
   if (!drives.some((d) => d.os)) return fail('noOS');
@@ -116,4 +132,4 @@ export function evaluateBoot(sim) {
 export const BOOT_CODES = ['noBoard', 'noPower', 'thermalTrip', 'noRam', 'ramUnseated', 'ramFault', 'noBootDevice', 'noOS', 'os'];
 export const BOOT_WARNINGS = ['batteryMissing', 'batteryDisconnected', 'fanFault', 'noPaste', 'pasteDisturbed', 'dust', 'ramUnseated', 'ramFault',
   'noInternalDisplay', 'keyboardNotDetected', 'backlightDisconnected', 'ioBoardMissing', 'touchpadNotDetected', 'rtcLost', 'wlanMissing', 'wlanUnsupported', 'antennaDisconnected', 'speakerFault', 'ssdLoose', 'ssdUnsupported'];
-export const BOOT_NOTES = ['ramSpeedLimited', 'singleChannel', 'ramAboveOfficial', 'rtcReset', 'wlanUnverified'];
+export const BOOT_NOTES = ['ramSpeedLimited', 'singleChannel', 'ramAboveOfficial', 'rtcReset', 'wlanUnverified', 'reusedConsumables'];

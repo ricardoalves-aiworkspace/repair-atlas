@@ -58,6 +58,9 @@ function stepText(step) {
   return t('step.blocked', { reason: whyInfo(step.check).text });
 }
 
+/** Label of the key (or key combination) that opens the model's firmware setup. */
+const fwKey = () => tl(app.model.firmware.keyLabel) || app.model.firmware.setupKey;
+
 function logText(e) {
   const part = e.part ? partName(e.part) : '';
   if (e.type === 'remove' || e.type === 'install') return t(`log.${e.type}.${verbKind(app.sim.part(e.part))}`, { part });
@@ -78,6 +81,8 @@ function whyInfo(c) {
     case 'needFlip': fix = { label: t('fix.flip'), run: () => run(sim.flip()) }; break;
     case 'needUpright': fix = { label: t('fix.unflip'), run: () => run(sim.flip()) }; break;
     case 'needLidClosed': fix = { label: t('fix.closeLid'), run: () => run(sim.setLid(false)) }; break;
+    case 'needLidOpen': fix = { label: t('fix.openLid'), run: () => run(sim.setLid(true)) }; break;
+    case 'deckLifted': if (c.part) fix = { label: t('fix.show'), run: () => select(c.part, true) }; break;
     case 'lidClosed': fix = { label: t('fix.openLid'), run: () => run(sim.setLid(true)) }; break;
     case 'powerOn': fix = { label: t('fix.powerOff'), run: () => run(sim.pressPower()) }; break;
     case 'chargerConnected': fix = { label: t('fix.unplug'), run: () => run(sim.setCharger(false)) }; break;
@@ -246,7 +251,7 @@ function pressKey(code) {
     if (code === 'Left') app.fwTab = (app.fwTab + n - 1) % n;
     else if (code === 'Right') app.fwTab = (app.fwTab + 1) % n;
     else if (code === 'Esc') { run(sim.setFirmware(false)); return; }
-    else if (code === 'Enter' && app.model.firmware.tabs[app.fwTab] === 'Boot') { restoreOS(); return; }
+    else if (code === 'Enter' && app.model.firmware.tabs[app.fwTab] === (app.model.firmware.bootTab || 'Boot')) { restoreOS(); return; }
     redrawScreen(); return;
   }
   if (code === app.model.firmware.setupKey) { run(sim.setFirmware(true)); return; }
@@ -304,7 +309,7 @@ function renderHeader() {
   clear($('langs'), LANGS.map((l) => h('button', { class: `chip ${l === getLang() ? 'on' : ''}`, onclick: () => { setLang(l); try { localStorage.setItem('repair-atlas-lang', l); } catch { /* storage unavailable */ } }, 'aria-pressed': String(l === getLang()) }, l.toUpperCase())));
   clear($('modelName'), h('b', null, `${app.model.manufacturer} ${app.model.name}`), badge(modeled() ? 'official' : 'conditional', t(`status.${app.model.status}`)));
   const vs = $('variant');
-  clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, `${v.code}${v.market ? ` · ${v.market}` : ''}`)));
+  clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, `${v.code}${v.market ? ` · ${tl(v.market)}` : ''}`)));
   vs.disabled = !modeled(); vs.title = t('catalog.variant');
   clear($('modes'), MODES.map((m) => h('button', { class: `tab ${app.mode === m && modeled() ? 'on' : ''}`, disabled: !modeled(), onclick: () => setMode(m) }, t(`mode.${m}`))));
 }
@@ -441,7 +446,7 @@ function renderSheetStage() {
     h('h2', null, `${m.manufacturer} ${m.name}`, ' ', badge('conditional', t('status.datasheet'))),
     h('p', { class: 'note conditional' }, tl(m.confidence)),
     h('h4', null, t('sheet.variants')),
-    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code)), h('td', null, v.market || ''), h('td', null, badge(v.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${v.conf}`)), srcLinks(v.src))))),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code)), h('td', null, tl(v.market)), h('td', null, badge(v.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${v.conf}`)), srcLinks(v.src))))),
     h('h4', null, t('sheet.specs')),
     h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
     h('h4', null, t('sheet.notes')),
@@ -486,6 +491,8 @@ function renderDetails() {
     p.spec && field(t('details.fastener'), p.spec),
     info && [field(t('details.role'), tl(info.role)), field(t('details.spec'), tl(info.spec)), field(t('details.compat'), tl(info.compat))],
     maintenanceButtons(id),
+    p.consumable && h('div', { class: 'card' }, h('p', null, t('details.consumable')), sim.state.used?.[id] && h('p', { class: 'note conditional' }, t('details.reused')),
+      out && sim.state.used?.[id] && btn(t('details.useNew'), () => run(sim.replaceConsumable(id)), { cls: 'small' })),
     removable && h('div', { class: `card ${check.ok ? '' : 'warn'}` },
       h('b', null, t(check.ok ? 'details.canAct' : 'details.blocked')),
       !check.ok && h('p', null, whyInfo(check).text),
@@ -536,10 +543,10 @@ function renderSystem() {
   if (b?.on) {
     const hw = b.hw;
     rows.push([t('hw.cpu'), hw.cpu], [t('hw.gpu'), hw.gpu || '—']);
-    if (b.post) rows.push([t('hw.ram'), `${hw.ramTotalGB} ${t('unit.gb')} · DDR4-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
+    if (b.post) rows.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${hw.ramType} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
     hw.ram.forEach((m, i) => rows.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
     hw.storage.forEach((d) => rows.push([t('hw.storage'), d.detected ? `${tl(ITEMS[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
-    if (hw.wlan) rows.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${ITEMS[hw.wlan.item].label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
+    if (hw.wlan) rows.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${hw.wlan.label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
     rows.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);
     hw.fans.forEach((f, i) => rows.push([t('hw.fan', { n: i + 1 }), t(f.connected ? 'hw.spinning' : f.present ? 'hw.disconnected' : 'hw.none')]));
     rows.push([t('hw.thermal'), t(`thermal.${hw.thermal}`)]);
@@ -553,7 +560,7 @@ function renderSystem() {
       b && !b.video && b.on && b.post && h('p', { class: 'note conditional' }, t('warn.noInternalDisplay'))),
     h('div', { class: 'rowline' },
       btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: 'small primary' }),
-      btn(t(s.power.firmware ? 'fw.exit' : 'fw.enter'), () => run(sim.setFirmware(!s.power.firmware)), { cls: 'small', disabled: !fwOk }),
+      btn(t(s.power.firmware ? 'fw.exit' : 'fw.enter', { key: fwKey() }), () => run(sim.setFirmware(!s.power.firmware)), { cls: 'small', disabled: !fwOk }),
       btn(t('fw.restore'), restoreOS, { cls: 'small', disabled: !fwOk || !b.hw.storage.some((d) => d.detected && !d.os) }),
       btn(t('view.keyboard'), () => app.scene.setView('keyboard'), { cls: 'small' })),
     rows.length > 0 && h('table', null, rows.map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))),
@@ -587,7 +594,7 @@ function renderSheet() {
     h('h3', null, `${m.manufacturer} ${m.name}`), h('p', { class: 'note conditional' }, tl(m.confidence)),
     m.variantNote && h('p', { class: 'hint' }, tl(m.variantNote)),
     h('h4', null, t('sheet.variants')),
-    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code), h('br'), h('small', null, v.market || '')), h('td', null, v.cpu ? `${v.cpu.name} · ${v.ramGB} GB · ${v.ssdGB} GB` : '', ' ', conf(v.conf), srcLinks(v.src))))),
+    h('table', null, m.variants.map((v) => h('tr', null, h('td', null, h('b', null, v.code), h('br'), h('small', null, tl(v.market))), h('td', null, v.cpu ? `${v.cpu.name}${v.ramGB ? ` · ${v.ramGB} GB` : ''} · ${v.ssdGB} GB` : '', ' ', conf(v.conf), srcLinks(v.src))))),
     h('h4', null, t('sheet.specs')),
     h('table', null, m.specs.map((s) => h('tr', null, h('td', null, tl(s.k)), h('td', null, tl(s.v), ' ', srcLinks(s.src))))),
     (m.notes || []).length > 0 && [h('h4', null, t('sheet.notes')), h('table', null, m.notes.map((n) => h('tr', null, h('td', null, tl(n.k)), h('td', null, tl(n.v), ' ', srcLinks(n.src)))))],

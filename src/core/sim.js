@@ -12,6 +12,9 @@
 //   safety    : 'off' (shut down + charger unplugged) | 'isolated' (off + battery disconnected)
 //   access    : 'bottom' | 'top'  — which way the device must face
 //   fit       : collision rules evaluated when installing (e.g. a tilted DIMM stops the cover)
+//   lidOpen   : (top access) the lid must be open — e.g. a keyboard deck lifted from above
+//   consumable: the manufacturer says to fit a NEW one after removal (feet, some screws);
+//               refitting the removed one is allowed but recorded (state.used) and reported as a note
 
 import { evaluateBoot } from './boot.js';
 
@@ -65,6 +68,7 @@ export class Sim {
       lidOpen: false,
       flipped: false,
       thermal: { paste: 'factory', dust: false },
+      used: {},
       scenario: null,
     };
   }
@@ -72,7 +76,7 @@ export class Sim {
   newInstance(itemId, factory = false) {
     const item = this.items[itemId];
     const inst = { item: itemId };
-    if (item?.slot === 'm2') inst.os = factory ? true : !!item.preloaded;
+    if (item?.slot === 'm2' || item?.slot === 'rssd') inst.os = factory ? true : !!item.preloaded;
     return inst;
   }
 
@@ -110,6 +114,8 @@ export class Sim {
     if (p.access === 'top') {
       if (this.state.flipped) return no('needUpright');
       if (p.lidClosed && this.state.lidOpen) return no('needLidClosed');
+      const display = this.model.system.roles.display;
+      if (p.lidOpen && !this.state.lidOpen && !(display && this.isOut(display))) return no('needLidOpen');
     }
     return null;
   }
@@ -118,6 +124,7 @@ export class Sim {
     const p = this.parts.get(id);
     if (!p) return no('unknown');
     if (p.soldered) return no('soldered', id);
+    if (p.nonService) return no('nonService', id);
     if (p.fixed || !REMOVABLE_KINDS.has(p.kind)) return no('fixed', id);
     if (this.isOut(id)) return no('alreadyOut', id);
     const s = this.safetyCheck(p);
@@ -172,7 +179,10 @@ export class Sim {
     const p = this.parts.get(id);
     return this.commit({ type: 'remove', part: id, kind: p.kind }, (s) => {
       s.out[id] = true;
-      if (id === this.model.system.isolation.connector || id === this.model.system.isolation.battery) s.rtcLost = true;
+      const iso = this.model.system.isolation;
+      if ((id === iso.connector || id === iso.battery) && iso.rtcLoss !== false) s.rtcLost = true;
+      if (p.consumable) { s.used = s.used || {}; s.used[id] = true; }
+      if (id === this.model.system.roles.display) s.lidOpen = false; // no lid left to be open or closed
       if (p.thermalInterface && s.thermal.paste !== 'none') s.thermal.paste = s.thermal.paste === 'clean' ? 'clean' : 'disturbed';
     });
   }
@@ -184,6 +194,7 @@ export class Sim {
     return this.commit({ type: 'install', part: id, kind: p.kind }, (s) => {
       delete s.out[id];
       for (const latch of p.seatLatch || []) s.out[latch] = true; // module goes in tilted; latches must be closed to seat it
+      if (id === this.model.system.roles.display && p.lidOpen) s.lidOpen = true; // refitted standing open (hinges at 90°)
     });
   }
 
@@ -202,6 +213,7 @@ export class Sim {
     const s = this.state;
     if (s.lidOpen) return no('needLidClosed');
     if (s.power.on) return no('powerOn');
+    for (const p of this.model.parts) if (p.lidOpen && p.access === 'top' && p.kind === 'latch' && this.isOut(p.id) && this.isIn(p.retains)) return no('deckLifted', p.retains);
     if (s.power.charger) return no('chargerConnected');
     return this.commit({ type: s.flipped ? 'unflip' : 'flip' }, (st) => { st.flipped = !st.flipped; });
   }
@@ -263,6 +275,20 @@ export class Sim {
       st.power.boot = evaluateBoot(this);
       st.power.firmware = false;
     });
+  }
+
+  /** Fit a NEW consumable (foot, single-use screw) in place of the removed one. */
+  replaceConsumable(partId) {
+    const p = this.parts.get(partId);
+    if (!p?.consumable) return no('fixed', partId);
+    if (!this.isOut(partId)) return no('mustRemoveFirst', partId);
+    if (!this.state.used?.[partId]) return no('noChange');
+    return this.commit({ type: 'newPart', part: partId }, (st) => { delete st.used[partId]; });
+  }
+
+  /** Consumables currently installed that were removed and refitted instead of replaced. */
+  reusedConsumables() {
+    return this.model.parts.filter((p) => p.consumable && this.isIn(p.id) && this.state.used?.[p.id]).map((p) => p.id);
   }
 
   /** Replace the item sitting on the bench for a slot part (or fill an empty slot). */

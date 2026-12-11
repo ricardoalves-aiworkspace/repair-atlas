@@ -9,6 +9,7 @@ export const SCREEN_H = 720;
 const SANS = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
 const MONO = 'Consolas, "Cascadia Mono", "Courier New", monospace';
 
+const fwKeyOf = (model) => tl(model.firmware.keyLabel) || model.firmware.setupKey;
 const gb = (n) => (n >= 1000 ? `${n / 1000} ${t('unit.tb')}` : `${n} ${t('unit.gb')}`);
 
 function hwLines(view) {
@@ -16,11 +17,11 @@ function hwLines(view) {
   const lines = [];
   lines.push([t('hw.cpu'), hw.cpu]);
   lines.push([t('hw.gpu'), hw.gpu || '—']);
-  lines.push([t('hw.ram'), `${hw.ramTotalGB} ${t('unit.gb')} · DDR4-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
+  lines.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${hw.ramType} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
   hw.ram.forEach((m, i) => lines.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
   hw.storage.forEach((d) => lines.push([t('hw.storage'), d.detected ? `${tl(items[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
   lines.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);
-  if (hw.wlan) lines.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${items[hw.wlan.item].label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
+  if (hw.wlan) lines.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${hw.wlan.label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
   lines.push([t('hw.thermal'), t(`thermal.${hw.thermal}`)]);
   return lines;
 }
@@ -39,7 +40,7 @@ function drawLogo(ctx, view) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
   ctx.fillStyle = '#e8edf2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `600 92px ${SANS}`; ctx.fillText(view.model.firmware.logo || view.model.manufacturer, SCREEN_W / 2, SCREEN_H / 2 - 20);
-  ctx.font = `400 24px ${SANS}`; ctx.fillStyle = '#7f8b96'; ctx.fillText(t('scr.postHint'), SCREEN_W / 2, SCREEN_H - 70);
+  ctx.font = `400 24px ${SANS}`; ctx.fillStyle = '#7f8b96'; ctx.fillText(t('scr.postHint', { key: fwKeyOf(view.model) }), SCREEN_W / 2, SCREEN_H - 70);
   ctx.textAlign = 'left';
 }
 
@@ -51,7 +52,7 @@ function drawNoBoot(ctx, view) {
   ctx.fillText(t(b.code === 'noOS' ? 'scr.noOS' : 'scr.noBootDevice'), 60, y); y += 56;
   ctx.fillStyle = '#9aa5af'; ctx.font = `400 24px ${MONO}`;
   y = wrap(ctx, t(b.code === 'noOS' ? 'scr.noOSHelp' : 'scr.noBootHelp'), 60, y, SCREEN_W - 120, 34); y += 20;
-  ctx.fillText(t('scr.pressF2'), 60, y);
+  ctx.fillText(t('scr.pressF2', { key: fwKeyOf(view.model) }), 60, y);
   ctx.fillStyle = '#5f6b75'; ctx.font = `400 20px ${SANS}`; ctx.fillText(t('scr.simulated'), 60, SCREEN_H - 50);
 }
 
@@ -74,13 +75,13 @@ function drawFirmware(ctx, view) {
   const row = (k, v, y, warn) => { ctx.fillStyle = '#e6ecf5'; ctx.fillText(k, 48, y); ctx.fillStyle = warn ? '#ffd166' : '#ffffff'; ctx.fillText(String(v), 470, y); };
   let y = 134; const lh = 38;
   const tab = tabs[fwTab];
-  if (tab === 'Main') {
+  if (tab === (model.firmware.mainTab || 'Main')) {
     for (const [k, v] of hwLines(view).slice(0, 6)) { row(k, v, y); y += lh; }
     row(t('fw.date'), b.notes.includes('rtcReset') ? t('fw.dateReset') : t('fw.dateOk'), y, b.notes.includes('rtcReset')); y += lh;
   } else if (tab === 'Power Management') {
     for (const [k, v] of hwLines(view).filter(([k]) => k === t('hw.battery') || k === t('hw.thermal'))) { row(k, v, y); y += lh; }
     row(t('fw.source'), t(`source.${b.source}`), y); y += lh;
-  } else if (tab === 'Boot') {
+  } else if (tab === (model.firmware.bootTab || 'Boot')) {
     b.hw.storage.forEach((d, i) => {
       const item = d.item ? view.items[d.item] : null;
       row(`${t('fw.bootDev')} ${i + 1}`, !item ? t('hw.none') : !d.detected ? t('hw.notDetected') : `${item.label} — ${d.os ? t('fw.bootable') : t('fw.blank')}`, y, !d.os); y += lh;

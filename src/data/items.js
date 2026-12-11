@@ -77,6 +77,30 @@ export const ITEMS = Object.fromEntries([
     name: L('Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)', 'Intel Wi-Fi 6E AX211 (CNVio2)'),
     why: L('Encaixa fisicamente, mas usa a interface CNVio2. A plataforma Tiger Lake deste laptop fornece CNVio (v1): a placa não é reconhecida.', 'It fits physically but uses the CNVio2 interface. This laptop’s Tiger Lake platform provides CNVio (v1): the card is not recognised.', 'Elle s’insère physiquement mais utilise l’interface CNVio2. La plateforme Tiger Lake de ce portable fournit CNVio (v1) : la carte n’est pas reconnue.'),
   },
+  // ---- Surface rSSD bay (M.2 2230 only) ----
+  ...[[128, '8LT-00002 (AMD)'], [256, '8LV-00002 (Intel) / 8LV-00003 (AMD)'], [512, '8LX-00002 (Intel) / 8LX-00003 (AMD)'], [1000, '8LU-00002 (Intel)']].map(([gb, pn]) => {
+    const cap = gb >= 1000 ? '1 TB' : `${gb} GB`;
+    return {
+      id: `rssd-ms-${gb >= 1000 ? '1tb' : gb}`, slot: 'rssd', form: 'm2-2230-m', sizeGB: gb, lengthMM: 30, label: `rSSD ${cap}`, spec: 'M.2 2230 · NVMe', status: 'official', pn,
+      name: L(`rSSD Microsoft de ${cap} (${pn})`, `Microsoft ${cap} rSSD (${pn})`, `rSSD Microsoft ${cap.replace('GB', 'Go').replace('TB', 'To')} (${pn})`),
+      note: L('Peça oficial. A Microsoft orienta trocar por outra de mesma capacidade; a unidade nova vem vazia e é restaurada pela imagem de recuperação (BMR).', 'Official part. Microsoft says to replace it with one of like capacity; a new drive ships blank and is restored with the recovery image (BMR).', 'Pièce officielle. Microsoft demande une capacité identique ; le disque neuf est vide et se restaure avec l’image de récupération (BMR).'),
+    };
+  }),
+  {
+    id: 'rssd-2230-2tb', slot: 'rssd', form: 'm2-2230-m', sizeGB: 2000, lengthMM: 30, label: 'NVMe 2TB 2230', spec: 'M.2 2230 · NVMe', status: 'conditional',
+    name: L('SSD NVMe M.2 2230 de 2 TB (não Microsoft)', '2 TB M.2 2230 NVMe SSD (non-Microsoft)', 'SSD NVMe M.2 2230 2 To (non Microsoft)'),
+    note: L('Mesmo formato do slot, mas fora da orientação da Microsoft: consumo e aquecimento não validados. Vem vazio.', 'Same form factor as the slot, but outside Microsoft’s guidance: power and heat not validated. Ships blank.', 'Même format que l’emplacement, mais hors recommandations Microsoft : consommation et chauffe non validées. Livré vide.'),
+  },
+  {
+    id: 'ssd-2242-512', slot: 'rssd', form: 'm2-2242-m', sizeGB: 512, lengthMM: 42, label: 'NVMe 512GB 2242', spec: 'M.2 2242 · NVMe', status: 'incompatible',
+    name: L('SSD NVMe M.2 2242 de 512 GB', '512 GB M.2 2242 NVMe SSD', 'SSD NVMe M.2 2242 512 Go'),
+    why: L('O compartimento do rSSD só aceita 30 mm (2230): uma unidade de 42 mm não alcança o parafuso nem cabe no espaço.', 'The rSSD bay only takes 30 mm (2230): a 42 mm drive neither reaches the screw nor fits the space.', 'Le logement rSSD n’accepte que 30 mm (2230) : un disque de 42 mm n’atteint pas la vis et ne tient pas dans l’espace.'),
+  },
+  {
+    id: 'ssd-2280-in-rssd', slot: 'rssd', form: 'm2-2280-m', sizeGB: 1000, lengthMM: 80, label: 'NVMe 1TB 2280', spec: 'M.2 2280 · NVMe', status: 'incompatible',
+    name: L('SSD NVMe M.2 2280 de 1 TB', '1 TB M.2 2280 NVMe SSD', 'SSD NVMe M.2 2280 1 To'),
+    why: L('O compartimento do rSSD só aceita 30 mm (2230): uma unidade de 80 mm não cabe.', 'The rSSD bay only takes 30 mm (2230): an 80 mm drive does not fit.', 'Le logement rSSD n’accepte que 30 mm (2230) : un disque de 80 mm ne rentre pas.'),
+  },
 ].map((item) => [item.id, item]));
 
 export const itemsForSlot = (type) => Object.values(ITEMS).filter((i) => i.slot === type);

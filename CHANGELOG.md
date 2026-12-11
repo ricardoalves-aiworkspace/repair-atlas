@@ -1,5 +1,72 @@
 # Histórico de alterações
 
+## 0.8 — 2026-12-11
+
+### Novo
+
+- **Microsoft Surface Laptop 4 13,5"** (modelos 1950, 1951, 1958, 1959) em 3D interativo, com
+  simulação, a partir do guia oficial de desmontagem e da lista de peças de serviço da Microsoft:
+  37 peças (11 parafusos, 6 cabos, a trava magnética do teclado, o teclado removível, a tela, o rSSD, a
+  carcaça inferior, 5 itens do conjunto inferior que não são peças de serviço e 2 soldados), 78 teclas,
+  4 variantes, 4 procedimentos, 5 defeitos de diagnóstico e 8 Master Eggs com fonte.
+- **Motor**: peças que exigem a tela aberta (`lidOpen`), peças de uso único (`consumable`, com
+  observação no boot e ação "usar peça nova"), peças que não são de serviço (`nonService`), portão de
+  energia (`powerGate`), Wi-Fi soldado, memória soldada, vários cabos de vídeo, tecla de Setup e nomes
+  de abas por modelo (o "F2" do POST e do Setup deixou de ser fixo), rótulos de variante traduzíveis. Bloqueio novo `deckLifted`: não se vira o equipamento com o teclado levantado.
+- **Planejador**: assenta um teclado levantado (religando o cabo) antes de virar; abre a tela quando a
+  peça exige.
+- **Peças de reposição**: rSSD Microsoft de 128 GB a 1 TB com números de peça; 2230 de 2 TB
+  (condicional); 2242 e 2280 recusados no encaixe, com explicação.
+- **Construtores 3D**: carcaça inferior, teclado removível com origem na borda frontal (inclina 45°),
+  pés, ventosa, logotipo de quatro quadrados, conector magnético Surface.
+
+### Testado nesta versão
+
+**Automatizado — `npm test`, 54 de 54 passam** (9 novos em `tests/surface.test.js`)
+
+- Estado de fábrica: boot no sistema, memória soldada LPDDR4x, Wi-Fi integrado, 256 GB.
+- Ordem oficial: pés → parafusos → tela aberta → ventosa → cabo → teclado; cada atalho é recusado
+  com o código certo.
+- Sem rSSD: isolado, e não liga nem com carregador (`noPower`, portão `rssd`).
+- Bateria, placa, ventilador, dissipador e alto-falantes recusados como `nonService`; processador e
+  memória como `soldered`.
+- 2242 recusado (`mechanical`); rSSD Microsoft novo vazio → `noOS` → restauração → sistema.
+- Peças de uso único: observação após recolocar; some ao trocar por novas.
+- Desmontagem completa (incluindo a tela) e remontagem devolvem o estado de fábrica e dão boot.
+- Planejador: para cada peça removível, remove, remonta e dá boot sem passo recusado.
+- Os 5 defeitos mostram o sintoma e são resolvidos.
+- Dados e idiomas: os testes genéricos já cobrem o novo modelo.
+
+**Em navegador real (painel integrado)**
+
+| Verificação | Resultado |
+| --- | --- |
+| Busca pelo número de modelo "1951" e abertura do Surface | passou |
+| Ordem oficial executada passo a passo; teclado inclina 45° pela borda frontal | passou |
+| Interior visível depois do teclado e do rSSD | passou |
+| Remontagem e boot: sistema, observação de peças reutilizadas, aba Sistema | passou |
+| Setup "Surface UEFI" na tela do equipamento | passou |
+| Inglês e francês | passou |
+| Tecra continua carregando e funcionando após as mudanças no motor | passou |
+| Build de arquivo único: Surface carrega, sem requisições externas | passou |
+
+**Não testado nesta versão**
+
+- Desmontagem completa do Surface **pela interface** com animação: foi feita pelos testes automatizados
+  e, no navegador, até o rSSD; a reprodução automática do modo Desmontagem completa não foi até o fim
+  porque o painel do navegador estava oculto, e o navegador pausa animações nesse estado.
+- Layout em 768 e 375 px com o Surface.
+
+### Limites conhecidos (Surface Laptop 4)
+
+- **Posições aproximadas**: não há CAD; as posições internas vêm dos desenhos do guia.
+- **Conjunto inferior indivisível**: bateria, placa, ventilador e alto-falantes não são peças de serviço
+  avulsas na lista da Microsoft; aparecem, mas não saem.
+- **Não afirmado**: capacidade e velocidade da memória e processador exato por SKU; versões do Wi-Fi e
+  do Bluetooth.
+- **Modelo de 15"** não está modelado.
+- **Acabamento**: preto em todas as variantes (cosmético).
+
 ## 0.7 — 2026-12-11
 
 Reescrita sobre Three.js a partir da auditoria da V0.6 ([docs/AUDIT-V0.6.md](docs/AUDIT-V0.6.md)). A
@@ -102,6 +169,7 @@ V0.6 original está preservada em `baseline/` e no primeiro commit.
 - **Botão liga/desliga**: a posição no teclado é aproximada.
 - **Pasta térmica** é um estado (de fábrica, limpa, nova), sem representação 3D.
 - **Surface Laptop 3, Laptop 4 e Pro 9**: apenas ficha técnica. Não há modelo 3D nem simulação.
+  (O Laptop 4 de 13,5" foi modelado na 0.8.)
 - **Firmware e sistema** são telas educacionais próprias; não reproduzem o software do fabricante.
 - **Master Eggs experimentais** são tratados como funcionais pelo simulador, com uma observação de que
   não há teste publicado neste modelo. Isso não é uma previsão sobre o equipamento real.

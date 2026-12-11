@@ -99,10 +99,27 @@ qual vive (`frame`) e de que lado é acessível (`access`).
 | `requiresOut` | peças que precisam estar fora antes desta |
 | `fit` | regras de colisão ao recolocar (ex.: módulo inclinado impede fechar a tampa) |
 | `follows` | visível apenas enquanto a peça indicada está no equipamento |
+| `lidOpen` | exige a tela aberta (acesso por cima com o teclado removível); recusa `needLidOpen` |
+| `lidClosed` | exige a tela fechada |
+| `consumable` | peça de uso único: removê-la a marca como usada; recolocá-la gera a observação `reusedConsumables` até que `replaceConsumable` a troque por uma nova |
+| `nonService` | existe no equipamento mas não é peça de serviço avulsa; recusa `nonService` com explicação |
+| `showWhenLidOpen` | ferramenta (ex.: ventosa) mostrada só com a tela aberta |
 | `conf` / `src` | nível de confiança e chaves das fontes |
 
 O bloco `system` do modelo liga peças a papéis elétricos (slots de memória, armazenamento, ventiladores,
-isolamento da bateria, porta de carga), que é o que `evaluateBoot` lê.
+isolamento da bateria, porta de carga), que é o que `evaluateBoot` lê. Campos acrescentados na 0.8 para o
+Surface Laptop 4:
+
+| Campo | Significado |
+| --- | --- |
+| `roles.keys` | peça que carrega as teclas e o LED (se diferente de `frame`) |
+| `roles.powerGate` | peças sem as quais nada liga, nem na tomada (rSSD no Surface) |
+| `roles.displayConns` | todos os cabos que precisam estar ligados para haver imagem |
+| `roles.wlanBuiltIn` | rótulo do Wi-Fi soldado na placa (sem slot) |
+| `roles.battConn`, `fans[].conn` | podem ser `null` quando não há conector acessível |
+| `isolation.rtcLoss` | `false` quando a fonte não indica perda de data e hora ao isolar |
+| `ramSoldered`, `ramType` | memória soldada: o sistema mostra o tipo e "conforme a configuração" |
+| `firmware.keyLabel`, `mainTab`, `bootTab` | tecla ou combinação de entrada no Setup e nomes das abas |
 
 ## Como adicionar um equipamento
 
@@ -128,6 +145,9 @@ porque o modelo as declara (`system.roles`, `lid`).
   próximo passo.
 - **Sem bateria CMOS** no Tecra A50-J: a documentação não lista uma; o relógio é mantido pela bateria
   principal, e por isso desconectá-la gera a observação "data e hora zeradas".
+- **Acesso por cima com tela aberta** (Surface): remover a tela fecha logicamente a tampa, recolocá-la a
+  abre; o equipamento não pode ser virado com o teclado levantado nos ímãs (`deckLifted`). O planejador
+  conhece essas duas regras e nunca entra em impasse.
 - **Fichas honestas**: um equipamento sem modelo 3D é mostrado como ficha, nunca com geometria genérica.
 - **Alvos de clique ampliados**: parafusos e conectores pequenos recebem um volume invisível só para
   seleção, que não é desenhado nem exportado.

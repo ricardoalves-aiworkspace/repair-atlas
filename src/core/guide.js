@@ -17,6 +17,14 @@ const MAX_DEPTH = 40;
 /** Step needed before the device can be turned over (or back). */
 function toFlip(sim) {
   const s = sim.state;
+  // a deck lifted on its magnets must be seated first — after reconnecting whatever cable it carries
+  const lifted = sim.model.parts.find((p) => p.kind === 'latch' && p.lidOpen && p.access === 'top' && sim.isOut(p.id) && sim.isIn(p.retains));
+  if (lifted) {
+    const cable = sim.model.parts.find((p) => p.kind === 'connector' && p.retains === lifted.retains && sim.isOut(p.id) && sim.canInstall(p.id).ok);
+    if (cable) return { kind: 'in', id: cable.id };
+    if (!s.lidOpen) return sys('lidOpen');
+    return { kind: 'in', id: lifted.id };
+  }
   if (s.lidOpen) return sys('lidClose');
   if (s.power.on) return sys('powerOff');
   if (s.power.charger) return sys('unplug');
@@ -30,6 +38,8 @@ export function orientFor(sim, part) {
   if (part.access === 'top') {
     if (s.flipped) return toFlip(sim);
     if (part.lidClosed && s.lidOpen) return sys('lidClose');
+    const display = sim.model.system.roles.display;
+    if (part.lidOpen && !s.lidOpen && !(display && sim.isOut(display))) return sys('lidOpen');
   }
   return null;
 }

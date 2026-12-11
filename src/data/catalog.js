@@ -6,8 +6,9 @@
 //   'datasheet' — verified reference data only (specs, variants, service notes, Master Eggs, sources)
 import tecra from './models/tecra-a50-j.js';
 import surface from './models/surface.js';
+import surfaceLaptop4 from './models/surface-laptop-4.js';
 
-export const MODELS = [tecra, ...surface];
+export const MODELS = [tecra, surfaceLaptop4, ...surface];
 
 export const getModel = (id) => MODELS.find((m) => m.id === id) || null;
 
@@ -24,7 +25,7 @@ export function searchCatalog(query) {
   const out = [];
   for (const model of MODELS) {
     const variants = model.variants || [];
-    const hay = norm([model.manufacturer, model.family, model.name, model.year, ...(model.codes || []), ...variants.map((v) => `${v.code} ${v.market || ''}`)].join(' '));
+    const hay = norm([model.manufacturer, model.family, model.name, model.year, ...(model.codes || []), ...variants.map((v) => `${v.code} ${v.market && typeof v.market === 'object' ? Object.values(v.market).join(' ') : v.market || ''}`)].join(' '));
     const compactHay = hay.replace(/ /g, '');
     if (!words.every((w) => hay.includes(w) || compactHay.includes(w))) continue;
     // a variant is pinned when the query contains one of its own codes (e.g. "A50-J-13W", "1873")

@@ -111,8 +111,9 @@ for (const m of modeled) {
 
   test(`${m.id}: system roles, variants, faults and procedures reference real things`, () => {
     const R = m.system.roles;
-    for (const k of ['frame', 'cover', 'board', 'cpu', 'battery', 'battConn', 'heatsink', 'display', 'displayConn', 'wlan']) if (R[k]) has(R[k], `roles.${k}`);
-    for (const f of R.fans) { has(f.part, 'roles.fans'); has(f.conn, 'roles.fans'); }
+    for (const k of ['frame', 'keys', 'cover', 'board', 'cpu', 'battery', 'battConn', 'heatsink', 'display', 'displayConn', 'wlan', 'keyboardConn', 'touchpad', 'touchpadConn']) if (R[k]) has(R[k], `roles.${k}`);
+    for (const id of [...(R.powerGate || []), ...(R.displayConns || [])]) has(id, 'roles.powerGate/displayConns');
+    for (const f of R.fans) { has(f.part, 'roles.fans'); if (f.conn) has(f.conn, 'roles.fans'); }
     for (const r of R.ram) { has(r.part, 'roles.ram'); r.latches.forEach((l) => has(l, 'roles.ram')); }
     for (const s of R.storage) { has(s.part, 'roles.storage'); has(s.screw, 'roles.storage'); }
     for (const a of R.antennas) has(a, 'roles.antennas');
@@ -155,7 +156,7 @@ test('search: manufacturer, model, product code and variant code', () => {
   assert.deepEqual(ids('pml10u-00c04q'), ['dynabook-tecra-a50-j']);
   assert.equal(ids('microsoft').length, 3);
   assert.deepEqual(ids('Surface Pro 9'), ['microsoft-surface-pro-9']);
-  assert.deepEqual(ids('surface laptop'), ['microsoft-surface-laptop-3', 'microsoft-surface-laptop-4']);
+  assert.deepEqual(ids('surface laptop').sort(), ['microsoft-surface-laptop-3', 'microsoft-surface-laptop-4']);
   assert.deepEqual(ids('2038'), ['microsoft-surface-pro-9']);
   assert.deepEqual(ids('no-such-device'), []);
   assert.equal(getModel('nope'), null);

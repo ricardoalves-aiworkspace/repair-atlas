@@ -433,7 +433,7 @@ export class AtlasScene {
   /** Small state-driven details: LEDs, thermal paste, dust, screen glow. */
   syncDetails() {
     const s = this.sim.state; const R = this.model.system.roles;
-    const top = this.objs.get(R.frame);
+    const top = this.objs.get(R.keys || R.frame);
     const led = top?.userData.powerLed;
     if (led) { led.material = s.power.on ? MAT.ledOn : s.power.charger ? MAT.ledAmber : MAT.led; led.userData.baseMat = led.material; }
     const cpu = this.objs.get(R.cpu); const paste = cpu?.userData.paste;
@@ -444,7 +444,7 @@ export class AtlasScene {
     }
     for (const fan of R.fans || []) { for (const dust of this.objs.get(fan.part)?.userData.dusts || []) dust.visible = !!s.thermal.dust; }
     // cables that belong to a part disappear from the device together with it
-    for (const part of this.model.parts) if (part.follows) this.objs.get(part.id).visible = this.sim.placement(part.follows) === 'device';
+    for (const part of this.model.parts) if (part.follows) this.objs.get(part.id).visible = this.sim.placement(part.follows) === 'device' && (!part.showWhenLidOpen || this.sim.state.lidOpen || this.sim.isOut(part.id));
     this.updateScreenGlow();
   }
 
@@ -635,7 +635,7 @@ export class AtlasScene {
 
   // ---------- small interactions ----------
   pressKey(code) {
-    const keys = this.objs.get(this.model.system.roles.frame)?.userData.keys; if (!keys) return false;
+    const keys = this.objs.get(this.model.system.roles.keys || this.model.system.roles.frame)?.userData.keys; if (!keys) return false;
     const mesh = keys.children.find((k) => k.userData.sub === `key:${code}`); if (!mesh) return false;
     const y = mesh.userData.restY;
     this.tweens.run(70, (k) => { mesh.position.y = y - 1.1 * k; }, linear).then(() => this.tweens.run(110, (k) => { mesh.position.y = y - 1.1 * (1 - k); }, easeOut));
