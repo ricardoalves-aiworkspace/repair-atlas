@@ -284,6 +284,8 @@ function updateGuide() {
   app.scene.setGuide(ids, cur && !cur.done ? 'guide' : 'select');
 }
 
+// Inside a sandboxed frame (e.g. a hosted preview) downloads are refused: the export button is not offered there.
+const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 async function exportGLB() {
   const buf = await app.scene.exportGLB();
   const url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
@@ -414,7 +416,7 @@ function renderToolbar() {
       btn(t('tool.replay'), async () => { if (!(await app.scene.replay())) toast(t('tool.noReplay'), 'info'); }),
       h('select', { title: t('tool.speed'), 'aria-label': t('tool.speed'), onchange: (e) => { app.speed = Number(e.target.value); app.scene.setSpeed(app.speed); } }, SPEEDS.map((v) => h('option', { value: v, selected: v === app.speed }, `${v}×`))),
       h('label', { class: 'check', title: t('tool.autoCamHint') }, h('input', { type: 'checkbox', checked: app.scene.autoFocus, onchange: (e) => { app.scene.autoFocus = e.target.checked; } }), t('tool.autoCam')),
-      btn('GLB', exportGLB, { title: t('tool.export') })));
+      !FRAMED && btn('GLB', exportGLB, { title: t('tool.export') })));
 }
 
 function renderStepbar() {
