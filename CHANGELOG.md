@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.34 — 2026-12-12
+
+- Histórico portátil e sala individual de exercícios sem login.
+- Assistente com voz opcional e localização de componentes em 3D.
+- Microssolda, BoardView, esquema e instalação de sistema simulados.
+- Estudos 3D do Raspberry Pi 5 e Framework Laptop 13 DIY.
+- Projetos de teste baseados em WebView para Android, Windows e iOS.
+
 ## 0.26 — 2026-12-12
 
 - Central de treinamento com desafios, XP, carreira local, conquistas e visualização em lista.

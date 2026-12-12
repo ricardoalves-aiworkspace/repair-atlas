@@ -452,3 +452,18 @@ body.wide:not(.home) main { grid-template-columns:1fr; grid-template-rows:1fr; }
  .circuit .pad,.circuit .smd { font-size:10px; }
  .circuit .smd { width:17%; border-inline-width:3px; }
 }
+
+.campusNav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.campusNav .btn { white-space:normal; line-height:1.25; }
+.studioContent textarea { display:block; width:100%; margin:10px 0; resize:vertical; font:12px monospace; color:var(--text); background:var(--bg); border:1px solid var(--line); padding:10px; border-radius:8px; }
+.studioContent input,.studioContent select { max-width:100%; }
+.studioContent .rowline { flex-wrap:wrap; margin:10px 0; }
+.studioContent .rowline[hidden] { display:none; }
+.classLog { overflow-wrap:anywhere; max-height:170px; overflow:auto; }
+.pcb { width:100%; display:block; border-radius:12px; cursor:crosshair; }
+.bootScreen { padding:20px; background:#102638; color:#cce5f9; font-family:monospace; border-radius:12px; margin-top:10px; }
+.bootScreen small { color:#86ede2; }
+.bootScreen h2 { margin-top:14px; }
+.bootScreen .btn { display:block; width:100%; margin:8px 0; color:var(--text); background:var(--panel2); }
+.bootScreen .btn:hover { border-color:var(--accent); }
+@media(min-width:851px) { .rail { flex:0 0 min(34%,350px); } }

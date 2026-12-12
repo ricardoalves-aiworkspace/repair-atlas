@@ -1,3 +1,5 @@
+import {modal} from './workshop.js';
+import {historyFile,mergeHistory} from '../core/offline.js';
 import { h, clear } from './dom.js';
 import { t,tl } from '../i18n/index.js';
 import { trainingScene } from '../engine/trainer.js';
@@ -79,6 +81,8 @@ export function academy(sound,start=null,finish=null){
       s('Cabo rompido · trocar o cabo','Torn cable · replace cable','Nappe déchirée · changer la nappe'),
       s('Sobreaquecimento · renovar a pasta','Overheating · renew paste','Surchauffe · renouveler la pâte')
     ];
+    const relay=()=>document.dispatchEvent(new CustomEvent('atlas-live',{detail:{id:c.id,step:index,score:points(errors)}}));
+    relay();
     const choices=cases.map(x=>x.id);
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
     clear(area,h('label',{class:'check',style:'float:right'},risk,s('Simular danos','Simulate damage','Simuler les dégâts')),button('← '+labTitle(),()=>{finish=null;home();}),h('h2',null,title(c)),bar,
@@ -88,7 +92,7 @@ export function academy(sound,start=null,finish=null){
     try{view=trainingScene(canvas,c.type);}catch{canvas.replaceWith(h('p',null,t('home.error')));}
     function choose(choice){
       if(!evaluate(c,index,choice)){
-        errors++;
+        errors++;relay();
         const fault={esd:0,driver:1,pry:2,pin:3,paste:4}[c.steps[index]];
         if(risk.checked&&fault!==undefined){
           clear(panel,h('h3',{class:'broken'},consequences[fault]),h('p',null,t('lab.points',{n:points(errors)})),
@@ -101,7 +105,7 @@ export function academy(sound,start=null,finish=null){
       message.textContent='';
       sound(choice==='driver'?'screw':'click');
       if(Object.hasOwn(tools,choice))view?.animate(choice);
-      bar.value=++index;
+      bar.value=++index;relay();
       if(index===c.steps.length){
         const score=points(errors);
         data.results.push({name:data.name,id:c.id,score,at:Date.now()});save();
@@ -126,4 +130,33 @@ export function academy(sound,start=null,finish=null){
     draw();
   }
   if(start)run(start);else home();
+}
+
+export const backupTitle=()=>s('Meu histórico','My history','Mon historique');
+export function backup(imported=false){
+  const root=modal(backupTitle());
+  const note=h('p',{role:'status'},imported?s('✓ Histórico importado','✓ History imported','✓ Historique importé'):'');
+  const field=h('textarea',{rows:6,'aria-label':'JSON',spellcheck:false,value:JSON.stringify(historyFile(data))});
+  const download=button(s('Baixar JSON','Download JSON','Télécharger JSON'),()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(historyFile(data))],{type:'application/json'}));
+    h('a',{href:url,download:'atlas-history.json'}).click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  });
+  const invalid=()=>{note.textContent=s('Confira o arquivo de histórico.','Check your history file.','Vérifiez le fichier.');};
+  const input=h('input',{type:'file',accept:'.json',onchange:async()=>{
+    const f=input.files[0];if(!f)return;
+    if(f.size>1000000)return invalid();
+    try{field.value=await f.text();note.textContent='';}catch{invalid();}
+  }});
+  root.append(h('h3',null,data.name||s('Visitante','Guest','Invité'),' · ',results().length),
+    h('p',null,s('Leve os resultados do laboratório para outro dispositivo. Baixe ou copie o texto. Para restaurar, abra o arquivo ou cole o texto e importe. O perfil importado será ativado e os resultados serão combinados.',
+      'Save lab scores to a file or copy the text. To restore, open the file or paste the text and import. Activates that profile and merges scores.',
+      'Enregistrez les notes du labo ou copiez le texte. Ouvrez le fichier ou collez le texte puis importez pour activer le profil et fusionner les résultats.')),
+    download,h('hr'),input,field,button(s('Importar histórico','Import history','Importer'),()=>{
+      let next;
+      try{next=mergeHistory(data,JSON.parse(field.value));}catch{return invalid();}
+      try{localStorage.setItem(key,JSON.stringify(next));}catch{note.textContent=t('lab.unsaved');return;}
+      data=next;document.dispatchEvent(new Event('atlas-results'));root.closest('dialog').close();
+      backup(true);
+    },'primary'),note);
 }

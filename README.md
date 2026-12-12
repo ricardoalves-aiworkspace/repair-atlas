@@ -8,7 +8,21 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.26** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.34** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Oficinas e aulas sem conta · 0.34
+
+No celular, abra **Menu** na tela inicial. A bancada completa continua disponível após escolher um equipamento.
+
+- **Estudos 3D** permite girar, separar, selecionar e isolar componentes do [Raspberry Pi 5](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf) e do [Framework Laptop 13 DIY Intel de 11ª e 12ª geração](https://guides.frame.work/Guide/Framework+Laptop+13+DIY+Edition+Quick+Start+Guide/57). São representações didáticas simplificadas, sem sequência de desmontagem validada. A posição de cada componente é aproximada.
+- **Microssolda e placa** alterna entre BoardView e esquema do mesmo circuito fictício. Meça F1, F2 e R1, compare com o valor esperado, ajuste o calor virtual e teste. As unidades não se aplicam a reparos reais.
+- **BIOS e sistema** simula a escolha de mídia, instalação, reinício e seleção de drivers. Todo o processo é virtual.
+- **Meu histórico** exporta e combina as notas do laboratório do perfil selecionado. O arquivo inclui o apelido. Carreira, configurações e estado das bancadas continuam no dispositivo.
+- **Aula ao vivo** conecta um professor e um aluno. O professor envia seu código em privado, o aluno cola e conecta, depois devolve o código gerado para o professor conectar. Use Atribuir e Começar. A sala transmite mensagens, identificador da atividade, etapa e nota. Fechar a sala encerra a conexão. WebRTC pode expor o IP e falhar em redes restritas. STUN do Google é opcional. Para praticar localmente, o professor marca a opção de duas abas e o aluno usa o código em outra aba do mesmo navegador, sem código de retorno.
+- **Assistente técnico** localiza peças e impedimentos em raio X. Leitura em voz alta, ditado e IA local são opcionais. O navegador pode enviar áudio ao provedor de voz após você ativar o microfone.
+
+Veja também os [projetos de teste para Android, Windows e iOS](native/README.md).
+
 
 ## O que há nesta versão
 

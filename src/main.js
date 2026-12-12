@@ -390,6 +390,7 @@ function hub(page) {
     menu: () => MODES.map(m => h('button', { class: 'choice', disabled: !modeled(), onclick: () => go(m) },
       h('b', null, t(`mode.${m}`)), h('small', null, t(`mode.${m}.desc`)))),
     help: () => [
+      h('h3',null,say('Menu inicial','Home menu','Menu principal')),h('p',null,say('Escolha um equipamento para abrir a bancada ou use Estudos 3D para explorar peças. No celular, toque em Menu para ver as oficinas. Meu histórico transfere os resultados do laboratório por arquivo.','Select equipment for the workbench or explore parts in 3D studies. Tap Menu on mobile for workshops. Transfer lab scores through My history.','Choisissez un équipement ou explorez les Études 3D. Sur mobile, ouvrez Menu pour les ateliers. Transférez vos résultats via Mon historique.')),
       h('p',{class:'hint'},say('Atalhos na bancada · / buscar peça · M lupa · F tela cheia · Esc voltar','Workbench shortcuts · / search parts · M magnifier · F fullscreen · Esc back','Raccourcis · / rechercher · M loupe · F plein écran · Échap retour')),
       !document.body.classList.contains('home') && modeled() && btn(t('lab.tour'), () => { dlg.close(); tour(0); }),
       h('h3', null, t('ux.explore')), h('p', null, t('ux.start')),
@@ -999,7 +1000,7 @@ async function init() {
   document.body.classList.add('ready');
 }
 
-Object.assign(app, { loadModel, setMode, select, startTeardown, startReassembly, startGuided, startUpgrade, startMaintenance, doStep, autoPlay, stopProc, pressKey, exportGLB, openPreview, closePreview, onPick, renderAll, restoreOS });
+Object.assign(app, { loadModel, setMode, showLayer, select, startTeardown, startReassembly, startGuided, startUpgrade, startMaintenance, doStep, autoPlay, stopProc, pressKey, exportGLB, openPreview, closePreview, onPick, renderAll, restoreOS });
 init().catch((err) => { console.error(err); document.body.classList.add('failed'); $('status').textContent = String(err?.message || err); });
 
 // Installable build only (dist/site carries the manifest link): keep the app offline with the service

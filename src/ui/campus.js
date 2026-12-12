@@ -1,8 +1,11 @@
+import {studiesTitle,studies} from './studies.js';
+import {boardTitle,circuit,biosTitle,bios} from './bench.js';
+import {roomTitle,classroom} from './classroom.js';
 import {h,clear} from './dom.js';
 import {say as s,cases,titles} from '../core/training.js';
 import {tl,t} from '../i18n/index.js';
 import {stats,shopStart,trade,cost} from '../core/campus.js';
-import {academy,profile,labTitle} from './academy.js';
+import {academy,profile,labTitle,backup,backupTitle} from './academy.js';
 import {modal} from './workshop.js';
 import {electronics,damageLab} from './electronics.js';
 import {library} from './library.js';
@@ -78,7 +81,10 @@ export function campus(sound){
   const rows=results.filter(r=>r.name===name),me=stats(rows);
   const daily=cases[me.daily];
   const nav=h('div',{class:'campusNav'},
-    button(labTitle(),()=>academy(sound)),button(s('Eletrônica','Electronics','Électronique'),electronics),
+    button(labTitle(),()=>academy(sound)),button(studiesTitle(),studies),
+    button(boardTitle(),circuit),button(biosTitle(),bios),
+    button(roomTitle(),()=>classroom(sound)),button(backupTitle(),backup),
+    button(s('Eletrônica','Electronics','Électronique'),electronics),
     button(s('Danos','Damage','Dégâts'),()=>damageLab()),button(careerTitle(),()=>career(sound)),button(s('Biblioteca e editor','Library & editor','Bibliothèque et éditeur'),library),button(rankTitle(),ranking));
   const hero=h('section',{class:'campusHero'},
     h('div',null,h('small',null,s('CENTRAL DE TREINAMENTO','TRAINING CENTER','ESPACE DE FORMATION')),

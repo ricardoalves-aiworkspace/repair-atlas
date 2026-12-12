@@ -1,3 +1,7 @@
 node_modules/
 dist/
 *.log
+
+native/windows/bin/
+native/windows/obj/
+native/ios/Atlas/index.html

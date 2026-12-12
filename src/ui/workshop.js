@@ -46,10 +46,16 @@ export function assist(app,whyInfo){
   const ai=h('input',{type:'checkbox'});
   const form=h('form',{class:'ask'},prompt,h('button',{class:'btn primary'},s('Perguntar','Ask','Demander')));
   let sequence=0;
+  const blocker=h('button',{class:'btn',hidden:true});
   async function ask(question){
     const token=++sequence;
     const p=sim.part(part.value), info=model.info[p.info];
     const check=sim.isRemovable(p.id)?sim.canToggle(p.id):sim.canRemove(p.id);
+    blocker.hidden=!check.part||check.part===p.id;
+    if(!blocker.hidden){
+      blocker.textContent=s('Ver impedimento','Locate blocker','Voir l’obstacle')+' · '+tl(sim.part(check.part)?.name);
+      blocker.onclick=()=>{dialog.close();app.showLayer('xray');app.select(check.part,true);};
+    }
     const boot=evaluateBoot(sim);
     const matches=p.slot?itemsForSlot(p.slot.type,model.id).map(i=>tl(i.name)+' · '+t(`cls.${i.status}`)):[];
     const facts=[
@@ -79,6 +85,38 @@ export function assist(app,whyInfo){
   root.append(part,form,h('label',{class:'check'},ai,s('Usar IA do navegador, se instalada','Use browser AI if installed','Utiliser l’IA locale si installée')),
     h('div',{class:'chips'},[t('details.role'),t('details.compat'),t('mode.diagnostic'),s('Por que está bloqueado?','Why blocked?','Pourquoi ce blocage ?')].map((q,i)=>
       h('button',{class:'chip',onclick:()=>{prompt.value=q;ask(['role','compat','diagnostic','blocked'][i]+' '+q);}},q))),answer);
+  const dialog=root.closest('dialog');
+  const lang={pt:'pt-BR',en:'en-US',fr:'fr-FR'}[getLang()];
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const status=h('small',{role:'status'});
+  const voice=h('div',{class:'rowline'});
+  let mic;
+  const locate=h('button',{class:'btn primary',onclick:()=>{
+    dialog.close();app.showLayer('xray');app.select(part.value,true);
+  }},s('Localizar no 3D','Locate in 3D','Voir en 3D'));
+  voice.append(locate,blocker);
+  if(window.speechSynthesis)voice.append(h('button',{class:'btn',onclick:()=>{
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(answer.innerText);
+    utterance.lang=lang;speechSynthesis.speak(utterance);
+  }},s('Ouvir resposta','Listen','Écouter')));
+  const notice=s('O navegador pode enviar áudio ao serviço de voz.','Your browser may send audio to its speech service.','Le navigateur peut transmettre votre voix à son service vocal.');
+  const error=()=>{status.textContent=s('Microfone indisponível. Digite a pergunta.','Microphone unavailable. Type the question.','Micro indisponible. Saisissez votre question.');};
+  if(Speech){
+    const talk=h('button',{class:'btn',onclick:()=>{
+      if(mic){mic.abort();return;}
+      try{
+        mic=new Speech();mic.lang=lang;
+        mic.onresult=e=>{if(dialog.open){prompt.value=e.results[0][0].transcript;ask(prompt.value);}};
+        mic.onerror=error;
+        mic.onend=()=>{mic=null;talk.textContent=s('Falar','Speak','Parler');};
+        mic.start();status.textContent=notice;talk.textContent=s('Parar','Stop','Arrêter');
+      }catch{mic=null;error();}
+    }},s('Falar','Speak','Parler'));
+    voice.append(talk);status.textContent=notice;
+  }
+  dialog.addEventListener('close',()=>{sequence++;mic?.abort();window.speechSynthesis?.cancel();});
+  root.append(voice,status);
   ask('');
 }
 
