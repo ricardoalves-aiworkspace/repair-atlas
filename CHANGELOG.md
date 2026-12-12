@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.42 — 2026-12-12
+
+- Catálogo redesenhado, ilustração isométrica, menu lateral e pesquisa dos estudos 3D.
+- Reflexos em metais escovados, sombra de contato, chave animada, cabos flexíveis e encaixes.
+- Ferramentas por arraste ou seleção, desafios aleatórios sem dicas e instrumentos virtuais de medição e imagem térmica.
+- Desmontagem e remontagem didáticas por módulos do Raspberry Pi 5 e Framework Laptop 13.
+
 ## 0.34 — 2026-12-12
 
 - Histórico portátil e sala individual de exercícios sem login.

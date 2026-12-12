@@ -7,7 +7,7 @@ const std = (color, roughness = 0.6, metalness = 0, extra = {}) => new THREE.Mes
 export function finishMaterials() {
   if (MAT.copper.roughnessMap) return;
   for (const [brushed, materials] of [
-    [true, [MAT.copper, MAT.steel, MAT.aluminium, MAT.shield]],
+    [true, [MAT.copper, MAT.steel, MAT.aluminium, MAT.shield, MAT.gold, MAT.portMetal, MAT.steelDark]],
     [false, [MAT.deck, MAT.shell, MAT.batteryBody, MAT.plasticBlack]]
   ]) {
     const texture = canvasTexture(512, 512, (ctx, w, h) => {
@@ -18,14 +18,19 @@ export function finishMaterials() {
         const stripe = brushed ? noise()*0.7 : 0;
         for (let x=0; x<w; x++) {
           const i = (y*w+x)*4;
-          image.data[i+1] = 165 + 90*(stripe + noise()*(brushed ? 0.3 : 1));
+          image.data[i] = image.data[i+1] = 165 + 90*(stripe + noise()*(brushed ? 0.3 : 1));
           image.data[i+3] = 255;
         }
       }
       ctx.putImageData(image,0,0);
     }, { srgb:false });
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    for (const material of materials) material.roughnessMap = texture;
+    for(const material of materials){
+      material.roughnessMap=texture;
+      if(brushed){
+        material.bumpMap=texture;material.bumpScale=.026;material.envMapIntensity=1.28;
+      }
+    }
   }
 }
 

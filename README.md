@@ -8,13 +8,21 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.34** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.42** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Bancada e diagnóstico · 0.42
+
+- O catálogo abre sem carregar o 3D. Use o menu, os filtros ou a pesquisa. No computador, o menu lateral dá acesso direto às oficinas. No celular, toque em **Menu**.
+- Abra um equipamento e ative **Ferramentas** no modo livre. Arraste a chave até um parafuso, a pinça até um conector, a espátula até uma trava ou a mão até um módulo. Também é possível selecionar a peça e tocar na ferramenta. As regras de acesso e energia do modelo continuam valendo. Feche **Ferramentas** para retomar o clique direto.
+- **Diagnóstico → Desafio sem dicas** sorteia um cenário do equipamento. O app mostra o sintoma e oculta o nome da falha e a dica até a solução. Confirme a substituição do cenário atual apenas quando puder descartar a montagem em andamento.
+- **Instrumentos** usa uma placa didática independente, com fonte de 5 V, quatro pontos de teste e três defeitos possíveis. Compare a tensão média com a forma de onda, mude a escala e a base de tempo e confira as temperaturas na câmera térmica. Desligue a placa virtual para medir resistência ou continuidade. Os valores são simulados.
+- Em **Estudos 3D → Desmontagem**, siga a sequência dos módulos e use **Reinstalar** para voltar uma etapa. O progresso fica salvo no navegador. O [Raspberry Pi 5 com caixa e ventoinha](https://www.raspberrypi.com/products/raspberry-pi-5-case/) tem seis etapas. O [Framework Laptop 13](https://guides.frame.work/Guide/Mainboard+Replacement+for+Framework+Laptop+13/79) tem 24, incluindo conectores, memória, SSD, placa, bateria e tela. As geometrias e etapas são simplificadas por conjunto. Para reparos reais, consulte o manual da variante correspondente.
 
 ## Oficinas e aulas sem conta · 0.34
 
 No celular, abra **Menu** na tela inicial. A bancada completa continua disponível após escolher um equipamento.
 
-- **Estudos 3D** permite girar, separar, selecionar e isolar componentes do [Raspberry Pi 5](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf) e do [Framework Laptop 13 DIY Intel de 11ª e 12ª geração](https://guides.frame.work/Guide/Framework+Laptop+13+DIY+Edition+Quick+Start+Guide/57). São representações didáticas simplificadas, sem sequência de desmontagem validada. A posição de cada componente é aproximada.
+- **Estudos 3D** permite girar, separar, selecionar e isolar componentes do [Raspberry Pi 5](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf) e do [Framework Laptop 13 DIY Intel de 11ª e 12ª geração](https://guides.frame.work/Guide/Framework+Laptop+13+DIY+Edition+Quick+Start+Guide/57). São representações didáticas simplificadas por módulos. A posição de cada componente é aproximada.
 - **Microssolda e placa** alterna entre BoardView e esquema do mesmo circuito fictício. Meça F1, F2 e R1, compare com o valor esperado, ajuste o calor virtual e teste. As unidades não se aplicam a reparos reais.
 - **BIOS e sistema** simula a escolha de mídia, instalação, reinício e seleção de drivers. Todo o processo é virtual.
 - **Meu histórico** exporta e combina as notas do laboratório do perfil selecionado. O arquivo inclui o apelido. Carreira, configurações e estado das bancadas continuam no dispositivo.

@@ -280,14 +280,30 @@ function plug(geo) {
   const g = group(box(w, h, d, geo.color === 'black' ? MAT.plasticBlack : MAT.white, 0, h / 2, 0));
   const colors = (geo.wires || ['red', 'black']).map((c) => ({ red: MAT.wireRed, black: MAT.wireBlack, white: MAT.wireWhite, yellow: MAT.wireYellow, blue: MAT.wireBlue, grey: MAT.wireGrey }[c]));
   const [tx, ty, tz] = geo.to; const n = colors.length;
+  const leads=[];
   colors.forEach((mat, i) => {
     const off = (i - (n - 1) / 2) * Math.min(0.9, (w - 2) / n);
     const alongX=geo.exit==='x';
     g.add(box(alongX?1:.43,.38,alongX ? .43 : 1,MAT.gold,alongX?-Math.sign(tx||1)*w/2:off,h*.53,alongX?off:-Math.sign(tz||1)*d/2));
     const dir = geo.exit === 'x' ? [1, 0] : [0, 1];
     const sx = dir[1] ? off : Math.sign(tx || 1) * w / 2; const sz = dir[1] ? Math.sign(tz || 1) * d / 2 : off;
-    g.add(tube([[sx, h / 2, sz], [sx + (tx - sx) * 0.3, h / 2 + 0.6, sz + (tz - sz) * 0.3], [tx + off * 0.5, ty + 0.8, tz - (tz - sz) * 0.25], [tx + off * 0.5, ty, tz]], 0.42, mat));
+    const wire=tube([[sx, h / 2, sz], [sx + (tx - sx) * 0.3, h / 2 + 0.6, sz + (tz - sz) * 0.3], [tx + off * 0.5, ty + 0.8, tz - (tz - sz) * 0.25], [tx + off * 0.5, ty, tz]], 0.42, mat);
+    g.add(wire);
+    const attr=wire.geometry.attributes.position;
+    leads.push({attr,rest:attr.array.slice(),sx,sz});
   });
+  g.userData.flex=(k,delta)=>{
+    const arc=Math.sin(k*Math.PI);
+    for(const {attr,rest,sx,sz} of leads){
+      const len=Math.hypot(tx-sx,tz-sz)||1;
+      for(let j=0;j<attr.count;j++){
+        const [x,y,z]=[rest[j*3],rest[j*3+1],rest[j*3+2]];
+        const f=Math.min(1,Math.hypot(x-sx,z-sz)/len);
+        attr.setXYZ(j,x+delta.x*f*arc,y+(delta.y*f+Math.sin(f*Math.PI)*1.25)*arc,z+delta.z*f*arc);
+      }
+      attr.needsUpdate=true;
+    }
+  };
   return g;
 }
 

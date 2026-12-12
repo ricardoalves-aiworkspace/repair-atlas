@@ -1,3 +1,5 @@
+import {blueprint,navIcon} from './blueprint.js';
+import {instrumentTitle,instruments} from './instruments.js';
 import {studiesTitle,studies} from './studies.js';
 import {boardTitle,circuit,biosTitle,bios} from './bench.js';
 import {roomTitle,classroom} from './classroom.js';
@@ -82,16 +84,18 @@ export function campus(sound){
   const daily=cases[me.daily];
   const nav=h('div',{class:'campusNav'},
     button(labTitle(),()=>academy(sound)),button(studiesTitle(),studies),
-    button(boardTitle(),circuit),button(biosTitle(),bios),
+    button(instrumentTitle(),instruments),button(boardTitle(),circuit),button(biosTitle(),bios),
     button(roomTitle(),()=>classroom(sound)),button(backupTitle(),backup),
     button(s('Eletrônica','Electronics','Électronique'),electronics),
     button(s('Danos','Damage','Dégâts'),()=>damageLab()),button(careerTitle(),()=>career(sound)),button(s('Biblioteca e editor','Library & editor','Bibliothèque et éditeur'),library),button(rankTitle(),ranking));
+  Array.from(nav.children).forEach((b,i)=>b.prepend(navIcon(i)));
   const hero=h('section',{class:'campusHero'},
     h('div',null,h('small',null,s('CENTRAL DE TREINAMENTO','TRAINING CENTER','ESPACE DE FORMATION')),
       h('h2',null,name?s('Olá, ','Hello, ','Bonjour, ')+name:s('Sua bancada','Your workbench','Votre établi')),
       h('p',null,s('Nível ','Level ','Niveau '),me.level,' · ',me.xp,' XP · ',me.streak,me.streak===1?s(' dia de estudo',' study day',' jour d’étude'):s(' dias seguidos',' day streak',' jours de suite')),
       h('progress',{max:cases.length,value:me.solved,'aria-label':labTitle()}),
       h('div',null,me.solved,'/',cases.length,' · ',me.total,s(' reparos aprovados',' passed repairs',' réparations validées'))),
+    blueprint(),
     h('div',{class:'daily'},h('small',null,s('DESAFIO DO DIA','DAILY CHALLENGE','DÉFI DU JOUR')),
       h('h3',null,label(daily)),button(me.dailyDone?s('Concluído ✓','Completed ✓','Terminé ✓'):s('Iniciar','Start','Commencer')+' · +50 XP',()=>academy(sound,daily)),
       h('div',null,s('Missão semanal · 3 casos distintos','Weekly mission · 3 distinct cases','Mission hebdomadaire · 3 cas distincts'),' · ',Math.min(me.weekly,3),'/3',me.weekly>=3?' ★':'')));

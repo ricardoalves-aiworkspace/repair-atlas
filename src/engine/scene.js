@@ -7,8 +7,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { buildPart, screwTray, chargerPlug } from './builders.js';
-import { MAT, matMaterial, finishMaterials } from './materials.js';
+import { cyl, buildPart, screwTray, chargerPlug } from './builders.js';
+import { canvasTexture, MAT, matMaterial, finishMaterials } from './materials.js';
 import { Tweens, smooth, easeOut, linear } from './tween.js';
 import { INPLACE_KINDS } from '../core/sim.js';
 
@@ -33,7 +33,11 @@ export function createRenderer(canvas) {
 export function addStudio(scene, renderer, shadowSpan = 760) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  pmrem.dispose();
+  scene.environmentIntensity = .74;
+  const rim=new THREE.DirectionalLight(0xffe2bf,.95);
+  rim.position.set(120,190,-450);
+  scene.add(rim);
   const key = new THREE.DirectionalLight(0xffffff, 2.3);
   key.position.set(-260, 620, 340);
   key.castShadow = true;
@@ -83,6 +87,22 @@ export class AtlasScene {
     mat.rotation.x = -Math.PI / 2; mat.receiveShadow = true; mat.name = 'bench';
     this.scene.add(mat); this.mat = mat;
     this.scene.fog = new THREE.Fog(0x1b262e, 2600, 5200);
+    // A softly feathered contact footprint, also available on low-power GPUs.
+    const shade=canvasTexture(384,256,(g,w,h)=>{
+      g.shadowColor='#051626';g.shadowBlur=16;g.fillStyle='#051626';
+      g.beginPath();g.roundRect(23,21,w-46,h-42,13);g.fill();
+    });
+    this.contact=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({
+      map:shade,transparent:true,opacity:.28,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+    }));
+    this.contact.rotation.x=-Math.PI/2;this.contact.position.y=.06;this.scene.add(this.contact);
+    this.driver=new THREE.Group();
+    this.driver.add(cyl(.73,18,MAT.steel,0,9,0),cyl(2.5,23,MAT.socket,0,29.5,0),
+      cyl(2.65,3,MAT.copper,0,20,0),cyl(2.8,3,MAT.portBlue,0,42,0));
+    for(let i=0;i<9;i++){
+      const angle=i*Math.PI*2/9;
+      this.driver.add(cyl(.29,15,i===0?MAT.copper:MAT.steelDark,2.42*Math.cos(angle),30,2.42*Math.sin(angle),8));
+    }
     this.world = new THREE.Group(); this.world.name = 'benchParts';
     this.scene.add(this.world);
   }
@@ -154,6 +174,7 @@ export class AtlasScene {
     this.layer = 'normal'; this.spacing = 32; this.model = model; this.sim = sim; this.objs.clear(); this.hover = null; this.guideIds.clear(); this.lastMotion = null;
     await this.prepareAssets(model);
     const ch = model.geometry.chassis;
+    this.contact.scale.set(ch.w*1.13,ch.d*1.18,1);
     this.device = new THREE.Group(); this.device.name = 'device';
     this.flipPivot = new THREE.Group(); this.device.add(this.flipPivot);
     this.frames = { top: this.flipPivot, service: new THREE.Group() };
@@ -325,14 +346,46 @@ export class AtlasScene {
       const pose = c.pose || this.devicePose(part);
       const p0 = obj.position.clone(); const q0 = obj.quaternion.clone();
       if (detailed) this.lastMotion = { type: 'pose', part, from: { pos: p0, quat: q0 }, to: pose };
-      await this.tweens.run(detailed ? 420 : 300, (k) => { obj.position.lerpVectors(p0, pose.pos, k); obj.quaternion.slerpQuaternions(q0, pose.quat, k);
-        obj.userData.flex?.(k,p0.clone().sub(obj.position));
-      });
+      await this.animatePose(obj,part,{pos:p0,quat:q0},pose,detailed);
       obj.userData.poseKey = pose.key;
       return;
     }
     if (c.to === 'bench') await this.moveToBench(part, obj, detailed);
     else await this.moveToDevice(part, obj, detailed);
+  }
+
+  async turnFastener(obj,from,to,base,turns,install){
+    const driver=this.driver,spin=new THREE.Quaternion();
+    obj.parent.add(driver);
+    const follow=height=>{
+      driver.position.copy(obj.position);driver.quaternion.copy(obj.quaternion);
+      driver.translateY(height);
+    };
+    try{
+      await this.tweens.run(185,k=>follow(23*(1-k)));
+      await this.tweens.run(1040,k=>{
+        const t=install?1-k:k;
+        // The threaded shaft clears its insert before the final straight lift.
+        const angle=smooth(Math.min(1,t/.8))*turns*2*Math.PI;
+        obj.position.lerpVectors(from,to,smooth(t));
+        obj.quaternion.copy(base).multiply(spin.setFromAxisAngle(THREE.Object3D.DEFAULT_UP,angle));
+        follow(0);
+      },linear);
+      await this.tweens.run(185,k=>follow(k*23));
+    }finally{driver.removeFromParent();obj.quaternion.copy(base);}
+  }
+
+  animatePose(obj,part,from,to,detailed){
+    const cable=part.kind==='connector'&&detailed;
+    const delta=new THREE.Vector3();
+    return this.tweens.run(cable?790:detailed?420:300,k=>{
+      const t=cable?smooth(Math.min(1,k*1.2)):k;
+      obj.position.lerpVectors(from.pos,to.pos,t);
+      obj.quaternion.slerpQuaternions(from.quat,to.quat,k);
+      if(cable)obj.position.y+=Math.sin(k*Math.PI)*.65;
+      delta.subVectors(from.pos,obj.position).applyQuaternion(obj.quaternion.clone().invert());
+      obj.userData.flex?.(k,delta);
+    });
   }
 
   async moveToBench(part, obj, detailed) {
@@ -343,11 +396,8 @@ export class AtlasScene {
       const clear = this.clearance(part);
       const p0 = obj.position.clone(); const q0 = obj.quaternion.clone();
       const p1 = p0.clone().add(clear.offset.clone().applyQuaternion(q0));
-      const spin = new THREE.Quaternion();
-      await this.tweens.run(clear.turns ? 900 : 620, (k) => {
-        obj.position.lerpVectors(p0, p1, k);
-        if (clear.turns) obj.quaternion.copy(q0).multiply(spin.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, k * clear.turns * Math.PI * 2));
-      }, clear.turns ? linear : smooth);
+      if(clear.turns)await this.turnFastener(obj,p0,p1,q0,clear.turns,false);
+      else await this.tweens.run(620,k=>obj.position.lerpVectors(p0,p1,k));
       obj.quaternion.copy(q0);
     }
     this.world.attach(obj);
@@ -367,11 +417,8 @@ export class AtlasScene {
       this.focusPart(part.id, 0.9);
       await this.flyTo(obj, frame.localToWorld(pre.clone()), frameQ.clone().multiply(pose.quat), 760);
       frame.attach(obj); obj.position.copy(pre); obj.quaternion.copy(pose.quat);
-      const spin = new THREE.Quaternion();
-      await this.tweens.run(clear.turns ? 900 : 620, (k) => {
-        obj.position.lerpVectors(pre, pose.pos, k);
-        if (clear.turns) obj.quaternion.copy(pose.quat).multiply(spin.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, (1 - k) * clear.turns * Math.PI * 2));
-      }, clear.turns ? linear : smooth);
+      if(clear.turns)await this.turnFastener(obj,pose.pos,pre,pose.quat,clear.turns,true);
+      else await this.tweens.run(620,k=>obj.position.lerpVectors(pre,pose.pos,k));
     } else {
       await this.flyTo(obj, frame.localToWorld(pose.pos.clone()), frameQ.clone().multiply(pose.quat), 520);
       frame.attach(obj);
@@ -422,6 +469,7 @@ export class AtlasScene {
     const { totalH, w } = this.model.geometry.chassis;
     this.flipPivot.rotation.z = Math.PI * f;
     this.flipPivot.position.set(0, totalH * f, 0);
+    this.contact.material.opacity=.28-.23*Math.sin(Math.PI*f);
     this.device.position.y = Math.sin(Math.PI * f) * (w / 2 + 12);
   }
 
@@ -762,7 +810,7 @@ export class AtlasScene {
     const obj = this.objs.get(m.part.id);
     if (m.type === 'pose') {
       obj.position.copy(m.from.pos); obj.quaternion.copy(m.from.quat); await this.tweens.wait(250);
-      await this.tweens.run(420, (k) => { obj.position.lerpVectors(m.from.pos, m.to.pos, k); obj.quaternion.slerpQuaternions(m.from.quat, m.to.quat, k); }); return true;
+      await this.animatePose(obj,m.part,m.from,m.to,true); return true;
     }
     if (m.type === 'remove' && obj.userData.place === 'bench') { await this.moveToDevice(m.part, obj, false); await this.tweens.wait(250); await this.moveToBench(m.part, obj, true); this.lastMotion = m; return true; }
     if (m.type === 'install' && obj.userData.place === 'device') { await this.moveToBench(m.part, obj, false); await this.tweens.wait(250); await this.moveToDevice(m.part, obj, true); this.lastMotion = m; return true; }

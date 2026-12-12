@@ -1,3 +1,6 @@
+import {studies,studiesTitle} from './ui/studies.js';
+import {nextFault} from './core/signals.js';
+import {toolRack} from './ui/toolrack.js';
 import { campus } from './ui/campus.js';
 import { immersive } from './engine/immersive.js';
 import { damageLab } from './ui/electronics.js';
@@ -75,6 +78,7 @@ function logText(e) {
   if (e.type === 'remove' || e.type === 'install') return t(`log.${e.type}.${verbKind(app.sim.part(e.part))}`, { part });
   if (e.type === 'powerOn') return t('log.powerOn', { result: t(`boot.${e.result}`) });
   if (e.type === 'fit') return t('log.fit', { part, item: tl(ITEMS[e.item].name) });
+  if(e.type==='scenario'&&challenge.blind&&!app.solvedShown)return say('Desafio sem dicas','No-hints challenge','Défi sans indices');
   if (e.type === 'scenario') return t('log.scenario', { name: tl(app.model.faults.find((f) => f.id === e.scenario)?.title) });
   return t(`log.${e.type}`, { part });
 }
@@ -142,7 +146,7 @@ async function loadModel(id, variantId = null) {
   }
   tour(-1);
   stopProc(false);
-  app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
+  app.rack=false;app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
   document.body.classList.toggle('datasheet', model.status !== 'modeled');
   if (model.status === 'modeled') {
     const sim = new Sim(model, ITEMS);
@@ -198,7 +202,7 @@ function startProc(kind, spec, title) {
   tour(-1);
   if (app.scene.layer !== 'normal') showLayer('normal');
   if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
-  app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
+  app.rack=false;app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
   renderAll();
   const cur = app.proc.current();
   if (!cur.done) app.scene.focusPart(stepTarget(app.sim, cur.step), 1);
@@ -258,9 +262,22 @@ function setMode(mode, render = true) {
   if (render) renderAll();
 }
 
+function applyTool(id,correct){
+  if(app.scene.tweens.busy||app.proc){toast(say('Aguarde a etapa atual','Wait for the current step','Attendez la fin de l’étape'));return;}
+  const sim=app.sim;
+  app.selected=id;app.tab='details';app.sub=null;
+  if(!correct){
+    if(sim.state.scenario&&!app.solvedShown){challenge.errors++;persist();}
+    toast(say('Ferramenta incompatível','Wrong tool','Outil incompatible'),'warn');
+    renderAll();return;
+  }
+  if(!sim.isRemovable(id)){renderAll();run(sim.canRemove(id));return;}
+  if(!run(sim.toggle(id)).ok)renderAll();
+}
+
 function onPick(hit) {
   const sim = app.sim; if (!sim) return;
-  if (app.scene.layer !== 'normal') {
+  if (app.scene.layer !== 'normal'||(app.rack&&sim.part(hit.id)&&!hit.sub)) {
     if (sim.part(hit.id)) select(hit.id);
     return;
   }
@@ -390,6 +407,8 @@ function hub(page) {
     menu: () => MODES.map(m => h('button', { class: 'choice', disabled: !modeled(), onclick: () => go(m) },
       h('b', null, t(`mode.${m}`)), h('small', null, t(`mode.${m}.desc`)))),
     help: () => [
+      h('h3',null,say('Ferramentas','Tools','Outils')),
+      h('p',null,say('Na bancada livre, use a chave em parafusos, a espátula em travas, a pinça em conectores e a mão em módulos. Em Diagnóstico, escolha o desafio sem dicas para sortear um defeito.','In free mode, use the driver on screws, spudger on latches, tweezers on connectors and hand on modules. Choose a no-hints challenge under Diagnostics for a random fault.','En mode libre, utilisez le tournevis pour les vis, la spatule pour les clips, la pince pour les connecteurs et la main pour les modules. Lancez un défi sans indices dans Diagnostic.')),
       h('h3',null,say('Menu inicial','Home menu','Menu principal')),h('p',null,say('Escolha um equipamento para abrir a bancada ou use Estudos 3D para explorar peças. No celular, toque em Menu para ver as oficinas. Meu histórico transfere os resultados do laboratório por arquivo.','Select equipment for the workbench or explore parts in 3D studies. Tap Menu on mobile for workshops. Transfer lab scores through My history.','Choisissez un équipement ou explorez les Études 3D. Sur mobile, ouvrez Menu pour les ateliers. Transférez vos résultats via Mon historique.')),
       h('p',{class:'hint'},say('Atalhos na bancada · / buscar peça · M lupa · F tela cheia · Esc voltar','Workbench shortcuts · / search parts · M magnifier · F fullscreen · Esc back','Raccourcis · / rechercher · M loupe · F plein écran · Échap retour')),
       !document.body.classList.contains('home') && modeled() && btn(t('lab.tour'), () => { dlg.close(); tour(0); }),
@@ -510,19 +529,28 @@ function renderModePanel() {
   } else if (mode === 'maintenance') {
     kids.push(h('div', { class: 'cards' }, app.model.procedures.map((p) => h('div', { class: 'card' }, h('b', null, tl(p.title)), h('p', null, tl(p.desc)), h('div', { class: 'rowline' }, btn(t('maint.start'), () => startMaintenance(p), { cls: 'primary small' }), srcLinks(p.src))))));
   } else if (mode === 'diagnostic') {
-    kids.push(h('h3', null, t('lab.challenge')), h('p', { class:'hint' }, t('lab.rules')));
+    kids.push(h('h3', null, t('lab.challenge')), !challenge.blind && h('p', { class:'hint' }, t('lab.rules')));
+    const mystery=say('Desafio sem dicas','No-hints challenge','Défi sans indices');
+    kids.push(btn('⚡ '+mystery,()=>{
+      if(!confirm(t('lab.replace')))return;
+      stopProc(false);
+      const id=nextFault(app.model.faults.map(f=>f.id),sim.state.scenario);
+      sim.loadScenario(id);
+      challenge.blind=true;persist();renderAll();
+    },{cls:'primary',disabled:!app.model.faults.length}));
     const sc = app.model.faults.find((f) => f.id === sim.state.scenario);
+    const blind=challenge.blind&&sc&&!sim.scenarioSolved();
     if (sc) {
       const solved = sim.scenarioSolved();
       kids.push(h('strong', { class:'points' }, t('lab.points', { n:score(challenge) })));
-      kids.push(h('div', { class: `card ${solved ? 'good' : 'warn'}` }, h('b', null, tl(sc.title)), h('p', null, tl(sc.symptom)),
+      kids.push(h('div', { class: `card ${solved ? 'good' : 'warn'}` }, h('b', null, blind?mystery:tl(sc.title)), h('p', null, tl(sc.symptom)),
         h('p', { class: 'hint' }, t(solved ? 'diag.solved' : 'diag.todo')),
-        app.hintShown && h('p', { class: 'note conditional' }, tl(sc.hint)),
-        h('div', { class: 'rowline' }, !solved && btn(t('diag.hint'), () => { app.hintShown = challenge.hint = true; persist(); renderModePanel(); }, { cls: 'small' }),
+        !blind && app.hintShown && h('p', { class: 'note conditional' }, tl(sc.hint)),
+        h('div', { class: 'rowline' }, !blind && !solved && btn(t('diag.hint'), () => { app.hintShown = challenge.hint = true; persist(); renderModePanel(); }, { cls: 'small' }),
           btn(t('diag.test'), () => { const step = new Procedure(sim, { boot: true }); step.runAll(); }, { cls: 'small primary' }),
           btn(t('diag.end'), () => sim.reset(), { cls: 'small' }))));
     }
-    kids.push(h('div', { class: 'list' }, app.model.faults.map((f) => h('button', { class: `row tall ${sim.state.scenario === f.id ? 'on' : ''}`, onclick: () => { if (!confirm(t('lab.replace'))) return; stopProc(false); sim.loadScenario(f.id); } }, h('span', { class: 'grow' }, tl(f.title), h('small', null, tl(f.symptom)),
+    if(!blind)kids.push(h('div', { class: 'list' }, app.model.faults.map((f) => h('button', { class: `row tall ${sim.state.scenario === f.id ? 'on' : ''}`, onclick: () => { if (!confirm(t('lab.replace'))) return; stopProc(false); sim.loadScenario(f.id); } }, h('span', { class: 'grow' }, tl(f.title), h('small', null, tl(f.symptom)),
       challenge.best[f.id] != null && h('small', null, t('lab.best') + ' · ' + t('lab.points', { n:challenge.best[f.id] })))))));
   } else if (mode === 'teardown') {
     const ids = workedIds(); const out = ids.filter((id) => sim.isOut(id)).length;
@@ -571,6 +599,7 @@ function magnify(){
 }
 function renderToolbar() {
   const el = $('toolbar');
+  document.querySelector('.toolRack')?.remove();
   if (!modeled()) { clear(el); return; }
   const sim = app.sim; const s = sim.state;
   clear(el,
@@ -589,11 +618,14 @@ function renderToolbar() {
       btn(t(s.power.charger ? 'tool.unplug' : 'tool.plug'), () => run(sim.setCharger(!s.power.charger)), { cls: s.power.charger ? 'lit' : '' }),
       btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: s.power.on ? 'lit' : '' })),
     h('div', { class:'group extra' },
-      h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾')));
+      h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾'),
+      h('button',{class:'btn rackSwitch',disabled:!!app.proc,'aria-pressed':String(!!app.rack),onclick:()=>{app.rack=!app.rack;renderToolbar();}},
+        say('Ferramentas','Tools','Outils'))));
+  if(app.rack)$('stage').append(toolRack(app,applyTool));
   clear($('tools'),
       btn('360° · AR / VR',()=>immersive(app.scene)),
       btn(say('Simular danos','Simulate damage','Simuler des dégâts'),()=>{stopProc();damageLab(app.sim);}),
-      btn(assistTitle(),()=>assist(app,whyInfo)),
+      !(challenge.blind&&!app.solvedShown)&&btn(assistTitle(),()=>assist(app,whyInfo)),
       btn(labTitle(),()=>academy(playSound)),
       btn(say('Lupa','Magnifier','Loupe')+' · M',magnify),
       btn(say('Tela cheia','Fullscreen','Plein écran')+' · F',fullscreen),
@@ -875,11 +907,12 @@ function showCatalog() {
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
-    onkeydown:e => { if (e.key === 'Enter') cards.querySelector('.device')?.click(); } });
+    onkeydown:e => { if (e.key === 'Enter') (cards.querySelector('.device')||studyRow.querySelector('button'))?.click(); } });
   const filters = h('div', { class:'chips' });
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
   const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),favorites,btn(compareTitle(),compare));
+  const studyRow=h('section',{class:'studyRow'});
   const cards = h('div', { class:'devices' });
   const layout=btn('',()=>{
     prefs.list=!prefs.list;
@@ -929,7 +962,12 @@ function showCatalog() {
     favorites.setAttribute('aria-pressed',String(onlyFavorites));
     dashboard.hidden = !recent.length || !!brand || !!query || onlyFavorites;
     const hits = searchCatalog(query).filter(({model}) => (!brand || model.manufacturer === brand) && (!onlyFavorites || prefs.favorites.includes(model.id)));
-    message.textContent = hits.length ? '' : t('catalog.none');
+    const studyHits=['Raspberry Pi 5','Framework Laptop 13 DIY Intel'].flatMap((name,index)=>
+      !onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
+        [h('button',{class:'choice',onclick:()=>studies(index)},h('small',null,studiesTitle()),h('b',null,name,' →'))]:[]);
+    message.textContent = hits.length||studyHits.length ? '' : t('catalog.none');
+    clear(studyRow,studyHits);
+    studyRow.hidden=!studyHits.length;
     clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
       h('button',{class:'star','aria-label':favText+' · '+model.name,'aria-pressed':String(prefs.favorites.includes(model.id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(model.id)?prefs.favorites.filter(id=>id!==model.id):[...prefs.favorites,model.id];
@@ -942,10 +980,10 @@ function showCatalog() {
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
         h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →'))))));
   }
-  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer))]) {
+  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer)),'Raspberry Pi','Framework']) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards);
+  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards, studyRow);
   refresh();
   window.scrollTo(0,0);
 }
