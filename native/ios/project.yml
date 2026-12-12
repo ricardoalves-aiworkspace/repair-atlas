@@ -9,6 +9,6 @@ targets:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.ricardoalves.repairatlas
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
-      MARKETING_VERSION: 0.52.0
-      CURRENT_PROJECT_VERSION: 52
+      MARKETING_VERSION: 0.53.0
+      CURRENT_PROJECT_VERSION: 53
       SWIFT_VERSION: 5.0

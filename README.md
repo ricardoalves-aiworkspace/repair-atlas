@@ -8,9 +8,15 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.52** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.53** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
-## Catálogo de 75 aparelhos · 0.52
+## Montar PC
+
+No menu inicial, escolha **Montar PC**. Personalize um projeto Básico, Gaming ou Pro e resolva os avisos de compatibilidade. Em **Montagem**, instale as peças e conecte os cabos na ordem indicada. Ligue o PC, passe pelo POST e escolha USB na UEFI para instalar o Atlas OS.
+
+Use **Salvar referência**, desligue, troque uma peça e compare o índice após reiniciar. A montagem fica salva neste navegador. Peças, consumo e desempenho são simulações didáticas.
+
+## Catálogo de 75 aparelhos · 0.53
 
 A expansão inclui dez torres, cinco smartphones, cinco consoles e cinco notebooks. Os filtros mostram 10 desktops, 20 smartphones, 9 consoles, 30 notebooks, 3 tablets e 3 mini PCs ou placas. Os modelos de escritório usam uma configuração ilustrativa sem GPU dedicada. Nas outras torres, há um módulo de vídeo separado. Use **Avaliação prática** para desmontar e remontar o conjunto virtual em 12 ou 14 ações.
 

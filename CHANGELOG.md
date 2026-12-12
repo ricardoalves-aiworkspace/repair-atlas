@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.53 — 2026-12-12
+
+- Montagem guiada de PC em 3D com três projetos, compatibilidade, cabeamento, inicialização virtual e comparação de upgrades.
+
 ## 0.52 — 2026-12-12
 
 - Catálogo de 75 aparelhos, incluindo 10 desktops.

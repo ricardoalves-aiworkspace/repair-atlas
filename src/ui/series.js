@@ -1,3 +1,4 @@
+import {pcTitle,pcBuilder} from './pc.js';
 import {exercise,assess} from '../core/directory.js';
 import {h,clear} from './dom.js';
 import {say as s} from '../core/training.js';
@@ -66,7 +67,7 @@ export function inspectSeries(item){
     }
   }
   root.append(h('p',null,item.size==='—'?'':item.size+'″ · ',s('Estudo por família. Posições, danos e temperaturas ilustrativos.','Family study. Illustrative positions, damage and temperatures.','Étude par famille. Positions, dégâts et températures indicatifs.')),
-    start,progress,canvas,h('div',{class:'rowline'},h('label',null,s('Separação','Spread','Écart'),spread),damage,remedy),status,
+    tower&&btn(pcTitle(),()=>{root.closest('dialog').close();pcBuilder();}),start,progress,canvas,h('div',{class:'rowline'},h('label',null,s('Separação','Spread','Écart'),spread),damage,remedy),status,
     h('h4',null,s('Peças e bandejas · toque para alternar','Parts and trays · tap to toggle','Pièces et bacs · toucher pour alterner')),rack,
     h('div',{class:'rowline'},h('label',null,s('Carga','Load','Charge'),load),
       !phone&&h('label',null,s('Ventoinha','Fan','Ventilateur'),fan),

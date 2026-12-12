@@ -1,3 +1,4 @@
+import {pcTitle,pcBuilder} from './ui/pc.js';
 import seriesThumbs from './data/seriesThumbs.js';
 import {category,devices,extras,level,compatible} from './core/directory.js';
 import {series} from './data/series.js';
@@ -957,7 +958,7 @@ function showCatalog() {
     cards.classList.toggle('listing',!!prefs.list);
     layout.textContent=prefs.list?say('Grade','Grid','Grille'):say('Lista','List','Liste');
   }
-  setLayout();shortcuts.append(layout,btn(say('Oficina','Repair shop','Atelier'),()=>orders()));
+  setLayout();shortcuts.prepend(btn(pcTitle(),pcBuilder,{cls:"primary"}));shortcuts.append(layout,btn(say('Oficina','Repair shop','Atelier'),()=>orders()));
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
   const records = new Map(MODELS.map(m => [m,readProgress(m,ITEMS)]));

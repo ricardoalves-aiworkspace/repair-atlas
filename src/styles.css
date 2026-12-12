@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.52"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.53"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -611,4 +611,22 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 @media(max-width:550px){
   .studyRow .seriesCard { grid-template-columns:110px 1fr; align-items:center; column-gap:12px; }
   .seriesCard img { grid-row:1/4; height:90px; margin:0; }
+}
+.pcBuilder { width:min(1160px,96vw); }
+.pcGrid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px; }
+.pcGrid section { min-width:0; }
+.pcGrid .practice3d { height:clamp(320px,55vh,580px); }
+.pcGrid progress,.pcGrid meter { display:block; width:100%; margin:10px 0; accent-color:var(--accent); }
+.pcGrid .pcFault { color:var(--bad); }
+.pcGrid .btn { white-space:normal; }
+.pcOptions { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:16px 0; }
+.pcOptions select { display:block; width:100%; margin-top:5px; font-size:13px; }
+.pcSteps { display:grid; gap:4px; max-height:43vh; overflow:auto; padding:4px; }
+.pcSteps button { text-align:left; min-height:36px; }
+.pcGrid .bootScreen { margin-bottom:16px; }
+@media(max-width:800px){
+ .pcGrid { display:block; }
+ .pcGrid .practice3d { height:30vh; }
+ .pcOptions { grid-template-columns:1fr; }
+ .pcGrid .rowline { margin:6px 0; }
 }

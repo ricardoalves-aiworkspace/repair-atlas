@@ -12,7 +12,7 @@ export function seriesScene(canvas,item){
   const tower=item.type==='desktop';
   const w=tower?9:handheld?9:tablet?6.4:phone?4.4:compact?8:10,d=tower?10:handheld?5:phone?9:compact?8:6.6;
   const dark=0x182434,steel=0xb9c5d0,gold=0xd38938;
-  const groups=Array.from({length:tower?8:5},()=>new T.Group());
+  const groups=Array.from({length:item.builder?21:tower?8:5},()=>new T.Group());
   scene.add(...groups);
   function box(i,x,y,z,a,b,c,color){
     const m=new T.Mesh(new RoundedBoxGeometry(a,b,c,2,.085),new T.MeshStandardMaterial({color,roughness:.32,metalness:color===steel ? .78:.28}));
@@ -55,6 +55,27 @@ export function seriesScene(canvas,item){
     }
     box(4,0,3.05,0,w,.17,d,office?steel:dark);
     for(let i=0;i<14;i++)box(4,-3.4+i*.29,3.15,-2,.1,.04,2.2,0x526477);
+    if(item.builder){
+      for(const x of [-3.8,2])for(const z of [-4.1,2.3])box(8,x,.31,z,.2,.23,.2,gold);
+      box(9,-1.45,.76,-2.08,1.62,.15,1.56,steel);
+      box(10,-1.45,.85,-2.08,.52,.045,.54,0xe4ecee);
+      const line=(id,color,...coords)=>{
+        const path=new T.CatmullRomCurve3(coords.map(v=>new T.Vector3(...v)));
+        groups[id].add(new T.Mesh(new T.TubeGeometry(path,32,.075,8,false),new T.MeshStandardMaterial({color})));
+        for(const [x,y,z] of [coords[0],coords.at(-1)])box(id,x,y,z,.33,.24,.36,color);
+      };
+      line(11,0x46b3bb,[.16,1.18,3.68],[3.94,1,3.8],[3.93,1,-1.3],[2.12,.87,-1.3]);
+      line(12,0xe4a355,[-3.99,1.6,3.27],[-4.1,1.83,-1],[-4.08,1.39,-3.84],[-3.1,.97,-3.63]);
+      line(13,0xdacc92,[-.54,1.61,-2.05],[-.24,1.63,-3.47],[.12,.86,-3.94]);
+      line(14,0x9574cd,[4.18,1.66,4.5],[1.76,1.22,4.03],[1.73,.82,2.28]);
+      line(15,0xfe5b50,[1.9,.76,2.1],[2.12,1.35,2.65],[2.57,1,2.65]);
+      line(16,0x669de0,[.16,1.72,3.87],[2.85,1.24,3.39],[3.09,1,2.65]);
+      for(const i of [0,1])line(17+i,0xff8925,[.1,1.87+i*.31,3.04],[.84+i*.39,2.34,2.66],[.84+i*.39,1.66,1.87]);
+      line(19,0x447cd8,[-4.49,1.36,1.1],[-5.8,1.26,.9],[-6.1,.7,-2.15]);
+      line(20,0x404854,[-4.48,1.31,3.6],[-5.7,.6,3.94],[-6.7,.6,3.58]);
+      // Transparent window keeps installed components visible after closing the case.
+      groups[4].children[0].material.setValues({transparent:true,opacity:.15,depthWrite:false});
+    }
   }else if(compact){
 
     const mini=item.type==='mini';
@@ -132,7 +153,32 @@ export function seriesScene(canvas,item){
   };
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  let frame;
   return {
+    assemble(state,spread,animate){
+      cancelAnimationFrame(frame);
+      const names=['chassis','board','disk','cooler','panel','ram','psu','gpu','posts','cpu','paste','atx','eps','fan','front','sata','power','pci','pci2','monitor','ac'];
+      const p=state.parts;
+      groups[7].scale.x=[.68,.86,1][p.gpu];
+      groups[3].scale.y=p.cooler?1.15:1;
+      groups[9].children[0].material.color.set(p.cpu===2?0x5aa7cc:0xb9bfc8);
+      groups[1].children[0].material.color.set([0x126455,0x20354b,0x25598c][p.board]);
+      groups[5].children.forEach((m,i)=>m.visible=p.ram===3||[0,1,4,5].includes(i));
+      groups[2].scale.set(p.disk ? .5:1,1,p.disk ? .75:1);
+      groups[2].position.set(p.disk?-3.03:0,0,p.disk?-2.29:0);
+      const start=performance.now();
+      const tick=now=>{
+        const t=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(1,(now-start)/480):1;
+        groups.forEach((group,i)=>{
+          group.visible=state.installed.includes(names[i]);
+          group.position.y=([0,1,2,3,5,2,2,3,0,1.6,2][i]||0)*spread;
+          if(names[i]===animate)group.position.y+=3*(1-t)**2;
+        });
+        draw();
+        if(t<1)frame=requestAnimationFrame(tick);
+      };
+      tick(start);
+    },
     update(spread,hidden,damage,heat){
       groups.forEach((g,i)=>{g.visible=!hidden.has(i);g.position.y=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread;});
       groups[1].children[0].material.color.set(damage===2?0xad5924:damage===1?0x148ac4:0x116352);
@@ -141,7 +187,7 @@ export function seriesScene(canvas,item){
       draw();
     },
     close(){
-      observer.disconnect();orbit.dispose();scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
+      cancelAnimationFrame(frame);observer.disconnect();orbit.dispose();scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
       scene.environment.dispose();renderer.dispose();renderer.forceContextLoss();
     }
   };
