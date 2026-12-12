@@ -8,7 +8,17 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.50** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.51** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Catálogo de 50 aparelhos · 0.51
+
+São 25 notebooks, 15 smartphones, quatro consoles, três tablets e três computadores compactos ou placas. O filtro de nível indica complexidade da atividade simulada. A dificuldade de um reparo físico depende do modelo e da intervenção.
+
+- **11 simuladores** têm regras específicas de montagem e diagnóstico. Os dois estudos anteriores têm desmontagem guiada por módulos.
+- **37 estudos por família** usam geometrias ilustrativas compartilhadas. A nova avaliação pede a retirada e a reposição de quatro módulos e permite imprimir um certificado local com pelo menos 70 pontos. O exercício não é um roteiro de assistência técnica e o certificado não tem acreditação profissional.
+- **Comparar** abrange os 50 itens. **Peças** busca por nome, aparelho ou especificação apenas entre itens marcados como oficiais e vinculados ao modelo nos dados do simulador. Ausência de cadastro não indica incompatibilidade. Confira a variante e a referência exata no fabricante.
+
+Entraram iPhone 12 a 16, Galaxy A15, A35, A55 e S25, Redmi Note 12 a 14, Latitude 5440, EliteBook 840 G10, ThinkPad T14 Gen 4, TUF Gaming A15, Nitro 5, PS4, PS5, Xbox Series X, Switch, iPad de 10ª geração, Galaxy Tab S9, Mac mini M2 e NUC 11 Pro. Os links de suporte podem abrir o portal geral da marca.
 
 ## Catálogo e oficina · 0.50
 

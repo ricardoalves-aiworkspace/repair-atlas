@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.51 — 2026-12-12
+
+- Mais 25 estudos de aparelhos, categorias e nível do exercício.
+- Comparação dos 50 aparelhos e pesquisa de peças vinculadas ao modelo.
+- Avaliação prática e certificado local nos estudos por família.
+
 ## 0.50 — 2026-12-12
 
 - Doze estudos 3D por família, busca por código e quatro novos fabricantes.

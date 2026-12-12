@@ -1,3 +1,4 @@
+import {category,devices,extras,level,compatible} from './core/directory.js';
 import {series} from './data/series.js';
 import {inspectSeries,orders,title as seriesName} from './ui/series.js';
 import {studies,studiesTitle} from './ui/studies.js';
@@ -990,18 +991,39 @@ function showCatalog() {
       message.textContent = t('home.error');
     } finally { catalog.inert = false; }
   }
+  let selectedType='';
+  const categories=h('div',{class:'categories'});
+  const difficulty=h('select',{'aria-label':say('Dificuldade','Difficulty','Difficulté'),onchange:refresh},
+    [say('Todos os níveis','All levels','Tous niveaux'),say('1 · Básico','1 · Basic','1 · Simple'),say('2 · Médio','2 · Medium','2 · Moyen'),say('3 · Avançado','3 · Advanced','3 · Avancé')].map((x,i)=>h('option',{value:i},x)));
+  const matches=m=>(!selectedType||selectedType===category(m))&&(!+difficulty.value||+difficulty.value===level(m));
+  for(const [id,name] of Object.entries({'':t('home.all'),laptop:'Notebooks',phone:'Smartphones',tablet:'Tablets',console:'Consoles',mini:'Mini PCs'})){
+    const count=devices.filter(m=>!id||category(m)===id).length;
+    categories.append(h('button',{class:'btn',value:id,onclick:()=>{selectedType=id;brand='';refresh();}},name,' · ',count));
+  }
+  categories.append(difficulty);
+  shortcuts.append(btn(say('Peças','Parts','Pièces'),()=>{
+    const root=modal(say('Peças oficiais cadastradas','Listed OEM parts','Pièces officielles'));
+    const input=h('input',{type:'search',placeholder:t('catalog.search'),oninput:draw});
+    const list=h('div');
+    function draw(){
+      const rows=MODELS.flatMap(m=>compatible(m).map(i=>[m.manufacturer,m.name,i.label,i.spec].join(' · '))).filter(x=>x.toLowerCase().includes(input.value.trim().toLowerCase()));
+      clear(list,...rows.map(x=>h('p',{class:'card'},x)),!rows.length&&t('catalog.none'));
+    }
+    root.append(h('p',null,say('Confira a variante antes de comprar.','Verify variant before purchase.','Vérifiez la variante avant achat.')),input,list);draw();
+  }));
   function refresh() {
+    for(const b of categories.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===selectedType));
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.value === brand));
     favorites.setAttribute('aria-pressed',String(onlyFavorites));
-    dashboard.hidden = !recent.length || !!brand || !!query || onlyFavorites;
-    const hits = searchCatalog(query).filter(({model}) => (!brand || model.manufacturer === brand) && (!onlyFavorites || prefs.favorites.includes(model.id)));
+    dashboard.hidden = !recent.length || !!selectedType || !!+difficulty.value || !!brand || !!query || onlyFavorites;
+    const hits = searchCatalog(query).filter(({model}) => matches(model)&&(!brand || model.manufacturer === brand) && (!onlyFavorites || prefs.favorites.includes(model.id)));
     const studyHits=['Raspberry Pi 5','Framework Laptop 13 DIY Intel'].flatMap((name,index)=>
-      !onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
+      matches(extras[index])&&!onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
         [h('button',{class:'choice',onclick:()=>studies(index)},h('small',null,studiesTitle()),h('b',null,name,' →'))]:[]);
     for(const m of series){
-      if(onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>seriesName(m).toLowerCase().includes(q)))continue;
+      if(!matches(m)||onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>seriesName(m).toLowerCase().includes(q)))continue;
       studyHits.push(h('button',{class:'choice seriesCard',onclick:()=>inspectSeries(m)},
-        h('small',null,m.brand,' · ',m.size,'″ · ',studiesTitle()),h('b',null,m.name,' →'),h('small',null,m.code)));
+        h('small',null,m.brand,' · ',m.size==='—'?'':m.size+'″ · ',studiesTitle()),h('b',null,m.name,' →'),h('small',null,m.code,' · ',level(m),'/3')));
     }
     message.textContent = hits.length||studyHits.length ? '' : t('catalog.none');
     clear(studyRow,studyHits);
@@ -1018,10 +1040,10 @@ function showCatalog() {
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
         h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →'))))));
   }
-  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer)),'Raspberry Pi','Framework',...new Set(series.map(m=>m.brand))]) {
+  for (const value of ['', ...new Set([...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards, studyRow);
+  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, categories, filters, message, dashboard, cards, studyRow);
   refresh();
   window.scrollTo(0,0);
 }

@@ -1,7 +1,7 @@
+import {devices,compatible,level} from '../core/directory.js';
 import { h,clear } from './dom.js';
 import { say as s } from '../core/training.js';
 import { t,tl,getLang } from '../i18n/index.js';
-import { MODELS } from '../data/catalog.js';
 import { itemsForSlot } from '../data/items.js';
 import { evaluateBoot } from '../core/boot.js';
 
@@ -19,18 +19,22 @@ export function compare(){
   const root=modal(compareTitle());
   const table=h('div',{class:'compareTable'});
   const selects=[0,1].map(i=>h('select',{'aria-label':compareTitle()+' '+(i+1),onchange:draw},
-    MODELS.map((m,j)=>h('option',{value:m.id,selected:i===j},m.manufacturer+' '+m.name))));
+    devices.map((m,j)=>h('option',{value:j,selected:i===j},[m.manufacturer||m.brand,m.name,m.code].filter(Boolean).join(' ')))));
   function draw(){
-    const models=selects.map(select=>MODELS.find(m=>m.id===select.value));
+    const models=selects.map(select=>devices[+select.value]);
     const rows=[
-      [s('Ano','Year','Année'),m=>m.year],
-      [t('tree.title'),m=>m.parts.length],
-      [t('sheet.variants'),m=>m.variants.length],
-      [t('mode.diagnostic'),m=>m.faults.length],
-      [t('mode.upgrade'),m=>(m.upgrades||[]).map(id=>tl(m.parts.find(p=>p.id===id)?.name)).filter(Boolean).join(', ')||'—']
+      [s('Nível do exercício','Exercise level','Niveau'),m=>level(m)+'/3'],
+      [s('Ano','Year','Année'),m=>m.year||'—'],
+      [t('tree.title'),m=>m.parts?.length||s('Estudo 3D','3D study','Étude 3D')],
+      [t('sheet.variants'),m=>m.variants?.length||'—'],
+      [t('mode.diagnostic'),m=>m.faults?.length??'—'],
+      [t('mode.upgrade'),m=>(m.upgrades||[]).map(id=>tl(m.parts.find(p=>p.id===id)?.name)).filter(Boolean).join(', ')||'—'],
+      [s('Peças oficiais cadastradas · confira a variante','Listed OEM parts · verify variant','Pièces officielles · vérifier la variante'),
+        m=>compatible(m).map(i=>i.label+' · '+i.spec).join(' / ')||s('Sem confirmação','Unverified','Non confirmé')],
+      [s('Tela do estudo','Study display','Écran du modèle'),m=>m.size&&m.size!=='—'?m.size+'″':'—']
     ];
-    const keys=new Set(models.flatMap(m=>m.specs.map(spec=>tl(spec.k))));
-    for(const key of keys)rows.push([key,m=>tl(m.specs.find(spec=>tl(spec.k)===key)?.v)||'—']);
+    const keys=new Set(models.flatMap(m=>(m.specs||[]).map(spec=>tl(spec.k))));
+    for(const key of keys)rows.push([key,m=>tl(m.specs?.find(spec=>tl(spec.k)===key)?.v)||'—']);
     clear(table,rows.map(([label,get])=>h('div',null,h('b',null,label),models.map(m=>h('span',null,get(m))))));
   }
   root.append(h('div',{class:'pair'},selects),table);draw();

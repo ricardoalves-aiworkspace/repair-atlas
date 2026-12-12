@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.50"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.51"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -599,3 +599,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .studyRow .seriesCard { border-left-color:#5389cc; background:linear-gradient(120deg,var(--panel),var(--panel2)); }
 .sectionControl { position:absolute; bottom:80px; right:10px; display:flex; align-items:center; gap:8px; padding:10px; z-index:6; background:var(--panel); border-radius:12px; }
 #tools { max-height:85dvh; overflow:auto; }
+.categories { display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
+.categories .btn,.categories select { padding:9px; border:1px solid var(--line); background:var(--panel); border-radius:9px; font-weight:600; }
+.categories .btn[aria-pressed=true] { color:var(--accent-ink); background:var(--accent); }
+.categories select { margin-left:auto; }
+#catalog .chips { gap:5px; }
+#catalog .chip { font-size:12px; padding:6px 10px; }
+.seriesCard:hover { border-color:var(--accent); }
