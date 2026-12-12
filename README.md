@@ -8,7 +8,22 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.42** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.50** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Catálogo e oficina · 0.50
+
+A busca inclui 11 simuladores, dois estudos com desmontagem por módulos e 12 novos estudos por família. Filtre por Samsung, ASUS, Acer ou MSI ou digite o código de um aparelho. Os novos estudos usam três geometrias didáticas compartilhadas. O link de cada ficha leva ao fabricante. A posição das peças, os danos e os valores térmicos são ilustrativos.
+
+| Marca | Estudos |
+| --- | --- |
+| Samsung | Galaxy S23, S24 e S24 Ultra |
+| ASUS | ROG Zephyrus G14, G16 e Zenbook 14 OLED |
+| Acer | Nitro V 15, Aspire 5 e Swift 3 |
+| MSI | Katana 15, Thin 15 e Cyborg 15 |
+
+Em **Oficina**, escolha o aparelho, informe um apelido e prazo e registre o orçamento. O custo soma peças e horas de trabalho. O lucro estimado desconta esse custo do preço. As ordens ficam no navegador.
+
+Nos simuladores originais, **Mais → Vista em corte** controla um plano nos eixos X, Y ou Z. **Mais → Bandejas** agrupa as peças retiradas. **Realismo HD** aumenta a resolução e ativa oclusão em GPUs compatíveis quando a economia está desligada.
 
 ## Bancada e diagnóstico · 0.42
 

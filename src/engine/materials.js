@@ -10,7 +10,7 @@ export function finishMaterials() {
     [true, [MAT.copper, MAT.steel, MAT.aluminium, MAT.shield, MAT.gold, MAT.portMetal, MAT.steelDark]],
     [false, [MAT.deck, MAT.shell, MAT.batteryBody, MAT.plasticBlack]]
   ]) {
-    const texture = canvasTexture(512, 512, (ctx, w, h) => {
+    const texture = canvasTexture(brushed?2048:1024, 1024, (ctx, w, h) => {
       const image = ctx.createImageData(w,h);
       let seed = 21;
       const noise = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) >>> 24) / 255;

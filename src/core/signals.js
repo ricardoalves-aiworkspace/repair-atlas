@@ -33,3 +33,13 @@ export function meterValue(reading,mode){
   if(mode==='Ω')return Number.isFinite(reading.ohms)?reading.ohms+' Ω':'OL';
   return reading.ohms<10?'● < 10 Ω':'○ ≥ 10 Ω';
 }
+
+export function thermal(load,fan,blocked){
+  const flow=fan*(blocked ? .18:1);
+  return {flow,temperature:Math.round(24+load*.86/(1+flow/55))};
+}
+export function quote(parts,hours,rate,price){
+  if(![parts,hours,rate,price].every(v=>Number.isFinite(v)&&v>=0&&v<=1000000))return null;
+  const cost=Math.round((parts+hours*rate)*100)/100;
+  return {cost,profit:Math.round((price-cost)*100)/100};
+}

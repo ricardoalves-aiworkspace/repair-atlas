@@ -1,3 +1,5 @@
+import {series} from './data/series.js';
+import {inspectSeries,orders,title as seriesName} from './ui/series.js';
 import {studies,studiesTitle} from './ui/studies.js';
 import {nextFault} from './core/signals.js';
 import {toolRack} from './ui/toolrack.js';
@@ -6,7 +8,7 @@ import { immersive } from './engine/immersive.js';
 import { damageLab } from './ui/electronics.js';
 import { say } from './core/training.js';
 import { academy, labTitle } from './ui/academy.js';
-import { assist, assistTitle, compare, compareTitle, cue } from './ui/workshop.js';
+import { modal, assist, assistTitle, compare, compareTitle, cue } from './ui/workshop.js';
 import { makeLabels } from './ui/labels.js';
 import thumbnails from './data/thumbnails.js';
 import { readProgress, saveProgress, score } from './core/progress.js';
@@ -146,6 +148,7 @@ async function loadModel(id, variantId = null) {
   }
   tour(-1);
   stopProc(false);
+  document.querySelector('.sectionControl')?.remove();
   app.rack=false;app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
   document.body.classList.toggle('datasheet', model.status !== 'modeled');
   if (model.status === 'modeled') {
@@ -389,8 +392,9 @@ function applyPrefs() {
   $('fps').hidden = !prefs.fps;
   scene.scene.fog.color.set(prefs.dark ? 0x1b262e : 0xdce4ea);
   scene.renderer.shadowMap.enabled = !prefs.eco;
-  scene.ambient = prefs.ambient && !prefs.eco && !!scene.renderer.extensions.has('EXT_color_buffer_float');
-  scene.renderer.setPixelRatio(Math.min(devicePixelRatio, prefs.eco ? 1 : 2));
+  scene.scene.environmentIntensity=prefs.hd&&!prefs.eco ? .97:.74;
+  scene.ambient = (prefs.ambient||prefs.hd) && !prefs.eco && !!scene.renderer.extensions.has('EXT_color_buffer_float');
+  scene.renderer.setPixelRatio(prefs.eco?1:prefs.hd?Math.min(2,devicePixelRatio*1.5):Math.min(devicePixelRatio,2));
   scene.resize();
   scene.autoFocus = prefs.auto;
   scene.setSpeed(app.speed = prefs.speed);
@@ -418,6 +422,7 @@ function hub(page) {
       !document.body.classList.contains('home') && modeled() && btn(t('mode.guided'), () => go('guided'), { cls: 'primary' })],
     settings: () => [
       toggle('sound',say('Sons da bancada','Workbench sounds','Sons de l’établi')),
+      toggle('hd',say('Realismo HD · GPU','HD realism · GPU','Réalisme HD · GPU')),
       toggle('ambient',say('Oclusão ambiente · GPU','Ambient occlusion · GPU','Occlusion ambiante · GPU')),
       toggle('fps',say('Desempenho gráfico','Graphics performance','Performances graphiques')),
       h('label',{class:'pref'},t('ux.normal'),h('select',{onchange:e=>{prefs.bench=e.target.value;applyPrefs();}},
@@ -623,6 +628,34 @@ function renderToolbar() {
         say('Ferramentas','Tools','Outils'))));
   if(app.rack)$('stage').append(toolRack(app,applyTool));
   clear($('tools'),
+      btn(say('Vista em corte','Section view','Coupe'),()=>{
+        const scene=app.scene;
+        $('tools').hidePopover();
+        document.querySelector('.sectionControl')?.remove();
+        const root=h('div',{class:'sectionControl'});
+        const axis=h('select',{'aria-label':'XYZ'},['X','Y','Z'].map(x=>h('option',null,x)));
+        const level=h('input',{type:'range',min:-100,max:100,value:0,'aria-label':'%'});
+        const update=()=>scene.section(axis.selectedIndex,+level.value/100);
+        axis.onchange=level.oninput=update;
+        root.append(axis,level,btn(say('Desativar','Disable','Désactiver'),()=>{scene.section();root.remove();}));
+        $('stage').append(root);update();
+      }),
+      btn(say('Bandejas','Trays','Bacs'),()=>{
+        const root=modal(say('Bandejas','Trays','Bacs'));
+        const groups=new Map();
+        for(const part of app.model.parts){
+          if(sim.placement(part.id)!=='bench')continue;
+          const key=part.kind==='screw'?say('Parafusos','Screws','Vis'):t(`group.${part.group}`);
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push(part);
+        }
+        if(!groups.size)root.append(say('Nenhuma peça retirada','No removed parts','Aucune pièce retirée'));
+        for(const [name,parts] of groups){
+          root.append(h('h3',null,name,' · ',parts.length),h('div',{class:'chips'},parts.map(part=>btn(partName(part.id),()=>{
+            root.closest('dialog').close();select(part.id,true);
+          }))));
+        }
+      }),
       btn('360° · AR / VR',()=>immersive(app.scene)),
       btn(say('Simular danos','Simulate damage','Simuler des dégâts'),()=>{stopProc();damageLab(app.sim);}),
       !(challenge.blind&&!app.solvedShown)&&btn(assistTitle(),()=>assist(app,whyInfo)),
@@ -922,7 +955,7 @@ function showCatalog() {
     cards.classList.toggle('listing',!!prefs.list);
     layout.textContent=prefs.list?say('Grade','Grid','Grille'):say('Lista','List','Liste');
   }
-  setLayout();shortcuts.append(layout);
+  setLayout();shortcuts.append(layout,btn(say('Oficina','Repair shop','Atelier'),()=>orders()));
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
   const records = new Map(MODELS.map(m => [m,readProgress(m,ITEMS)]));
@@ -965,6 +998,11 @@ function showCatalog() {
     const studyHits=['Raspberry Pi 5','Framework Laptop 13 DIY Intel'].flatMap((name,index)=>
       !onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
         [h('button',{class:'choice',onclick:()=>studies(index)},h('small',null,studiesTitle()),h('b',null,name,' →'))]:[]);
+    for(const m of series){
+      if(onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>seriesName(m).toLowerCase().includes(q)))continue;
+      studyHits.push(h('button',{class:'choice seriesCard',onclick:()=>inspectSeries(m)},
+        h('small',null,m.brand,' · ',m.size,'″ · ',studiesTitle()),h('b',null,m.name,' →'),h('small',null,m.code)));
+    }
     message.textContent = hits.length||studyHits.length ? '' : t('catalog.none');
     clear(studyRow,studyHits);
     studyRow.hidden=!studyHits.length;
@@ -980,7 +1018,7 @@ function showCatalog() {
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
         h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →'))))));
   }
-  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer)),'Raspberry Pi','Framework']) {
+  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer)),'Raspberry Pi','Framework',...new Set(series.map(m=>m.brand))]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
   clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards, studyRow);

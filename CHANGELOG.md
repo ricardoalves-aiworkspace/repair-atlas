@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.50 — 2026-12-12
+
+- Doze estudos 3D por família, busca por código e quatro novos fabricantes.
+- Vista em corte, bandejas, qualidade HD e simulações simplificadas de danos e temperatura.
+- Orçamentos e ordens locais para 25 aparelhos.
+
 ## 0.42 — 2026-12-12
 
 - Catálogo redesenhado, ilustração isométrica, menu lateral e pesquisa dos estudos 3D.

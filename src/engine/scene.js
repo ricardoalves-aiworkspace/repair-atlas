@@ -168,6 +168,7 @@ export class AtlasScene {
   }
 
   async loadModel(model, sim) {
+    this.section();
     this.tweens.flush();
     await this.queue;
     if (this.device) { this.scene.remove(this.device); this.scene.remove(this.charger); this.world.clear(); }
@@ -678,6 +679,14 @@ export class AtlasScene {
     }
   }
 
+  section(axis,level){
+    if(axis==null){this.renderer.clippingPlanes=[];return;}
+    const {w,d,totalH}=this.model.geometry.chassis;
+    const normal=new THREE.Vector3().setComponent(axis,-1);
+    const offset=axis===1?totalH*(1+level)/2:(axis===0?w:d)*level/2;
+    this.renderer.clippingPlanes=[new THREE.Plane(normal,offset)];
+  }
+
   drawScene = () => {
     const target = this.objectFor(this.guideIds.values().next().value);
     if (target?.visible) {
@@ -717,6 +726,7 @@ export class AtlasScene {
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObjects([this.device, this.world, this.charger], true);
     for (const h of hits) {
+      if(this.renderer.clippingPlanes.some(p=>p.distanceToPoint(h.point)<0))continue;
       let o = h.object; let sub = null; let subObj = null; let visible = true;
       for (let p = o.userData.proxy ? o.parent : o; p; p = p.parent) { if (!p.visible) visible = false; }
       if (!visible) continue;
