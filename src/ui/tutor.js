@@ -67,19 +67,20 @@ export function tutor(step,help,lesson){
 }
 
 // Pointer capture keeps the virtual tool attached to a finger outside its handle.
-export function manipulate(stage,targets,step,view){
-  const twist=step==='driver';
-  const handle=button('✥ '+tl(tools[step]),()=>targets.find(b=>!b.disabled)?.focus());
+export function manipulate(stage,targets,step,view,probe=null){
+  const twist=step==='driver'||step==='tighten';
+  const handle=button(probe===null?'✥ '+tl(tools[step]):probe===0?'− COM':'+ V / Ω',()=>targets.find((b,i)=>!b.disabled&&(probe===null||i===probe))?.focus());
   handle.classList.add('dragHandle');
+  if(probe!==null)handle.classList.add(probe?'positive':'negative');
   let origin;
   function reset(){
     origin=null;handle.style.transform='';view?.drag(null);
     targets.forEach(b=>b.classList.remove('ready'));
   }
   function hover(e){
-    const hit=targets.find(b=>{
+    const hit=targets.find((b,i)=>{
       const r=b.getBoundingClientRect();
-      return !b.disabled&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<30;
+      return (probe===null||i===probe)&&!b.disabled&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<30;
     });
     targets.forEach(b=>b.classList.toggle('ready',hit===b));return hit;
   }
@@ -92,7 +93,7 @@ export function manipulate(stage,targets,step,view){
     if(!origin||!e.isPrimary)return;
     handle.style.transform='translate('+(e.clientX-origin[0])+'px,'+(e.clientY-origin[1])+'px)';
     const hit=hover(e);
-    view?.drag(e.clientX,e.clientY,targets.indexOf(hit));
+    view?.drag(e.clientX,e.clientY,targets.indexOf(hit),0,probe);
   };
   handle.onpointercancel=reset;
   handle.onpointerup=e=>{
@@ -120,7 +121,7 @@ export function manipulate(stage,targets,step,view){
       turn+=rotation(start,next);start=next;
       view?.drag(e.clientX,e.clientY,targets.indexOf(b),turn);
       b.style.transform='translate(-50%,-50%) rotate('+turn+'rad)';
-      if(turn<=-Math.PI/2){start=undefined;b.style.transform='';view?.drag(null);b.click();}
+      if(step==='tighten'?turn>=Math.PI/2:turn<=-Math.PI/2){start=undefined;b.style.transform='';view?.drag(null);b.click();}
     };
     b.onpointerup=b.onpointercancel=()=>{start=undefined;b.style.transform='';if(!b.disabled)view?.drag(null);};
   });

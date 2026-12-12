@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.57 — 2026-12-12
+
+- Ferramentas detalhadas, zoom de bancada, defeitos visuais, duas pontas de prova, bandeja e remontagem obrigatória antes do autoteste.
+
 ## 0.56 — 2026-12-12
 
 - Professor virtual com orientações por etapa, pistas dos clientes, ferramentas por arraste e giro, trilha de oito missões e enciclopédia fotográfica offline.

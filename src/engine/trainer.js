@@ -57,21 +57,55 @@ export function trainingScene(canvas,type,caseId) {
     }
     if(type==='server') for(let i=0;i<5;i++) box(body,i*2.6-5.2,.5,3,2.4,.62,.84,steel);
   }
-  box(lid,0,1.22,0,w,.25,d,type==='printer'?0xf0f1f3:0x48566c);
-  for(let i=0;i<9;i++) box(lid,0,1.36,i*.16-.65,w*.46,.04,.07,dark);
+  const top=type==='printer'?2.36:type==='server'?1.92:1.63;
+  box(lid,0,top,0,w,.25,d,type==='printer'?0xf0f1f3:0x48566c);
+  for(let i=0;i<9;i++) box(lid,0,top+.14,i*.16-.65,w*.46,.04,.07,dark);
   const screws=[];
-  for(const x of [-1,1]) for(const z of [-1,1]) screws.push(box(lid,x*(w/2-.34),1.37,z*(d/2-.34),.23,.06,.23,steel));
+  for(const x of [-1,1]) for(const z of [-1,1]) screws.push(box(lid,x*(w/2-.34),top+.15,z*(d/2-.34),.23,.06,.23,steel));
   const target=[
     [-2.2,.85,3.25],[w*.2,.85,-d*.2],[-w*.33+.38,1.1,d*.19],[1.55,.7,1.48],
-    [0,.72,1],[4.35,.65,1.3],[-2,1.6,0],[0,.74,0],[-.35,.74,1.35]
+    [0,.72,1],[3.65,.65,1.3],[-2,1.6,0],[0,.74,0],[-.35,.74,1.35]
   ][caseId]||[0,.75,0];
   const [tx,ty,tz]=target;
   const module=box(body,tx,ty-.12,tz,caseId===0?2.7:1.1,.32,caseId===0?1.9:.75,dark);
   const indicator=box(body,tx,ty+.08,tz,.68,.1,.35,gold);
-  const strap=box(body,-w/2,1.48,0,.42,.18,.95,teal);
+  const strap=box(body,-w/2,top+.2,0,.42,.18,.95,teal);
   strap.visible=false;
   const dust=[];
   if(caseId===1||caseId===6)for(let i=0;i<20;i++)dust.push(box(body,tx+Math.sin(i)*.66,ty+.2,tz+Math.cos(i*3)*.6,.23,.16,.2,0xb69d79));
+  // Removable shield and ribbon on the educational fixture.
+  const side=tx>0?-1:1,level=ty+.36;
+  const shield=new T.Group(),ribbon=new T.Group(),damage=new T.Group();
+  body.add(shield,ribbon,damage);
+  shield.position.set(tx,level,tz);
+  box(shield,0,0,0,2.45,.12,1.48,steel);
+  for(let n=-3;n<=3;n++)box(shield,n*.23,.07,0,.11,.035,.84,dark);
+  const jack=box(body,tx+side*1.4,level,tz,.48,.18,.88,dark);
+  const latch=box(body,jack.position.x,level+.14,tz,.22,.13,.83,gold);
+  ribbon.position.copy(jack.position);
+  box(ribbon,-side*.56,.11,0,1,.05,.62,0xc27735);
+  for(let i=-2;i<=2;i++)box(ribbon,-side*.56,.14,i*.1,1,.025,.04,0xffcb74);
+  const pads=[],probes=[];
+  for(const sign of [-1,1]){
+    const x=tx+sign*.79;
+    pads.push(box(body,x,ty+.16,tz,.33,.08,.33,gold));
+    const probe=new T.Group();body.add(probe);probes.push(probe);
+    probe.position.set(x,ty+.2,tz);probe.rotation.z=-sign*.38;
+    box(probe,0,.22,0,.07,.44,.07,steel);
+    box(probe,0,.9,0,.2,1.08,.2,sign>0?0xe84541:dark);
+    box(probe,0,.45,0,.35,.09,.35,sign>0?0xe84541:dark);
+    const wire=new T.CatmullRomCurve3([[0,1.4,0],[sign*.3,1.85,.4],[sign*1.3,.6,1.4],[sign*2,.3,2.9]].map(v=>new T.Vector3(...v)));
+    probe.add(new T.Mesh(new T.TubeGeometry(wire,18,.04,6,false),new T.MeshStandardMaterial({color:sign>0?0xeb3935:dark})));
+    probe.visible=false;
+  }
+  if([0,7].includes(caseId)){
+    for(let i=0;i<13;i++)box(damage,tx+.32*Math.sin(i),ty+.15,tz+.23*Math.cos(i*3),.2,.06,.19,i%3?0x281813:0x85451a);
+  }
+  if([2,3,5].includes(caseId)){
+    for(let i=-2;i<=2;i++)box(damage,tx+i*.13,ty+.16,tz,.08,.08,.48,i===1?0x52b699:gold).rotation.y=i===1?.83:0;
+    indicator.rotation.y=.32;
+  }
+  if(caseId===4)box(damage,tx,ty+.17,tz,.72,.08,.12,0xdb4c32);
   const tip=box(instrument,0,.96,0,.13,1.9,.13,steel);
   const handle=box(instrument,0,2.5,0,.46,1.55,.46,teal);
   const extra=[];
@@ -85,6 +119,12 @@ export function trainingScene(canvas,type,caseId) {
   }
   for(let i=0;i<9;i++)detail('brush',(i-4)*.095,.33,0,.075,.65,.32,gold);
   detail('brush',0,.84,0,.98,.43,.36,steel);
+  for(let i=0;i<10;i++){
+    const angle=i*Math.PI/5;
+    detail('driver',.22*Math.cos(angle),2.52,.22*Math.sin(angle),.065,1.17,.065,dark);
+  }
+  detail('driver',0,1.91,0,.57,.13,.57,gold);
+  detail('driver',0,3.29,0,.51,.1,.51,dark);
   detail('pry',0,.18,0,.75,.32,.18,teal);
   detail('meter',0,2.7,0,1.6,1.7,.58,gold);
   detail('meter',0,3.05,.31,1.23,.54,.05,dark);
@@ -93,9 +133,11 @@ export function trainingScene(canvas,type,caseId) {
   instrument.visible=false;
   let markers=[],action='';
   function position(index){
-    if(action==='driver'||action==='pry')return screws[index].position.clone();
+    if(['driver','pry','snap','tighten'].includes(action))return screws[index].position.clone();
     if(action==='esd')return strap.position.clone();
-    if(action==='test')return new T.Vector3(0,.8,0);
+    if(action==='meter')return pads[index].position.clone();
+    if(['lock','unlock','plug','unplug'].includes(action))return latch.position.clone();
+    if(action==='test'||action==='close')return new T.Vector3(0,top+.18,0);
     return new T.Vector3(tx,ty+.25,tz);
   }
   function draw(){
@@ -106,16 +148,25 @@ export function trainingScene(canvas,type,caseId) {
       m.style.top=Math.max(10,Math.min(90,50-pt.y*50))+'%';
     });
   }
+  let zoomed=false;
+  function frame(){
+    controls.target.set(zoomed?tx+side*.3:0,zoomed?ty:0,zoomed?tz:0);
+    const distance=zoomed?Math.max(7,7/camera.aspect):Math.max(d*2.4,w*2.45/camera.aspect);
+    camera.position.set(.16,1,.48).normalize().multiplyScalar(distance).add(controls.target);
+    camera.updateProjectionMatrix();controls.update();draw();
+  }
   function resize(){
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(!width||!height)return;
     renderer.setSize(width,height,false);camera.aspect=width/height;
-    camera.position.set(.23,1,.58).normalize().multiplyScalar(Math.max(d*2.15,w*2.22/camera.aspect));
-    camera.updateProjectionMatrix();controls.update();draw();
+    frame();
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   controls.addEventListener('change',draw);resize();
   function showTool(tool){
+      if(tool==='tighten')tool='driver';
+      if(['unlock','lock','plug','unplug'].includes(tool))tool='pin';
+      if(['seat','lift','close','snap'].includes(tool))tool='pry';
       for(const {tool:id,m} of extra)m.visible=tool===id;
       tip.visible=!['pin','meter'].includes(tool);
       handle.visible=tool!=='meter';
@@ -127,7 +178,13 @@ export function trainingScene(canvas,type,caseId) {
   let raf;
 
   return {
-    drag(x,y,index,angle=0){
+    center(){frame();},
+    focus(step){
+      const closeUp=!['esd','driver','pry','close','tighten','snap','test'].includes(step);
+      if(zoomed!==closeUp){zoomed=closeUp;frame();}
+    },
+    probe(i){probes[i].visible=true;draw();},
+    drag(x,y,index,angle=0,probe=null){
       if(action==='esd')return;
       cancelAnimationFrame(raf);
       instrument.visible=false;
@@ -139,6 +196,11 @@ export function trainingScene(canvas,type,caseId) {
         const plane=new T.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new T.Vector3()),point);
         if(index>=0||ray.ray.intersectPlane(plane,point)){
           showTool(action);
+          if(action==='meter'){
+            for(const d of extra)d.m.visible=false;
+            tip.visible=handle.visible=true;
+            handle.material.color.set(probe===1?0xe84541:dark);
+          }
           instrument.position.copy(point);
           instrument.rotation.y=angle;
         }
@@ -146,26 +208,41 @@ export function trainingScene(canvas,type,caseId) {
       draw();
     },
     mark(tool,buttons){
-      if(tool&&tool!=='esd'&&!['driver','pry'].includes(tool))lid.visible=false;
+      if(tool){
+        cancelAnimationFrame(raf);instrument.visible=false;
+        if(!['esd','driver','pry','tighten','snap','test'].includes(tool))lid.visible=false;
+      }
       action=tool;markers=buttons;draw();
     },
-    release(i){screws[i].visible=false;draw();},
+    release(i,install){screws[i].visible=install;draw();},
     animate(tool) {
       if(tool==='esd')strap.visible=true;
+      if(tool==='unlock'||tool==='lock')latch.rotation.z=tool==='unlock'?side*1.25:0;
+      if(tool==='unplug'||tool==='plug')ribbon.visible=tool==='plug';
+      if(tool==='lift'||tool==='seat')shield.visible=tool==='seat';
+      if(tool==='close'){lid.position.set(0,0,0);lid.visible=true;}
+      if(tool==='test')strap.visible=false;
+      if(tool!=='meter')probes.forEach(p=>p.visible=false);
       if(tool==='brush')dust.forEach(m=>m.visible=false);
       if(['service','paste','pin','brush'].includes(tool)){
-        module.material.color.set(teal);
+        damage.visible=false;indicator.rotation.y=0;module.material.color.set(teal);
         indicator.material.color.set(0xb2ffb5);
       }
       if(tool==='meter')indicator.material.color.set(0xff6944);
       cancelAnimationFrame(raf);
       const start=performance.now(), opening=['driver','pry'].includes(tool);
-      if(!opening && tool!=='esd')lid.visible=false;
+      if(tool==='meter'||tool==='test'||tool==='snap'||tool==='tighten'||tool==='close'){
+        instrument.visible=false;draw();return;
+      }
+      if(!opening&&tool!=='esd')lid.visible=false;
       showTool(tool);
+      const connector=['unlock','lock','unplug','plug'].includes(tool);
       function tick(now) {
         const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/600);
-        instrument.position.set(opening?w/2-.34:tx+(tool==='brush'?Math.sin(k*12):0), (opening?1.4:ty+.22)+Math.abs(k-.5)*2,opening?d/2-.34:tz);
-        instrument.rotation.y=tool==='driver'?k*18:0;
+        instrument.position.set(opening?w/2-.34:tx+(tool==='brush'?Math.sin(k*12):0), (opening?top+.15:ty+.22)+Math.abs(k-.5)*2,opening?d/2-.34:tz);
+        if(connector)instrument.position.set(jack.position.x,level+.2+Math.sin(k*Math.PI)*.3,tz);
+        if(tool==='paste')instrument.position.y=ty+.17+(1-k)*.9;
+        instrument.rotation.y=tool==='driver'?k*18:connector?Math.sin(k*Math.PI)*.48:0;
         if(opening){lid.position.y=k*2;lid.position.x=k*w;lid.visible=k<1;}
         if(k===1)instrument.visible=false;
         draw(); if(k<1)raf=requestAnimationFrame(tick);

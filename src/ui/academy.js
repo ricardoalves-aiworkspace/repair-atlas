@@ -6,7 +6,7 @@ import {historyFile,mergeHistory} from '../core/offline.js';
 import { h, clear } from './dom.js';
 import { t,tl } from '../i18n/index.js';
 import { trainingScene } from '../engine/trainer.js';
-import { say as s, cases, titles, tools, tasks, corrections, verification, evaluate, points, qualified } from '../core/training.js';
+import { say as s, cases, titles, tools, tasks, handling, basicTools, trayAfter, corrections, verification, evaluate, points, qualified } from '../core/training.js';
 
 const key='atlas:academy:1';
 let data = { name:'', results:[], assignment:null };
@@ -85,7 +85,18 @@ export function academy(sound,start=null,finish=null){
     const log=h('div',{class:'repairLog'}),route=h('div',{class:'repairRoute'});
     const readout=h('div',{class:'repairState','aria-live':'polite'},tl(c.symptom));
     const help=useTool(),lesson=lessons()[c.id];
-    const phases=[s('Preparar','Prepare','Préparer'),s('Medir','Measure','Mesurer'),s('Diagnosticar','Diagnose','Diagnostic'),s('Reparar','Repair','Réparer'),s('Verificar','Verify','Vérifier')];
+    Object.keys(handling).forEach(id=>help[id]=tl(tasks[id]));
+    help.meter=s('Encaixe a ponta preta em COM e a vermelha em TP. O visor libera a medição e o relatório virtual quando ambas estiverem conectadas.','Place black on COM and red on TP to unlock the reading and virtual report.','Placez le noir sur COM et le rouge sur TP pour obtenir le rapport.');
+    const trayBox=h('div',{class:'partsTray','aria-live':'polite'});
+    let tray=[];
+    function transfer(action,i){
+      tray=trayAfter(tray,action,i);
+      const names={cover:s('Tampa','Cover','Capot'),cable:s('Cabo','Cable','Nappe'),shield:s('Proteção','Shield','Protection')};
+      clear(trayBox,h('b',null,s('Bandeja','Tray','Plateau'),' · ',tray.length),
+        tray.map(k=>h('span',null,names[k]||((c.type==='mobile'?s('Presilha','Clip','Clip'):s('Parafuso','Screw','Vis'))+' '+(1+Number(k.at(-1)))))));
+    }
+    transfer('init');
+    const phases=[s('Preparar','Prepare','Préparer'),s('Medir','Measure','Mesurer'),s('Diagnosticar','Diagnose','Diagnostic'),s('Reparar','Repair','Réparer'),s('Remontar','Reassemble','Remonter'),s('Verificar','Verify','Vérifier')];
     const focus=[s('Fonte','PSU','Alimentation'),'CPU','RAM B2','SSD NVMe',s('Bateria','Battery','Batterie'),'HDMI',s('Sensor','Sensor','Capteur'),s('Placa','Board','Carte'),'UEFI'][c.id];
     stage.append(markers);
     let index=0,errors=0;
@@ -109,15 +120,16 @@ export function academy(sound,start=null,finish=null){
     }
     clear(area,h('label',{class:'check',style:'float:right'},risk,s('Simular danos','Simulate damage','Simuler les dégâts')),button('← '+labTitle(),()=>{finish=null;home();}),h('h2',null,title(c)),bar,
       h('div',{class:'rowline'},h('label',{class:'check'},guided,s('Modo iniciante','Beginner mode','Mode débutant')),
-        component[c.id]&&button(atlasTitle(),()=>encyclopedia(component[c.id]))),
+        component[c.id]&&button(atlasTitle(),()=>encyclopedia(component[c.id])),button(s('Centralizar 3D','Center 3D','Recentrer 3D'),()=>view?.center())),
       interview(c),
       h('p',{class:'missionGoal'},s('Objetivo · Corrija o sintoma e confirme no autoteste.','Goal · Fix the symptom and verify it.','But · Corrigez et vérifiez.'),' ',s('Resultado esperado','Expected result','Résultat attendu'),' · ',verification[c.id]),route,
-      h('div',{class:'practice'},h('div',null,stage,readout,coach),h('div',null,message,panel)),log,
+      h('div',{class:'practice'},h('div',null,stage,readout,trayBox,coach),h('div',null,message,panel)),log,
       h('small',null,s('Simulação simplificada. Cada erro custa 10 pontos.','Simplified simulation. Each error costs 10 points.','Simulation simplifiée. Chaque erreur coûte 10 points.')));
     dlg.scrollTop=0;
     try{view=trainingScene(canvas,c.type,c.id);}catch{canvas.replaceWith(h('p',null,t('home.error')));}
     function choose(choice,applied=false){
       const step=c.steps[index];
+      if(step==='test'&&tray.length)return;
       if(!evaluate(c,index,choice)){
         errors++;relay();
         const fault={esd:0,driver:1,pry:2,pin:3,paste:4}[c.steps[index]];
@@ -131,37 +143,55 @@ export function academy(sound,start=null,finish=null){
         return;
       }
       if(help[step]&&!applied){
-        const count=['driver','pry'].includes(step)?4:1;
-        const location=step==='esd'?s('Proteção ESD','ESD protection','Protection ESD'):count===4?s('Tampa','Cover','Capot'):step==='test'?s('Autoteste','Self-test','Autotest'):focus;
+        const meter=step==='meter';
+        const count=['driver','pry','tighten','snap'].includes(step)?4:meter?2:1;
+        const location=step==='close'?s('Tampa','Cover','Capot'):step==='esd'?s('Proteção ESD','ESD protection','Protection ESD'):count===4?s('Tampa','Cover','Capot'):step==='test'?s('Autoteste','Self-test','Autotest'):focus;
         const counter=h('b',null,'0 / ',count);
-        let hits=0,handle;
+        let hits=0,handle;const probes=[];
         const targets=Array.from({length:count},(_,i)=>{
-          const b=button(String(i+1),()=>{
+          const b=button(meter?(i?'TP':'COM'):String(i+1),()=>{
             if(b.disabled)return;
             b.disabled=true;b.textContent='✓';counter.textContent=++hits+' / '+count;
-            if(count===4){view?.drag(null);sound('screw');view?.release(i);}
-            if(hits===count){handle?.remove();clear(markers);view?.mark('',[]);choose(choice,true);}
+            if(count===4){view?.drag(null);sound('screw');view?.release(i,step==='tighten'||step==='snap');transfer(step,i);}
+            if(meter){
+              view?.probe(i);probes[i].disabled=true;
+              readout.textContent=hits===1?'1 / 2 · '+(i?'TP ✓ · COM …':'COM ✓ · TP …'):tl(c.reading);
+            }
+            if(hits===count){probes.forEach(el=>el.remove());handle?.remove();clear(markers);view?.mark('',[]);choose(choice,true);}
           },'repairTarget');
-          b.setAttribute('aria-label',location+' '+(i+1));
+          if(meter)b.classList.add(i?'positive':'negative');
+          b.setAttribute('aria-label',meter?(i?'TP':'COM'):location+' '+(i+1));
           return b;
         });
         clear(markers,targets);view?.mark(step,targets);
-        if(!['test','service'].includes(step))handle=manipulate(stage,targets,step,view);
+        if(meter){
+          readout.textContent='COM … · TP …';
+          for(const i of [0,1])probes.push(manipulate(stage,targets,step,view,i));
+          handle=h('div',{class:'probeDock'},probes);stage.after(handle);
+        }else if(!['test','service','snap'].includes(step))handle=manipulate(stage,targets,step,view);
         message.textContent=tl(tools[step])+' · '+location;
         clear(panel,h('small',null,index+1,' / ',c.steps.length),h('h3',null,s('Toque nos círculos do modelo','Tap the circles on the model','Touchez les cercles du modèle'),' · ',counter),
-          handle&&h('p',null,step==='driver'?s('Arraste a chave até um parafuso e gire o círculo para a esquerda ou toque para soltá-lo.','Drag the driver to a screw and turn left or tap to release.','Glissez le tournevis et tournez à gauche ou touchez.'):s('Arraste a ferramenta até o círculo para encaixar. Também é possível tocar no alvo.','Drag the tool to snap into the circle or tap it.','Glissez l’outil vers le cercle ou touchez-le.')),
-          !beginner&&h('p',null,help[step]),step==='service'&&h('b',null,tl(corrections[c.id])));
+          meter&&h('p',null,help.meter),
+          handle&&!meter&&step!=='tighten'&&h('p',null,step==='driver'?s('Arraste a chave até um parafuso e gire o círculo para a esquerda ou toque para soltá-lo.','Drag the driver to a screw and turn left or tap to release.','Glissez le tournevis et tournez à gauche ou touchez.'):s('Arraste a ferramenta até o círculo para encaixar. Também é possível tocar no alvo.','Drag the tool to snap into the circle or tap it.','Glissez l’outil vers le cercle ou touchez-le.')),
+          !beginner&&!meter&&h('p',null,help[step]),step==='service'&&h('b',null,tl(corrections[c.id])));
         targets[0].focus({preventScroll:true});
         stage.scrollIntoView({block:'nearest'});
         return;
       }
+      if(['driver','pry'].includes(step))transfer('open');
+      else if(!['tighten','snap'].includes(step))transfer(step);
       const effect={
         esd:s('Proteção ativa','Protection active','Protection active'),
         driver:s('Tampa removida','Cover removed','Capot retiré'),pry:s('Travas liberadas','Clips released','Clips libérés'),
+        unlock:s('Trava aberta','Latch opened','Verrou ouvert'),unplug:s('Cabo retirado','Cable removed','Nappe retirée'),
+        lift:s('Proteção retirada','Shield removed','Protection retirée'),seat:s('Proteção instalada','Shield fitted','Protection installée'),
+        plug:s('Cabo encaixado','Cable seated','Nappe insérée'),lock:s('Cabo travado','Cable secured','Nappe verrouillée'),
+        close:s('Tampa alinhada','Cover aligned','Capot aligné'),tighten:s('Quatro parafusos apertados','Four screws tightened','Quatre vis serrées'),
+        snap:s('Quatro presilhas fechadas','Four clips closed','Quatre clips fermés'),
         meter:tl(c.reading),diagnosis:tl(c.cause),correction:tl(corrections[c.id]),
         brush:s('Poeira removida','Dust removed','Poussière retirée'),paste:s('Pasta aplicada','Paste applied','Pâte appliquée'),
         pin:s('Sinal reconectado','Signal restored','Signal rétabli'),service:tl(corrections[c.id])+' ✓',test:verification[c.id]
-      }[step];
+      }[step]||tl(tools[step]);
       message.textContent='✓ '+effect;
       readout.textContent=effect;
       log.prepend(h('div',null,'✓ ',index+1,' · ',effect));
@@ -187,22 +217,34 @@ export function academy(sound,start=null,finish=null){
     function draw(){
       explain();
       const step=c.steps[index];
-      const phase=index<2?0:index===2?1:index===3?2:step==='test'?4:3;
+      const phase=index<c.steps.indexOf('meter')?0:step==='meter'?1:step==='diagnosis'?2:step==='test'?5:index>=c.steps.indexOf('seat')?4:3;
+      view?.focus(step);
       clear(route,phases.map((name,i)=>h('span',{class:i===phase?'current':i<phase?'passed':''},i<phase?'✓ ':i+1+' ',name)));
       const shortList=list=>list.filter(id=>id!==c.id).slice(0,2);
       const options=shortList(choices);options.splice((c.id+index)%3,0,c.id);
-      const available=Object.keys(tools).filter(id=>id!==step);
+      const available=basicTools.filter(id=>id!==step);
       const toolsHere=[available[(index+c.id)%8],available[(index+c.id+3)%8]];
       toolsHere.splice((index+1)%3,0,step);
       clear(panel,h('small',null,index+1,' / ',c.steps.length,' · ',t('lab.points',{n:points(errors)})),
-        index>=3&&h('div',{class:'reading'},tl(c.reading)),
+        index>c.steps.indexOf('meter')&&step!=='test'&&phase<4&&h('div',{class:'reading'},tl(c.reading)),
         h('h3',null,step==='correction'?s('Qual correção testar?','Which repair would you test?','Quelle correction tester ?'):step==='diagnosis'?s('Qual é a falha?','What failed?','Quelle est la panne ?'):tl(tasks[step])),
-        help[step]&&h('p',null,s('Escolha a ferramenta. Depois toque no ponto indicado no aparelho.','Pick a tool, then tap the marked spot.','Choisissez un outil puis touchez le repère.')),
-        h('div',{class:'toolGrid repairOptions'},step==='correction'?
+        step==='diagnosis'&&h('details',{class:'learnEntry'},h('summary',null,s('O que observar na peça?','What should I look for?','Que faut-il observer ?')),h('p',null,[
+          s('Marcas escuras no módulo.','Dark marks on the module.','Traces sombres sur le module.'),
+          s('Poeira bloqueando o dissipador.','Dust blocking the heat sink.','Poussière sur le radiateur.'),
+          s('Contato desalinhado e oxidado.','Misaligned oxidized contact.','Contact oxydé et décalé.'),
+          s('Encaixe desalinhado.','Misaligned socket.','Connecteur décalé.'),
+          s('A faixa vermelha é um alerta virtual. Confira a capacidade no relatório.','The red stripe is a virtual alert. Check the capacity report.','La bande rouge est une alerte virtuelle. Vérifiez la capacité.'),
+          s('Pino torto com oxidação.','Bent oxidized pin.','Broche tordue et oxydée.'),
+          s('Sensor coberto de poeira.','Dusty sensor.','Capteur poussiéreux.'),
+          s('Escurecimento na placa.','Scorching on the board.','Traces de brûlure.'),
+          s('Sem sinal físico evidente. Consulte a verificação da UEFI.','No visible damage. Check UEFI validation.','Aucun dégât visible. Vérifiez l’UEFI.')
+        ][c.id])),
+        !handling[step]&&help[step]&&h('p',null,s('Escolha a ferramenta. Depois toque no ponto indicado no aparelho.','Pick a tool, then tap the marked spot.','Choisissez un outil puis touchez le repère.')),
+        h('div',{class:'toolGrid repairOptions'},handling[step]?button(tl(tools[step])+' →',()=>choose(step),'primary'):step==='correction'?
           options.map(id=>button(tl(corrections[id]),()=>choose('fix-'+id))):step==='diagnosis'?
           options.map(id=>button(tl(cases[id].cause),()=>choose(id))):
           toolsHere.map(id=>button(tl(tools[id]),()=>choose(id)))),
-        h('details',{class:'learnEntry'},h('summary',null,help[step]?s('Para que serve cada ferramenta?','What does each tool do?','À quoi sert chaque outil ?'):s('Como interpretar a leitura?','How to read this result?','Comment interpréter ?')),
+        !handling[step]&&h('details',{class:'learnEntry'},h('summary',null,help[step]?s('Para que serve cada ferramenta?','What does each tool do?','À quoi sert chaque outil ?'):s('Como interpretar a leitura?','How to read this result?','Comment interpréter ?')),
           help[step]?toolsHere.map(k=>h('p',null,h('b',null,tl(tools[k])+' · '),help[k])):h('p',null,lesson)));
     }
     draw();

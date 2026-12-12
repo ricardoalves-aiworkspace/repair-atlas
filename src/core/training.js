@@ -7,6 +7,18 @@ export const titles = {
   mobile:L('Smartphone','Smartphone','Smartphone'), console:L('Console','Console','Console'),
   printer:L('Impressora','Printer','Imprimante'),
 };
+// Stages on the generic training rig, independent of model-specific teardown guides.
+export const handling={
+  unlock:[L('Abrir trava','Open latch','Ouvrir le verrou'),L('Levante a trava do cabo da proteção. O cabo ainda está encaixado.','Lift the retaining latch. The cable is still connected.','Relevez le verrou. La nappe reste branchée.')],
+  unplug:[L('Retirar cabo','Remove cable','Retirer la nappe'),L('Desencaixe o cabo pela ponta reforçada para liberar a proteção interna.','Pull the reinforced tab to free the shield.','Tirez sur la languette renforcée pour libérer la protection.')],
+  lift:[L('Retirar proteção','Lift shield','Retirer la protection'),L('Retire a proteção para revelar os pontos de teste da bancada.','Lift the shield to expose the test pads.','Retirez la protection pour exposer les points de mesure.')],
+  seat:[L('Repor proteção','Refit shield','Reposer la protection'),L('Alinhe a proteção da bandeja com o suporte sobre o módulo.','Align the shield from the tray with the module.','Alignez la protection avec le module.')],
+  plug:[L('Encaixar cabo','Insert cable','Insérer la nappe'),L('Encaixe a ponta reforçada no conector aberto antes de travar.','Insert the reinforced end into the open socket.','Insérez la languette dans le connecteur ouvert.')],
+  lock:[L('Fechar trava','Close latch','Fermer le verrou'),L('Abaixe a trava para manter o cabo no conector.','Lower the latch to secure the cable.','Abaissez le verrou pour bloquer la nappe.')],
+  close:[L('Repor tampa','Refit cover','Reposer le capot'),L('Confira a bandeja e alinhe a tampa com os quatro cantos.','Check the tray and align all four corners.','Vérifiez le plateau et alignez les quatre coins.')],
+  tighten:[L('Chave de precisão','Precision driver','Tournevis'),L('Recoloque os quatro parafusos. Gire para a direita ou toque em cada canto.','Refit four screws. Turn right or tap each corner.','Replacez les quatre vis. Tournez à droite ou touchez chaque coin.')],
+  snap:[L('Encaixar presilhas','Snap clips','Enclencher les clips'),L('Pressione os quatro cantos para encaixar as presilhas.','Press all four corners to snap the clips into place.','Appuyez sur chaque coin pour fermer les clips.')]
+};
 export const tools = {
   esd:L('Pulseira ESD','ESD strap','Bracelet ESD'), driver:L('Chave de precisão','Precision driver','Tournevis'),
   pry:L('Espátula','Spudger','Spatule'), meter:L('Multímetro','Multimeter','Multimètre'),
@@ -24,6 +36,11 @@ export const tasks = {
   test:L('Execute o autoteste final.','Run the final self-test.','Lancez le test final.'),
   service:L('Execute a correção virtual indicada.','Run the indicated virtual repair.','Exécutez la correction virtuelle indiquée.')
 };
+export const basicTools=Object.keys(tools);
+for(const [id,[name,instruction]] of Object.entries(handling)){
+  tools[id]=name;
+  tasks[id]=instruction;
+}
 export const cases = [
   ['desktop',0,L('Sem sinal de energia','No power','Pas d’alimentation'),L('Entrada 0 V · fonte inativa','Input 0 V · supply inactive','Entrée 0 V · alimentation inactive'),L('Fonte inoperante','Failed supply','Alimentation défaillante'),'service'],
   ['gaming',0,L('Desliga sob carga','Shuts down under load','Arrêt en charge'),L('12 V · CPU 99 °C · dissipador obstruído','12 V · CPU 99 °C · blocked heatsink','12 V · CPU 99 °C · radiateur obstrué'),L('Superaquecimento','Overheating','Surchauffe'),'brush paste'],
@@ -36,9 +53,18 @@ export const cases = [
   ['mini',2,L('Reinicia antes do POST','Restarts before POST','Redémarrage avant POST'),L('3,3 V · checksum UEFI inválido','3.3 V · invalid UEFI checksum','3,3 V · somme UEFI incorrecte'),L('Firmware corrompido','Corrupt firmware','Micrologiciel corrompu'),'service']
 ].map(([type,level,symptom,reading,cause,repair],id)=>({
   id,type,level,symptom,reading,cause,
-  steps:['esd',type==='mobile' ? 'pry':'driver','meter','diagnosis','correction',...repair.split(' '),'test']
+  steps:['esd',type==='mobile' ? 'pry':'driver','unlock','unplug','lift','meter','diagnosis','correction',...repair.split(' '),'seat','plug','lock','close',type==='mobile'?'snap':'tighten','test']
 }));
 
+export function trayAfter(tray,action,corner){
+  const fastener='corner'+corner;
+  const transfer={driver:fastener,pry:fastener,unplug:'cable',lift:'shield',open:'cover',
+    tighten:fastener,snap:fastener,plug:'cable',seat:'shield',close:'cover'};
+  const part=transfer[action];
+  if(!part)return tray;
+  if(['tighten','snap','plug','seat','close'].includes(action))return tray.filter(x=>x!==part);
+  return tray.includes(part)?tray:[...tray,part];
+}
 export function evaluate(exercise, index, choice) {
   const expected = exercise.steps[index];
   if (!expected) return false;

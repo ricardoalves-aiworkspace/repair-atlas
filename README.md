@@ -8,7 +8,11 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.56** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.57** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Desmontagem e remontagem
+
+O laboratório usa uma bancada didática genérica. Após retirar a tampa, libere a trava e remova o cabo e a proteção. Ligue a ponta preta a COM e a vermelha a TP para obter a leitura simulada. Após a correção, reponha a proteção, o cabo, a trava, a tampa e os quatro fixadores. O autoteste exige a bandeja vazia. Esta sequência não substitui o manual de serviço do aparelho real.
 
 ## Trilha de aprendizado
 
@@ -34,7 +38,7 @@ No menu inicial, escolha **Montar PC**. Personalize um projeto Básico, Gaming o
 
 Use **Salvar referência**, desligue, troque uma peça e compare o índice após reiniciar. A montagem fica salva neste navegador. Peças, consumo e desempenho são simulações didáticas.
 
-## Catálogo de 75 aparelhos · 0.56
+## Catálogo de 75 aparelhos · 0.57
 
 A expansão inclui dez torres, cinco smartphones, cinco consoles e cinco notebooks. Os filtros mostram 10 desktops, 20 smartphones, 9 consoles, 30 notebooks, 3 tablets e 3 mini PCs ou placas. Os modelos de escritório usam uma configuração ilustrativa sem GPU dedicada. Nas outras torres, há um módulo de vídeo separado. Use **Avaliação prática** para desmontar e remontar o conjunto virtual em 12 ou 14 ações.
 

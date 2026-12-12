@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.56"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.57"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -690,3 +690,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .targets .repairTarget{touch-action:none}
 .guidedBench .repairTarget:not(:disabled){outline:3px solid #0a7e73}
 .targets .repairTarget.ready,.targets .repairTarget.engaged{background:#70e5c6}
+.partsTray{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);padding:10px;border-radius:12px;background:var(--panel2);font-size:13px}
+.partsTray span{padding:5px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.probeDock{display:flex;align-items:center;justify-content:center;gap:12px}
+.probeDock .dragHandle{margin:8px 0}
+.targets .repairTarget.positive,.practice .dragHandle.positive{background:#ae2736;color:white}
+.targets .repairTarget.negative,.practice .dragHandle.negative{background:#192333;color:white}
+.targets .repairTarget.positive,.targets .repairTarget.negative{font-size:11px;width:42px;height:42px}
+.targets .repairTarget.ready{outline:4px solid #00ae80}
