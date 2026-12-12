@@ -10,17 +10,18 @@
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
-<body>
+<body class="home light">
 <header class="top">
-  <div class="brand"><b>REPAIR ATLAS</b><span id="tagline"></span></div>
+  <div class="brand"><b>Repair Atlas</b><span id="tagline"></span></div>
   <div class="search">
     <input id="q" type="search" autocomplete="off" spellcheck="false">
     <div id="results" class="results" hidden></div>
   </div>
   <div id="modelName" class="model-name"></div>
   <select id="variant"></select>
-  <div id="langs" class="langs"></div>
+  <div id="actions"></div>
 </header>
+<section id="catalog" aria-labelledby="catalogTitle"></section>
 <nav id="modes" class="modes"></nav>
 <main>
   <aside id="left" class="side">
@@ -41,6 +42,8 @@
   </aside>
 </main>
 <footer><span id="status"></span><span id="version"></span></footer>
+<div id="tools" popover></div>
+<dialog id="hub" class="dlg" aria-labelledby="hubTitle"></dialog>
 <dialog id="preview" class="dlg"></dialog>
 <script type="module" src="./src/main.js"></script>
 </body>

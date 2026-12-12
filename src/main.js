@@ -116,6 +116,10 @@ function run(res) {
 // ---------- model loading ----------
 async function loadModel(id, variantId = null) {
   const model = getModel(id); if (!model) return;
+  if (!app.scene) {
+    app.scene = new AtlasScene($('view'), { onPick, onHover });
+    applyPrefs();
+  }
   stopProc(false);
   app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
   document.body.classList.toggle('datasheet', model.status !== 'modeled');
@@ -136,6 +140,7 @@ async function loadModel(id, variantId = null) {
 }
 
 function onSimChange(ev) {
+  if (app.scene.layer !== 'normal') showLayer('normal');
   const sim = app.sim;
   if (ev.type === 'powerOn' && sim.state.power.on) { app.bootUntil = performance.now() + BOOT_LOGO_MS; setTimeout(redrawScreen, BOOT_LOGO_MS + 30); }
   if (ev.type === 'powerOn') { app.tab = 'system'; app.fwTab = 0; }
@@ -152,6 +157,8 @@ function onSimChange(ev) {
 
 // ---------- procedures ----------
 function startProc(kind, spec, title) {
+  if (app.scene.layer !== 'normal') showLayer('normal');
+  if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
   app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
   renderAll();
   const cur = app.proc.current();
@@ -197,6 +204,7 @@ function startMaintenance(p) {
 
 // ---------- interactions ----------
 function select(id, focus = false) {
+  if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
   app.selected = id; app.sub = null; app.tab = 'details';
   renderAll();
   if (focus && modeled()) app.scene.focusPart(id, 1);
@@ -205,12 +213,17 @@ function select(id, focus = false) {
 function setMode(mode, render = true) {
   if (!modeled()) return;
   if (app.mode !== mode) stopProc(false);
+  document.body.classList.add('partsOpen');
   app.mode = mode;
   if (render) renderAll();
 }
 
 function onPick(hit) {
   const sim = app.sim; if (!sim) return;
+  if (app.scene.layer !== 'normal') {
+    if (sim.part(hit.id)) select(hit.id);
+    return;
+  }
   if (hit.id === '@charger') { run(sim.setCharger(!sim.state.power.charger)); return; }
   if (hit.sub?.startsWith('key:')) { pressKey(hit.sub.slice(4)); return; }
   if (hit.sub?.startsWith('port:')) {
@@ -308,22 +321,86 @@ const vcode = (v) => (v.name && v.code ? h('small', null, `${t('sheet.code')}: $
 const field = (label, value) => value && h('div', { class: 'field' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value));
 
 // ---------- header ----------
+const prefs = { dark: false, eco: false, auto: true, speed: 1 };
+function applyPrefs() {
+  const scene = app.scene;
+  document.body.classList.toggle('light', !prefs.dark);
+  try { localStorage.setItem('atlas-prefs', JSON.stringify(prefs)); } catch {}
+  if (!scene) return;
+  scene.mat.material.color.set(prefs.dark ? 0x375363 : 0xffffff);
+  scene.scene.fog.color.set(prefs.dark ? 0x1b262e : 0xdce4ea);
+  scene.renderer.shadowMap.enabled = !prefs.eco;
+  scene.renderer.setPixelRatio(Math.min(devicePixelRatio, prefs.eco ? 1 : 2));
+  scene.resize();
+  scene.autoFocus = prefs.auto;
+  scene.setSpeed(app.speed = prefs.speed);
+}
+
+function hub(page) {
+  const dlg = $('hub');
+  const go = m => { dlg.close(); setMode(m); };
+  const toggle = (key, label) => h('label', { class: 'pref' }, label,
+    h('input', { type: 'checkbox', checked: prefs[key], onchange: e => {
+      prefs[key] = e.target.checked; applyPrefs();
+    } }));
+  const pages = {
+    menu: () => MODES.map(m => h('button', { class: 'choice', disabled: !modeled(), onclick: () => go(m) },
+      h('b', null, t(`mode.${m}`)), h('small', null, t(`mode.${m}.desc`)))),
+    help: () => [h('h3', null, t('ux.explore')), h('p', null, t('ux.start')),
+      h('h3', null, t('ux.inside')), h('p', null, t('ux.inspect')),
+      h('h3', null, t('mode.guided')), h('p', null, t('ux.learn')),
+      !document.body.classList.contains('home') && modeled() && btn(t('mode.guided'), () => go('guided'), { cls: 'primary' })],
+    settings: () => [
+      h('label', { class: 'pref' }, t('ux.language'), h('select', { onchange: e => {
+        setLang(e.target.value); try { localStorage.setItem('repair-atlas-lang', getLang()); } catch {}
+        hub(page);
+      } }, LANGS.map((l,i) => h('option', { value:l, selected:l===getLang() }, ['Português','English','Français'][i])))),
+      toggle('dark', t('ux.dark')), toggle('eco', t('ux.eco')), toggle('auto', t('tool.autoCam')),
+      h('label', { class: 'pref' }, t('tool.speed'), h('select', { onchange: e => {
+        prefs.speed = Number(e.target.value); applyPrefs();
+      } }, SPEEDS.map(v => h('option', { value:v, selected:v===app.speed }, v + '×'))))]
+  };
+  clear(dlg, h('div', { class:'dlg-head' }, h('h3', { id:'hubTitle' }, t(`ux.${page}`)),
+    btn('×', () => dlg.close(), { title:t('ui.close') })),
+    h('div', { class:'hub-body' }, pages[page]()),
+    h('div', { class:'dlg-foot' }, Object.keys(pages).filter(k => k !== page).map(k => btn(t(`ux.${k}`), () => hub(k)))));
+  if (!dlg.open) dlg.showModal();
+}
+
+function showLayer(layer) {
+  const scene = app.scene;
+  scene.layer = layer;
+  if (layer !== 'spread') scene.setView(layer === 'normal' ? 'persp' : 'inspect');
+  if (layer === 'spread') {
+    const target = scene.controls.target.clone().set(0, 75, 0);
+    const dir = scene.camera.position.clone().set(0.32, 0.31, 1).normalize();
+    const { v, h } = scene.halfFov();
+    const distance = Math.max(200 / Math.tan(v), app.model.geometry.chassis.w * 0.68 / Math.tan(h));
+    scene.moveCamera(target.clone().addScaledVector(dir, distance), target, 500);
+  }
+  renderToolbar();
+}
+
 function renderHeader() {
   $('tagline').textContent = t('app.tagline');
   const q = $('q'); q.placeholder = t('catalog.search'); q.setAttribute('aria-label', t('catalog.search'));
-  clear($('langs'), LANGS.map((l) => h('button', { class: `chip ${l === getLang() ? 'on' : ''}`, onclick: () => { setLang(l); try { localStorage.setItem('repair-atlas-lang', l); } catch { /* storage unavailable */ } }, 'aria-pressed': String(l === getLang()) }, l.toUpperCase())));
+  document.querySelector('.drawerClose')?.remove();
+  $('left').prepend(btn('×', () => document.body.classList.remove('partsOpen'), { cls:'drawerClose', title:t('ui.close') }));
+  clear($('actions'), btn('← ' + t('home.catalog'), showCatalog, { cls:'backCatalog' }), btn('☰  ' + t('ux.menu'), () => hub('menu')),
+    btn('?  ' + t('ux.help'), () => hub('help')),
+    h('button', { class:'btn', title:t('ux.settings'), 'aria-label':t('ux.settings'), onclick:() => hub('settings') }));
   clear($('modelName'), h('b', null, `${app.model.manufacturer} ${app.model.name}`), badge(modeled() ? 'official' : 'conditional', t(`status.${app.model.status}`)));
   const vs = $('variant');
   clear(vs, app.model.variants.map((v) => h('option', { value: v.id, selected: (app.sim?.state.variant ?? app.model.variants[0].id) === v.id }, vname(v))));
   vs.disabled = !modeled(); vs.title = t('catalog.variant');
-  clear($('modes'), MODES.map((m) => h('button', { class: `tab ${app.mode === m && modeled() ? 'on' : ''}`, disabled: !modeled(), onclick: () => setMode(m) }, t(`mode.${m}`))));
+  clear($('modes'), btn('☷  ' + t('ux.parts'), () => document.body.classList.toggle('partsOpen'), { cls:'partsToggle' }), MODES.map((m) => h('button', { class: `tab ${app.mode === m && modeled() ? 'on' : ''}`, disabled: !modeled(), onclick: () => setMode(m) }, t(`mode.${m}`))));
 }
 
 function renderSearch() {
   const box = $('results'); const q = $('q').value.trim();
   if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
   const hits = searchCatalog(q);
-  clear(box, hits.length ? hits.map(({ model, variant }) => h('button', { class: 'result', onmousedown: (e) => { e.preventDefault(); $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id, model.status === 'modeled' ? variant?.id : null); } },
+  clear(box, hits.length ? hits.map(({ model, variant }) => h('button', { class: 'result', onmousedown: e => e.preventDefault(), onclick: () => { $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id, model.status === 'modeled' ? variant?.id : null); } },
     h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${vname(variant)}` : '', h('small', null, ` ${model.year}`)),
     badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
   box.hidden = false;
@@ -403,6 +480,10 @@ function renderToolbar() {
   if (!modeled()) { clear(el); return; }
   const sim = app.sim; const s = sim.state;
   clear(el,
+    h('div', { class:'group layers' }, ['normal','inside','spread','xray'].map(k =>
+      h('button', { class:'btn', 'aria-pressed':String(app.scene.layer === k), onclick: () => showLayer(k) }, t(`ux.${k}`))),
+      app.scene.layer === 'spread' && h('input', { type:'range', min:0, max:55, value:app.scene.spacing,
+        'aria-label':t('ux.space'), oninput:e => { app.scene.spacing = +e.target.value; } })),
     h('div', { class: 'group' }, h('select', { id: 'viewSel', title: t('tool.view'), 'aria-label': t('tool.view'), onchange: (e) => { app.scene.setView(e.target.value); e.target.selectedIndex = 0; } },
       h('option', { value: '' }, t('tool.view')), VIEWS.filter((v) => sim.hasLid || v !== 'keyboard').map((v) => h('option', { value: v }, t(`view.${v}`)))),
     btn('−', () => app.scene.zoomBy(1.25), { title: t('tool.zoomOut'), cls: 'sq' }), btn('+', () => app.scene.zoomBy(0.8), { title: t('tool.zoomIn'), cls: 'sq' })),
@@ -411,15 +492,14 @@ function renderToolbar() {
       btn(t(s.flipped ? 'tool.unflip' : 'tool.flip'), () => run(sim.flip())),
       btn(t(s.power.charger ? 'tool.unplug' : 'tool.plug'), () => run(sim.setCharger(!s.power.charger)), { cls: s.power.charger ? 'lit' : '' }),
       btn(t(s.power.on ? 'tool.powerOff' : 'tool.powerOn'), () => run(sim.pressPower()), { cls: s.power.on ? 'lit' : '' })),
-    h('div', { class: 'group' },
+    h('div', { class:'group extra' },
+      h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾')));
+  clear($('tools'),
       btn(t('tool.undo'), () => run(sim.undo()), { disabled: !sim.undoStack.length }),
       btn(t('tool.redo'), () => run(sim.redo()), { disabled: !sim.redoStack.length }),
-      btn(t('tool.reset'), () => { stopProc(false); sim.reset(); app.scene.setView('persp'); })),
-    h('div', { class: 'group' },
+      btn(t('tool.reset'), () => { if (!confirm(t('ux.reset'))) return; stopProc(false); sim.reset(); app.scene.setView('persp'); }),
       btn(t('tool.replay'), async () => { if (!(await app.scene.replay())) toast(t('tool.noReplay'), 'info'); }),
-      h('select', { title: t('tool.speed'), 'aria-label': t('tool.speed'), onchange: (e) => { app.speed = Number(e.target.value); app.scene.setSpeed(app.speed); } }, SPEEDS.map((v) => h('option', { value: v, selected: v === app.speed }, `${v}×`))),
-      h('label', { class: 'check', title: t('tool.autoCamHint') }, h('input', { type: 'checkbox', checked: app.scene.autoFocus, onchange: (e) => { app.scene.autoFocus = e.target.checked; } }), t('tool.autoCam')),
-      !FRAMED && btn('GLB', exportGLB, { title: t('tool.export') })));
+      !FRAMED && btn('GLB', exportGLB, { title: t('tool.export') }));
 }
 
 function renderStepbar() {
@@ -481,7 +561,12 @@ function maintenanceButtons(id) {
 
 function renderDetails() {
   const sim = app.sim; const id = app.selected;
-  if (!id || !sim.part(id)) return [h('p', { class: 'empty' }, t('details.none'))];
+  if (!id || !sim.part(id)) return [
+    h('h2', null, t('ux.explore')), h('p', { class:'hint' }, t('ux.start')),
+    h('div', { class:'card' }, h('h3', null, t('ux.inside')), h('p', null, t('ux.inspect')),
+      btn(t('ux.inside'), () => showLayer('inside'), { cls:'primary' })),
+    h('h4', null, t('mode.guided')), h('p', null, t('ux.learn')),
+    btn(t('mode.guided'), () => setMode('guided'))];
   const p = sim.part(id); const st = stateKey(id); const info = p.info ? app.model.info[p.info] : null;
   const item = sim.itemOf(id);
   const removable = sim.isRemovable(id);
@@ -489,7 +574,9 @@ function renderDetails() {
   const out = sim.isOut(id);
   const port = app.sub?.startsWith('port:') ? app.model.geometry.ports.find((x) => x.id === app.sub.slice(5)) : null;
   return [
-    h('h3', null, tl(p.name)),
+    h('h2', null, tl(p.name)),
+    h('div', { class: 'rowline' }, btn(t('details.focus'), () => app.scene.focusPart(id, 1), { cls: 'small' }), btn(t('details.preview'), () => openPreview(id, false), { cls: 'small' }),
+      removable && !out && btn(t('details.guide'), () => startGuided(id), { cls: 'small' })),
     h('div', { class: 'badges' }, badge(`st-${st}`, t(`state.${st}`)), badge('plain', t(`kind.${p.kind}`)), badge(p.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${p.conf}`)), srcLinks(p.src)),
     port && h('div', { class: 'card' }, h('b', null, t('details.port')), h('p', null, tl(port.name))),
     p.soldered && h('p', { class: 'note incompatible' }, t('why.soldered', { part: tl(p.name) })),
@@ -505,8 +592,7 @@ function renderDetails() {
       h('div', { class: 'rowline' },
         btn(t(`act.${out ? 'in' : 'out'}.${verbKind(p)}`), () => run(sim.toggle(id)), { cls: 'primary small' }),
         !check.ok && whyInfo(check).fix && btn(whyInfo(check).fix.label, whyInfo(check).fix.run, { cls: 'small' }))),
-    h('div', { class: 'rowline' }, btn(t('details.focus'), () => app.scene.focusPart(id, 1), { cls: 'small' }), btn(t('details.preview'), () => openPreview(id, false), { cls: 'small' }),
-      removable && !out && btn(t('details.guide'), () => startGuided(id), { cls: 'small' })),
+
   ];
 }
 
@@ -627,7 +713,7 @@ function openPreview(id, guided) {
   const steps = sim.plan([id]).filter((x) => sim.isIn(x)).length;
   clear(dlg,
     h('div', { class: 'dlg-head' }, h('h3', null, tl(p.name)), h('button', { class: 'icon', 'aria-label': t('ui.close'), title: t('ui.close'), onclick: closePreview }, '×')),
-    h('div', { class: 'dlg-body' }, canvas,
+    h('div', { class: 'dlg-body' }, h('div', null, canvas, h('small', null, t('ux.rotate'))),
       h('div', { class: 'dlg-info' },
         h('div', { class: 'badges' }, badge(`st-${stateKey(id)}`, t(`state.${stateKey(id)}`)), badge(p.conf === 'confirmed' ? 'official' : 'conditional', t(`conf.${p.conf}`)), srcLinks(p.src)),
         item && field(t('details.fitted'), `${tl(item.name)} · ${item.spec}`),
@@ -640,7 +726,7 @@ function openPreview(id, guided) {
       btn(t('ui.close'), closePreview)));
   if (!dlg.open) dlg.showModal();
   app.preview ??= null;
-  if (app.preview) app.preview.stop();
+  if (app.preview) { app.preview.stop(); app.preview.renderer.dispose(); }
   app.preview = new PartPreview(canvas);
   app.preview.show(p, { model: app.model, item: item || (p.slot ? ITEMS[p.slot.shape] : null) });
   if (!guided) renderAll();
@@ -661,21 +747,94 @@ function renderAll() {
   redrawScreen(); updateGuide();
 }
 
+let brand = '', query = '';
+function showCatalog() {
+  app.auto = false;
+  document.body.classList.add('home');
+  document.body.classList.remove('partsOpen');
+  document.title = 'Repair Atlas';
+  document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
+  clear($('actions'), btn('? ' + t('ux.help'), () => hub('help')),
+    h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
+  const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
+    'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
+    onkeydown:e => { if (e.key === 'Enter') cards.querySelector('button')?.click(); } });
+  const filters = h('div', { class:'chips' });
+  const cards = h('div', { class:'devices' });
+  const message = h('p', { role:'status' });
+  const catalog = $('catalog');
+  async function open(model, variant) {
+    if (catalog.inert) return;
+    catalog.inert = true;
+    message.textContent = t('home.loading');
+    try {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      document.body.classList.remove('home');
+      if (app.model === model && (!variant || variant.id === app.sim?.state.variant)) {
+        renderAll();
+      } else {
+        app.mode = 'free'; app.tab = 'details';
+        await loadModel(model.id, variant?.id);
+      }
+      window.scrollTo(0, 0);
+      document.querySelector('.backCatalog').focus();
+    } catch (err) {
+      console.error(err);
+      document.body.classList.add('home');
+      message.textContent = t('home.error');
+    } finally { catalog.inert = false; }
+  }
+  function refresh() {
+    for (const button of filters.children) button.setAttribute('aria-pressed', String(button.value === brand));
+    const hits = searchCatalog(query).filter(({model}) => !brand || model.manufacturer === brand);
+    message.textContent = hits.length ? '' : t('catalog.none');
+    clear(cards, hits.map(({model,variant}) => h('button', { class:'device', onclick:() => open(model,variant) },
+      h('span', { class:'art' + (model.system?.roles?.keys === null ? ' tablet' : ''), 'aria-hidden':'true' },
+        h('i', { style:'--hue:' + (165 + MODELS.indexOf(model) * 13) })),
+      h('small', null, model.manufacturer, ' · ', model.year),
+      h('strong', null, model.name),
+      h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
+        h('b', null, app.model === model && !variant ? t('home.resume') : t('status.modeled'), ' →')))));
+  }
+  for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer))]) {
+    filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
+  }
+  clear(catalog, h('h1', { id:'catalogTitle' }, t('home.title')), search, filters, message, cards);
+  refresh();
+  window.scrollTo(0,0);
+}
+
 async function init() {
   try { const saved = localStorage.getItem('repair-atlas-lang'); if (saved) setLang(saved); } catch { /* storage unavailable */ }
-  app.scene = new AtlasScene($('view'), { onPick, onHover });
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('atlas-prefs'))); } catch {}
+  applyPrefs();
+  $('tools').addEventListener('click', () => $('tools').hidePopover());
+  $('q').addEventListener('keydown', e => {
+    const results = $('results');
+    if (e.key === 'Escape') results.hidden = true;
+    if (results.hidden || !['ArrowDown','ArrowUp','Enter'].includes(e.key)) return;
+    const rows = [...results.querySelectorAll('button')];
+    if (!rows.length) return;
+    e.preventDefault();
+    const i = rows.findIndex(row => row.classList.contains('current'));
+    if (e.key === 'Enter') { rows[Math.max(i,0)].click(); return; }
+    rows[i]?.classList.remove('current');
+    const row = rows[(i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1) + rows.length) % rows.length];
+    row.classList.add('current');
+    row.scrollIntoView({ block:'nearest' });
+  });
   $('q').addEventListener('input', renderSearch);
   $('q').addEventListener('focus', renderSearch);
   $('q').addEventListener('blur', () => setTimeout(() => { $('results').hidden = true; }, 120));
   $('variant').addEventListener('change', (e) => { stopProc(false); app.sim.reset(e.target.value); });
   $('preview').addEventListener('close', closePreview);
   window.addEventListener('keydown', (e) => {
-    if (!modeled() || e.target.matches('input, select, textarea')) return;
+    if (document.body.classList.contains('home') || document.querySelector('dialog[open]') || !modeled() || e.target.matches('input, select, textarea')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(e.shiftKey ? app.sim.redo() : app.sim.undo()); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }
   });
-  onLang(() => renderAll());
-  await loadModel(MODELS[0].id);
+  onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
+  showCatalog();
   document.body.classList.add('ready');
 }
 

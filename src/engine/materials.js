@@ -23,7 +23,7 @@ export const MAT = {
   chipLabel: std(0x2a2d33, 0.5, 0.1),
   die: std(0x6f7a86, 0.18, 0.9),
   gold: std(0xd3a84b, 0.3, 1.0),
-  copper: std(0xb86f3d, 0.32, 1.0),
+  copper: std(0xd58a57, 0.28, 0.85),
   aluminium: std(0xb9bfc5, 0.38, 0.9),
   steel: std(0x8b9197, 0.3, 1.0),
   steelDark: std(0x3d4248, 0.4, 0.9),
@@ -121,7 +121,7 @@ function roundRect(g, x, y, w, h, r) {
 /** Anti-static mat with a faint 50 mm grid. */
 export function matMaterial(sizeMM = 1600) {
   const tex = canvasTexture(1024, 1024, (g, w, h) => {
-    g.fillStyle = '#27434b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ccd4de'; g.fillRect(0, 0, w, h);
     const img = g.getImageData(0, 0, w, h);
     let seed = 7;
     for (let i = 0; i < img.data.length; i += 4) {
@@ -130,7 +130,7 @@ export function matMaterial(sizeMM = 1600) {
       img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
     }
     g.putImageData(img, 0, 0);
-    g.strokeStyle = 'rgba(190,225,230,0.10)'; g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(103,129,158,0.16)'; g.lineWidth = 1.5;
     const cells = 4; const step = w / cells;
     for (let i = 0; i <= cells; i++) { g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, h); g.stroke(); g.beginPath(); g.moveTo(0, i * step); g.lineTo(w, i * step); g.stroke(); }
   });
@@ -178,4 +178,38 @@ export function keyAtlas(keys) {
   };
   const blank = { u: 0.5 / cols, v: 1 - 0.5 / rows };
   return { material, cellUV, blank };
+}
+
+// Decorative PCB artwork. Board extrusions have world-unit UVs, modules use 0–1 box UVs.
+const pcbMaps = new Map();
+export function printedBoard(base, worldUV = false) {
+  const key = base.uuid + worldUV;
+  if (pcbMaps.has(key)) return pcbMaps.get(key);
+  const mat = base.clone();
+  const map = canvasTexture(512, 512, g => {
+    g.fillStyle = '#dedede';
+    g.fillRect(0, 0, 512, 512);
+    g.lineWidth = 2;
+    for (let n = 0; n < 12; n++) {
+      g.save();
+      g.translate(8 + (n % 3) * 168, 10 + Math.floor(n / 3) * 126);
+      if (n % 2) { g.translate(154, 112); g.rotate(Math.PI); }
+      for (let i = 0; i < 7; i++) {
+        const y = 6 + i * 8;
+        const x = 38 + (n * 17 % 32) - i * 3;
+        const end = 148 - i * 4;
+        g.beginPath(); g.moveTo(8, y); g.lineTo(x, y);
+        g.lineTo(x + 46, y + 46); g.lineTo(end, y + 46);
+        g.strokeStyle = '#ffffff'; g.stroke();
+        g.beginPath(); g.arc(end, y + 46, 2.5, 0, Math.PI * 2);
+        g.strokeStyle = '#999999'; g.stroke();
+      }
+      g.restore();
+    }
+  });
+  if (worldUV) { map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.setScalar(1 / 64); }
+  mat.map = map;
+  mat.roughness = 0.43;
+  pcbMaps.set(key, mat);
+  return mat;
 }

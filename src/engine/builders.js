@@ -3,7 +3,7 @@
 // towards the technician when the laptop lies upside-down). Positions/sizes come from model data.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MAT, labelMaterial, printMaterial, grilleMaterial, keyAtlas } from './materials.js';
+import { MAT, printedBoard, labelMaterial, printMaterial, grilleMaterial, keyAtlas } from './materials.js';
 
 // ---------- primitives ----------
 const shadow = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
@@ -85,7 +85,7 @@ function screw(geo) {
 function sodimm(geo, ctx) {
   // origin: centre of the contact edge; module extends towards +Z (latch side)
   const w = 69.6; const d = 30; const item = ctx.item;
-  const g = group(box(w, 1.2, d, item?.form === 'ddr4-sodimm' || !item ? MAT.pcb : MAT.pcbBlue, 0, 0.6, d / 2));
+  const g = group(box(w, 1.2, d, printedBoard(item?.form === 'ddr4-sodimm' || !item ? MAT.pcb : MAT.pcbBlue), 0, 0.6, d / 2));
   const chips = item?.chips ?? 4;
   for (let i = 0; i < chips; i++) g.add(box(11.5, 1.0, 13, MAT.chip, -w / 2 + 10 + (i + 0.5) * ((w - 20) / chips) - 0, 1.7, 13));
   for (let i = 0; i < 46; i++) { if (i === 25 || i === 26) continue; g.add(box(0.9, 0.06, 2.6, MAT.gold, -w / 2 + 2 + i * 1.44, 1.24, 1.6)); }
@@ -97,7 +97,7 @@ function sodimm(geo, ctx) {
 
 function m2ssd(geo, ctx) {
   const item = ctx.item; const len = item?.lengthMM ?? 80; const w = 22;
-  const g = group(box(w, 0.8, len, MAT.pcbDark, 0, 0.4, len / 2));
+  const g = group(box(w, 0.8, len, printedBoard(MAT.pcbDark), 0, 0.4, len / 2));
   g.add(box(10, 1.2, 12, MAT.chip, 0, 1.4, 14));
   g.add(box(14, 1.2, 18, MAT.chip, 0, 1.4, Math.min(len - 24, 40)));
   if (len >= 80) g.add(box(14, 1.2, 14, MAT.chip, 0, 1.4, 60));
@@ -291,7 +291,7 @@ function speakerSet(geo) {
 // ---------- boards ----------
 function board(geo) {
   const g = new THREE.Group();
-  const mat = geo.color === 'blue' ? MAT.pcbBlue : MAT.pcb;
+  const mat = printedBoard(geo.color === 'blue' ? MAT.pcbBlue : MAT.pcb, true);
   g.add(flat(polyShape(geo.outline), 1.0, mat, 0));
   const feats = geo.features || [];
   const matFor = { chip: MAT.chip, socket: MAT.socket, conn: MAT.white, connBlack: MAT.plasticBlack, shield: MAT.shield, coil: MAT.plasticGrey, metal: MAT.steel, gold: MAT.gold, port: MAT.portMetal };

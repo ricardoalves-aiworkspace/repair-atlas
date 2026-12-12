@@ -14,7 +14,7 @@ import { INPLACE_KINDS } from '../core/sim.js';
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const HOVER = { color: 0x1c8f96, intensity: 0.6 };
 const GUIDE = { color: 0xd98a1f, intensity: 0.5 };   // "do this next": pulses
-const SELECT = { color: 0xd98a1f, intensity: 0.22 }; // selected part: steady and discreet
+const SELECT = { color: 0x00bccc, intensity: 0.44 }; // selected part: steady and discreet
 const PROXY_MAT = new THREE.MeshBasicMaterial({ visible: false });
 
 export function createRenderer(canvas) {
@@ -79,7 +79,7 @@ export class AtlasScene {
   buildBench() {
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), matMaterial(4000));
     mat.rotation.x = -Math.PI / 2; mat.receiveShadow = true; mat.name = 'bench';
-    this.scene.add(mat);
+    this.scene.add(mat); this.mat = mat;
     this.scene.fog = new THREE.Fog(0x1b262e, 2600, 5200);
     this.world = new THREE.Group(); this.world.name = 'benchParts';
     this.scene.add(this.world);
@@ -87,9 +87,18 @@ export class AtlasScene {
 
   resize() {
     const el = this.canvas.parentElement;
+    if (!el.clientWidth || !el.clientHeight) return;
     const w = Math.max(1, el.clientWidth); const h = Math.max(1, el.clientHeight);
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    // Keep the horizontal fit when the drawer opens or a phone rotates.
+    if (this.device && aspect !== this.camera.aspect) {
+      const ratio = Math.min(1.5, this.camera.aspect) / Math.min(1.5, aspect);
+      const target = this.controls.target;
+      this.camera.position.sub(target).multiplyScalar(ratio).add(target);
+      this.controls.update();
+    }
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   }
 
@@ -140,7 +149,7 @@ export class AtlasScene {
     this.tweens.flush();
     await this.queue;
     if (this.device) { this.scene.remove(this.device); this.scene.remove(this.charger); this.world.clear(); }
-    this.model = model; this.sim = sim; this.objs.clear(); this.hover = null; this.guideIds.clear(); this.lastMotion = null;
+    this.layer = 'normal'; this.spacing = 32; this.model = model; this.sim = sim; this.objs.clear(); this.hover = null; this.guideIds.clear(); this.lastMotion = null;
     await this.prepareAssets(model);
     const ch = model.geometry.chassis;
     this.device = new THREE.Group(); this.device.name = 'device';
@@ -490,6 +499,7 @@ export class AtlasScene {
     const W = g.w; const D = g.d;
     const views = {
       persp: open ? { dir: [0.28, 0.36, 0.89], target: [0, 95, -45], span: W * 1.35, spanV: 420 } : { dir: [0.3, 0.52, 0.8], target: [0, 12, 0], span: W * 1.3, spanV: D * 1.25 },
+      inspect: { dir: [-0.06, 1, 0.32], target: [0, 10, 0], span: W * 1.29, spanV: D * 1.50 },
       top: { dir: [0, 1, 0.001], target: [0, 0, 0], span: W * 1.12, spanV: D * 1.15 },
       front: { dir: [0, 0.13, 1], target: [0, open ? 95 : 12, 0], span: W * 1.12, spanV: open ? 300 : 110 },
       back: { dir: [0, 0.15, -1], target: [0, open ? 95 : 20, 0], span: W * 1.12, spanV: open ? 300 : 110 },
@@ -531,7 +541,9 @@ export class AtlasScene {
   }
 
   /** Bring a part into view. strength < 1 is the automatic follow used during animations. */
-  focusPart(id, strength = 1) {
+  focusPart(id, strength = 1) { return this.withLayers(() => this.focusVisible(id, strength)); }
+
+  focusVisible(id, strength) {
     if (!this.autoFocus && strength < 1) return;
     const obj = id === '@charger' ? this.charger : this.objs.get(id); if (!obj || !obj.visible) return;
     const box = new THREE.Box3().setFromObject(obj); if (box.isEmpty()) return;
@@ -562,7 +574,75 @@ export class AtlasScene {
     });
   }
 
-  pick(clientX, clientY) {
+  // Inspection is a temporary projection. Keep simulation, animation and GLB poses intact.
+  withLayers(draw) {
+    if (!this.layer || this.layer === 'normal') return draw();
+    const { display, frame, board } = this.model.system.roles;
+    const cover = this.sim.hasLid ? this.model.system.roles.cover : display;
+    const bottom = this.sim.part(cover)?.frame !== 'top';
+    const pivot = this.flipPivot;
+    const angle = pivot.rotation.z, y = pivot.position.y;
+    pivot.rotation.z = bottom ? Math.PI : 0;
+    pivot.position.y = bottom ? this.model.geometry.chassis.totalH : 0;
+    const restore = [];
+    const materials = [];
+    const trayVisible = this.tray.visible, chargerVisible = this.charger.visible;
+    this.tray.visible = false;
+    this.charger.visible = false;
+    try {
+      for (const p of this.model.parts) {
+        const obj = this.objs.get(p.id);
+        if (!obj?.visible || (obj.parent !== pivot && obj.parent !== this.frames.service)) continue;
+        const shell = p.id === cover || p.retains === cover || p.follows === cover ||
+          (p.group === 'display' && (!bottom || this.sim.state.lidOpen)) || (p.id === display && !bottom);
+        if (this.layer === 'spread') {
+          if (p.id === frame || (bottom && p.group === 'display')) continue;
+          const level = shell ? 4 : p.id === board ? 1 : p.kind === 'screw' ? 3 : 2;
+          restore.push([obj, obj.position.y]);
+          obj.position.y += (bottom === (obj.parent === this.frames.service) ? 1 : -1) * level * this.spacing;
+        } else if (shell) {
+          restore.push([obj, obj.position.y]);
+          if (this.layer === 'xray' && draw === this.drawScene && p.id === cover) {
+            this.ghost ??= new THREE.MeshBasicMaterial({ color:0x46d8ec, opacity:0.18, transparent:true, depthWrite:false });
+            obj.traverse(mesh => {
+              if (!mesh.isMesh || mesh.userData.proxy) return;
+              materials.push([mesh, mesh.material, mesh.castShadow]);
+              mesh.material = this.ghost;
+              mesh.castShadow = false;
+            });
+          } else obj.visible = false;
+        }
+      }
+      this.scene.updateMatrixWorld();
+      return draw();
+    } finally {
+      for (const [mesh, mat, shadow] of materials) { mesh.material = mat; mesh.castShadow = shadow; }
+      for (const [obj, height] of restore) { obj.visible = true; obj.position.y = height; }
+      this.tray.visible = trayVisible;
+      this.charger.visible = chargerVisible;
+      pivot.rotation.z = angle; pivot.position.y = y;
+      this.scene.updateMatrixWorld();
+    }
+  }
+
+  drawScene = () => {
+    const target = this.objectFor(this.guideIds.values().next().value);
+    if (target?.visible) {
+      if (!this.outline) {
+        this.outline = new THREE.Box3Helper(new THREE.Box3());
+        this.outline.material.toneMapped = false;
+        this.scene.add(this.outline);
+      }
+      this.outline.visible = true;
+      this.outline.box.setFromObject(target).expandByScalar(0.6);
+      this.outline.material.color.set(this.guideMode === 'guide' ? 0xffa216 : 0x00cfdf);
+    } else if (this.outline) this.outline.visible = false;
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  pick(x, y) { return this.withLayers(() => this.pickScene(x, y)); }
+
+  pickScene(clientX, clientY) {
     if (!this.device) return null;
     const r = this.canvas.getBoundingClientRect();
     this.pointer.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
@@ -582,7 +662,9 @@ export class AtlasScene {
   }
 
   /** Screen-space position (client px) of a part, for tests and callouts. */
-  screenPosition(id) {
+  screenPosition(id) { return this.withLayers(() => this.projectPart(id)); }
+
+  projectPart(id) {
     const obj = id === '@charger' ? this.charger : this.objs.get(id); if (!obj) return null;
     this.camera.updateMatrixWorld(); this.scene.updateMatrixWorld();
     const p = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()).project(this.camera);
@@ -704,7 +786,7 @@ export class AtlasScene {
     const pulse = 0.55 + 0.45 * Math.sin(now / 260);
     for (const m of this.hiCache.values()) if (m.userData.mode === 'guide') m.emissiveIntensity = GUIDE.intensity * pulse;
     this.controls.update();
-    if (this.device) this.renderer.render(this.scene, this.camera);
+    if (this.device && this.canvas.clientWidth) this.withLayers(this.drawScene);
   }
 }
 
@@ -717,6 +799,8 @@ export class PartPreview {
     this.scene = new THREE.Scene();
     addStudio(this.scene, this.renderer, 200);
     this.camera = new THREE.PerspectiveCamera(28, 1, 1, 4000);
+    this.orbit = new OrbitControls(this.camera, canvas);
+    this.orbit.enablePan = false;
     this.holder = new THREE.Group(); this.scene.add(this.holder);
     this.running = false;
   }
@@ -730,6 +814,9 @@ export class PartPreview {
     const radius = box.getBoundingSphere(new THREE.Sphere()).radius || 10;
     const dist = (radius / Math.sin((this.camera.fov / 2) * Math.PI / 180)) * 1.15;
     this.camera.position.set(0, dist * 0.55, dist * 0.84); this.camera.lookAt(0, 0, 0);
+    this.orbit.minDistance = radius * 1.1;
+    this.orbit.maxDistance = dist * 3;
+    this.orbit.update();
     this.camera.near = dist / 50; this.camera.far = dist * 10; this.camera.updateProjectionMatrix();
     if (!this.running) { this.running = true; const loop = (now) => { if (!this.running) return; this.render(now); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   }
@@ -738,9 +825,9 @@ export class PartPreview {
     const w = this.canvas.clientWidth || 300; const h = this.canvas.clientHeight || 200;
     const pr = this.renderer.getPixelRatio();
     if (this.canvas.width !== Math.round(w * pr) || this.canvas.height !== Math.round(h * pr)) { this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
-    this.holder.rotation.y = now / 2600;
+    this.orbit.update();
     this.renderer.render(this.scene, this.camera);
   }
 
-  stop() { this.running = false; this.holder.clear(); }
+  stop() { this.running = false; this.orbit.dispose(); this.holder.clear(); }
 }
