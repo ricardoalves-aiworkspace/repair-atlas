@@ -47,7 +47,7 @@ export const STR = {
   'ux.help': ["Como usar", "How to use", "Mode d’emploi"],
   'ux.menu': ["Menu", "Menu", "Menu"],
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.53 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.53 · open source (MIT) · educational simulation', 'Repair Atlas 0.53 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.54 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.54 · open source (MIT) · educational simulation', 'Repair Atlas 0.54 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
   'pwa.updated': ['Nova versão do Repair Atlas disponível.', 'A new version of Repair Atlas is available.', 'Une nouvelle version de Repair Atlas est disponible.'],
   'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],

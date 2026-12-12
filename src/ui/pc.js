@@ -1,3 +1,6 @@
+import {benchmark,uses} from './benchmark.js';
+import {prices,total,jobs,qualifies,thermal} from '../core/benchmark.js';
+import {place,needed} from '../core/pc.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
 import {say as s} from '../core/training.js';
@@ -45,9 +48,36 @@ export function pcBuilder(){
     catch{saveNote.textContent=s('Não salvo','Unsaved','Non enregistré');}
     render(animate);
   }
+  const extra=h('div');
+  info.after(extra);
+  const update=changes=>commit({...state,...changes});
+  function controls(){
+    const p=state.parts,fan=state.fan??65;
+    const toggle=(id,title)=>h('label',null,h('input',{type:'checkbox',checked:state[id],onchange:e=>update({[id]:e.target.checked})}),title);
+    const temp=thermal(p,fan,state.water,state.tidy);
+    const details=h('details',{open:extra.querySelector('details')?.open},
+      h('summary',null,s('Gabinete e temperatura','Case and thermals','Boîtier et température'),' · ',temp,' °C'),
+      h('p',null,s('CPU sob carga simulada · entrada frontal → saída traseira','Simulated CPU load · front intake → rear exhaust','Charge simulée · entrée avant → sortie arrière')),
+      toggle('water','Water cooler'),toggle('tidy',s('Organizar cabos','Route cables','Ranger les câbles')),
+      h('label',null,'RGB ',h('input',{type:'color',value:state.rgb||'#49d1cf',onchange:e=>update({rgb:e.target.value})})),
+      h('p',null,'CPU_FAN · ',fan,'% ',h('input',{type:'range',min:20,max:100,value:fan,onchange:e=>update({fan:+e.target.value})})),
+      temp>=85&&h('p',{class:'pcFault'},s('Aumente a ventilação.','Increase cooling.','Augmentez la ventilation.')));
+    const shop=h('details',{open:extra.querySelectorAll('details')[1]?.open},
+      h('summary',null,s('Loja e carreira','Store and career','Boutique et carrière'),' · R$ ',total(p)),
+      h('p',null,s('Preços fictícios · selecione peças em Componentes.','Simulated prices · shop in Components.','Prix simulés · choisir dans Composants.')),
+      h('label',null,s('Orçamento','Budget','Budget'),h('input',{type:'number',min:0,value:state.budget??7000,onchange:e=>update({budget:Math.max(0,+e.target.value)})})),
+      h('p',{class:total(p)>(state.budget??7000)?'pcFault':''},'Δ R$ ',(state.budget??7000)-total(p)),
+      jobs.map(({limit,kind,min},i)=>{
+        const done=state.done||[];
+        const deliver=button(uses()[kind]+' · R$ '+limit+' · ≥ '+min+(done.includes(i)?' ✓':''),()=>update({done:[...done,i]}));
+        deliver.disabled=done.includes(i)||state.phase!=='running'||!qualifies(p,i);
+        return deliver;
+      }),h('p',null,s('Entregue após iniciar o sistema dentro do preço e índice exigidos.','Deliver after boot within budget and score target.','Livrez après démarrage selon le budget et l’indice.')));
+    clear(extra,h('div',{class:'rowline'},button('Benchmark',()=>benchmark(p)),state.phase==='off'&&toggle('free',s('Montagem livre','Free assembly','Montage libre'))),details,shop);
+  }
   function selectPreset(index){
     if(state.installed.length&&!confirm(s('Substituir esta montagem?','Replace this build?','Remplacer le montage ?')))return;
-    commit(fresh(index));
+    commit({...fresh(index),done:state.done,budget:state.budget,free:state.free});
   }
   function configure(){
     const form=h('div',{class:'pcOptions'});
@@ -59,7 +89,7 @@ export function pcBuilder(){
           select.value=state.parts[id];return;
         }
         commit(next);
-      }},choices.map((name,i)=>h('option',{value:i,selected:i===state.parts[id]},name)));
+      }},choices.map((name,i)=>h('option',{value:i,selected:i===state.parts[id]},name," · R$ ",prices({...state.parts,[id]:i})[id])));
       form.append(h('label',null,names[id],select));
     }
     clear(panel,h('h3',null,s('Projetos iniciais','Starter builds','Configurations')),
@@ -86,12 +116,20 @@ export function pcBuilder(){
       monitor:'GPU → DisplayPort → Monitor',
       ac:'AC → PSU'
     };
+    function put(id){
+      const missingParts=needed(state,id);
+      if(missingParts.length){note.textContent=s('Instale primeiro','Install first','Installez d’abord')+' · '+missingParts.map(k=>names[k]).join(', ');return;}
+      commit(place(state,id),id);
+    }
+    canvas.ondragover=e=>e.preventDefault();
+    canvas.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(state.free&&missing.includes(id))put(id);};
     const index=order.indexOf(next);
     const action=index>=10&&next!=='panel'?s('Conectar','Connect','Brancher'):s('Instalar','Install','Installer');
     const add=button(action+' · '+names[next],()=>commit(install(state,next),next),true);
     add.disabled=!!faults(state.parts).length;
     clear(panel,h('progress',{max:order.length,value:state.installed.length}),
       h('h3',null,state.installed.length,' / ',order.length,' · ',next?names[next]:s('Pronto para ligar','Ready to boot','Prêt à démarrer')),
+      state.free&&h('p',null,s('Arraste uma peça para a bancada 3D ou toque na lista. O encaixe é automático.','Drag a part to the 3D bench or tap to snap it in.','Glissez une pièce sur le banc 3D ou touchez-la.')),
       tips[next]&&h('p',null,tips[next]),
       h('div',{class:'rowline'},next&&add,button(s('Ligar PC','Power on','Allumer'),()=>{
         if(faults(state.parts).length||next){
@@ -106,8 +144,10 @@ export function pcBuilder(){
           ()=>{if(done){
             const result=detach(state,id);
             if(state.installed.length-result.installed.length===1||confirm(s('Retirar também as conexões e peças dependentes?','Also remove dependent parts and connections?','Retirer aussi les éléments liés ?')))commit(result);
-          }else commit(install(state,id),id);},id===next);
-        row.disabled=!done&&(id!==next||add.disabled);
+          }else if(state.free)put(id);else commit(install(state,id),id);},id===next);
+        row.disabled=!done&&((!state.free&&id!==next)||add.disabled);
+        row.draggable=!!state.free&&!done&&!row.disabled;
+        row.ondragstart=e=>e.dataTransfer.setData('text/plain',id);
         row.title=done?s('Retirar','Remove','Retirer'):names[id];return row;
       })),h('small',null,s('Toque em um item instalado para retirá-lo.','Tap an installed item to remove it.','Touchez un élément installé pour le retirer.')));
     const list=panel.querySelector('.pcSteps'),active=list.querySelector('.primary');
@@ -119,9 +159,14 @@ export function pcBuilder(){
     const p=state.parts;
     const screen=h('div',{class:'bootScreen'},h('h2',null,labels[phase]),
       ['cpu','ram','gpu','disk'].map(id=>h('p',null,'✓ ',names[id],' · ',options[id][p[id]])));
+    if(phase==='uefi'){
+      screen.append(h('label',null,'CPU_FAN ',h('select',{onchange:e=>update({fan:+e.target.value})},[35,65,100].map(n=>h('option',{value:n,selected:n===(state.fan??65)},n+'%')))),
+        h('label',null,h('input',{type:'checkbox',checked:state.xmp,onchange:e=>update({xmp:e.target.checked})}),' XMP / EXPO · ',p.ram%2?(state.xmp?6000:4800):(state.xmp?3200:2400),' MT/s'));
+    }
     if(phase!=='running'){
       const actions={post:'UEFI →',uefi:state.os?'Boot · SSD':'Boot · USB',setup:s('Instalar Atlas OS no SSD','Install Atlas OS on SSD','Installer Atlas OS sur SSD')};
       screen.append(button(actions[phase],()=>commit(advance(state))));
+      if(phase==='uefi'&&state.os)screen.append(button('Boot · USB',()=>update({phase:'setup'})));
       if(phase==='uefi'&&!state.os)screen.append(button('Boot · SSD',()=>note.textContent=s('SSD vazio. Use USB.','Blank SSD. Use USB.','SSD vide. Utilisez USB.')));
     }else{
       screen.append(h('h3',null,s('Sistema iniciado','System running','Système démarré')),
@@ -136,12 +181,26 @@ export function pcBuilder(){
     view?.assemble(editing||!state.installed.length?{...state,installed:preview}:state,spread.value/100,animate);
   }
   function render(animate){
+    canvas.ondrop=null;
+    controls();
     draw(animate);
     const {watts,capacity,score}=metrics(state.parts),errors=faults(state.parts);
     clear(info,h('div',{class:'card'},(editing||!state.installed.length)&&h('p',null,s('Prévia 3D','3D preview','Aperçu 3D')),h('b',null,watts,' W / ',capacity,' W · ',s('Estimativa virtual','Virtual estimate','Estimation virtuelle')),
       h('meter',{min:0,max:capacity,value:watts}),errors.length?errors.map(id=>h('p',{class:'pcFault'},reasons[id])):
       h('p',null,'✓ ',s('Configuração compatível','Compatible configuration','Configuration compatible'))));
     clear(toolbar);
+    if(!editing&&state.phase==='off'&&!remaining(state).length){
+      const errors={
+        fan:s('Ventoinha parada · verifique CPU_FAN','Fan stopped · check CPU_FAN','Ventilateur arrêté · CPU_FAN'),
+        monitor:s('Sem vídeo · verifique DisplayPort','No video · check DisplayPort','Pas de vidéo · DisplayPort'),
+        eps:s('Sem POST · verifique EPS','No POST · check EPS','Pas de POST · EPS')
+      };
+      const diagnostic=button(s('Simular falha','Simulate fault','Simuler une panne'),()=>{
+        const id=Object.keys(errors)[Math.floor(Math.random()*3)];
+        commit(detach(state,id));note.textContent=errors[id];
+      });
+      info.append(diagnostic);
+    }
     if(state.phase!=='off'){startup(score);return;}
     toolbar.append(button(s('Componentes','Components','Composants'),()=>{editing=true;render();},editing),
       button(s('Montagem','Assembly','Montage'),()=>{editing=false;render();},!editing));

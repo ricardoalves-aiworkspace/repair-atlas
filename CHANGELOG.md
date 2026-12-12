@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.54 — 2026-12-12
+
+- Benchmark local de CPU, comparação de medições e planejamento de upgrades por orçamento.
+- Montagem livre, loja simulada, três pedidos, falhas, refrigeração, RGB e ajustes na UEFI.
+
 ## 0.53 — 2026-12-12
 
 - Montagem guiada de PC em 3D com três projetos, compatibilidade, cabeamento, inicialização virtual e comparação de upgrades.

@@ -78,3 +78,14 @@ export function restore(saved){
   if(saved.phase!=='off'&&(remaining(saved).length||faults(saved.parts).length))return fresh();
   return saved;
 }
+
+export function needed(state,id){
+  const order=plan(state.parts);
+  const required=id==='panel'?order.slice(0,-3):id==='ac'?['panel','monitor']:
+    Object.keys(dependents).filter(k=>dependents[k].includes(id));
+  return required.filter(k=>!state.installed.includes(k));
+}
+export function place(state,id){
+  if(state.phase!=='off'||faults(state.parts).length||!remaining(state).includes(id)||needed(state,id).length)return state;
+  return {...state,installed:[...state.installed,id]};
+}

@@ -73,6 +73,9 @@ export function seriesScene(canvas,item){
       for(const i of [0,1])line(17+i,0xff8925,[.1,1.87+i*.31,3.04],[.84+i*.39,2.34,2.66],[.84+i*.39,1.66,1.87]);
       line(19,0x447cd8,[-4.49,1.36,1.1],[-5.8,1.26,.9],[-6.1,.7,-2.15]);
       line(20,0x404854,[-4.48,1.31,3.6],[-5.7,.6,3.94],[-6.7,.6,3.58]);
+      line(3,0x219cb9,[-1.4,1.87,-2],[1.4,2.1,-3.2],[3.5,2,-3.6]);
+      line(3,0x2269b6,[-1.7,1.87,-2],[.7,2,-1.4],[3.5,2,-.7]);
+      box(3,3.5,1.5,-2.1,1.1,.8,3.8,dark);
       // Transparent window keeps installed components visible after closing the case.
       groups[4].children[0].material.setValues({transparent:true,opacity:.15,depthWrite:false});
     }
@@ -159,11 +162,14 @@ export function seriesScene(canvas,item){
       cancelAnimationFrame(frame);
       const names=['chassis','board','disk','cooler','panel','ram','psu','gpu','posts','cpu','paste','atx','eps','fan','front','sata','power','pci','pci2','monitor','ac'];
       const p=state.parts;
+      groups[3].children.slice(-7).forEach(m=>m.visible=!!state.water);
+      groups[5].children.forEach((m,i)=>{if(i%2)m.material.color.set(state.rgb||'#49d1cf');});
+      for(const g of groups.slice(11,19))g.children[0].material.transparent=true,g.children[0].material.opacity=state.tidy?.25:1;
       groups[7].scale.x=[.68,.86,1][p.gpu];
       groups[3].scale.y=p.cooler?1.15:1;
       groups[9].children[0].material.color.set(p.cpu===2?0x5aa7cc:0xb9bfc8);
       groups[1].children[0].material.color.set([0x126455,0x20354b,0x25598c][p.board]);
-      groups[5].children.forEach((m,i)=>m.visible=p.ram===3||[0,1,4,5].includes(i));
+      groups[5].children.forEach((m,i)=>m.visible=p.ram===3||[2,3,6,7].includes(i));
       groups[2].scale.set(p.disk ? .5:1,1,p.disk ? .75:1);
       groups[2].position.set(p.disk?-3.03:0,0,p.disk?-2.29:0);
       const start=performance.now();

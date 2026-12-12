@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.53"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.54"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -630,3 +630,16 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
  .pcOptions { grid-template-columns:1fr; }
  .pcGrid .rowline { margin:6px 0; }
 }
+.benchPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.benchPair label,.benchPair input,.benchPair select {display:block;width:100%;min-width:0;margin:6px 0 10px;font-size:14px}
+.benchPair .card {min-width:0;padding:10px}
+.benchRow {display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 0}
+.benchRow div {grid-column:1/-1}
+.benchRow i {display:block;background:#859bb6;height:6px;border-radius:6px;margin:3px 0}
+.benchRow i+i {background:#0ca793}
+@media(max-width:550px){.benchPair{grid-template-columns:1fr}}
+.pcGrid details {padding:10px 0;border-top:1px solid #8899aa55}
+.pcGrid summary,.pcSteps [draggable=true] {cursor:pointer;font-weight:600}
+.pcGrid details label {display:inline-flex;align-items:center;gap:6px;margin:6px}
+.pcGrid details input {max-width:130px}
+.pcGrid details .btn {margin:4px}
