@@ -8,7 +8,13 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.54** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.55** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Aprender na bancada
+
+Abra **Como usar** para pesquisar atividades, ferramentas e termos. No desafio do dia, escolha a ferramenta e toque nos círculos numerados. Leia a medição, escolha a causa, aplique a correção e compare o autoteste com o resultado anterior. As medições do laboratório são fictícias.
+
+Em **Benchmark → Hardware real**, compare a suíte de rasterização Ultra do [Tom’s Hardware](https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html) ou as colunas Ultra, QHD e 4K de jogos do Notebookcheck. Os links por placa aparecem no resultado. O [índice de CPU](https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html) é independente. Referências de 12/12/2026. Informe duas ofertas do mesmo upgrade e salve uma cópia por máquina. O diagnóstico por resolução é indicativo. A impressão em PDF depende do navegador.
 
 ## Benchmark e planejamento
 
@@ -22,7 +28,7 @@ No menu inicial, escolha **Montar PC**. Personalize um projeto Básico, Gaming o
 
 Use **Salvar referência**, desligue, troque uma peça e compare o índice após reiniciar. A montagem fica salva neste navegador. Peças, consumo e desempenho são simulações didáticas.
 
-## Catálogo de 75 aparelhos · 0.54
+## Catálogo de 75 aparelhos · 0.55
 
 A expansão inclui dez torres, cinco smartphones, cinco consoles e cinco notebooks. Os filtros mostram 10 desktops, 20 smartphones, 9 consoles, 30 notebooks, 3 tablets e 3 mini PCs ou placas. Os modelos de escritório usam uma configuração ilustrativa sem GPU dedicada. Nas outras torres, há um módulo de vídeo separado. Use **Avaliação prática** para desmontar e remontar o conjunto virtual em 12 ou 14 ações.
 

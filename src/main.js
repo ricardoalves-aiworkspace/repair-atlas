@@ -940,7 +940,7 @@ function showCatalog() {
   document.body.classList.remove('wide','partsOpen');
   document.title = 'Repair Atlas';
   document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
-  clear($('actions'), btn('? ' + t('ux.help'), () => hub('help')),
+  clear($('actions'), btn('? ' + t('ux.help'), () => document.querySelector('.campusGuide')?.click()),
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },

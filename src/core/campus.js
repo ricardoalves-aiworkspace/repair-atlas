@@ -5,6 +5,10 @@ export function day(at=Date.now()){
   const d=new Date(at);
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 }
+function dailyCase(today){
+  const id=today%cases.length;
+  return cases[id].type==='printer'?4:id;
+}
 export function stats(rows,today=day()){
   const pass=rows.filter(r=>r.score>=70);
   const dates=new Set(pass.map(r=>day(r.at)));
@@ -12,11 +16,11 @@ export function stats(rows,today=day()){
   for(let n=dates.has(today)?today:today-1; dates.has(n); n--)streak++;
   const week=today-(today+3)%7;
   const weekly=new Set(pass.filter(r=>day(r.at)>=week && day(r.at)<=today).map(r=>r.id)).size;
-  const daily=today%cases.length;
+  const daily=dailyCase(today);
   const dailyDone=pass.some(r=>r.id===daily&&day(r.at)===today);
   const solved=new Set(pass.map(r=>r.id)).size;
   const perfect=pass.some(r=>r.score===100);
-  const bonus=new Set(pass.filter(r=>day(r.at)%cases.length===r.id).map(r=>day(r.at))).size;
+  const bonus=new Set(pass.filter(r=>dailyCase(day(r.at))===r.id).map(r=>day(r.at))).size;
   const xp=pass.reduce((n,r)=>n+r.score,0)+bonus*50;
   return {xp,streak,level:1+Math.floor(xp/300),daily,dailyDone,weekly,solved,perfect,total:pass.length};
 }

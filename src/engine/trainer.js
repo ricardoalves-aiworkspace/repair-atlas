@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createRenderer, addStudio } from './scene.js';
 
 const sizes = { desktop:[8,10], gaming:[9,11], mini:[6,6], mobile:[4,8], server:[14,7], console:[10,6], printer:[10,8] };
-export function trainingScene(canvas,type) {
+export function trainingScene(canvas,type,caseId) {
   const renderer = createRenderer(canvas);
   renderer.shadowMap.enabled = false;
   const scene = new T.Scene();
@@ -59,7 +59,19 @@ export function trainingScene(canvas,type) {
   }
   box(lid,0,1.22,0,w,.25,d,type==='printer'?0xf0f1f3:0x48566c);
   for(let i=0;i<9;i++) box(lid,0,1.36,i*.16-.65,w*.46,.04,.07,dark);
-  for(const x of [-1,1]) for(const z of [-1,1]) box(lid,x*(w/2-.34),1.37,z*(d/2-.34),.18,.05,.18,steel);
+  const screws=[];
+  for(const x of [-1,1]) for(const z of [-1,1]) screws.push(box(lid,x*(w/2-.34),1.37,z*(d/2-.34),.23,.06,.23,steel));
+  const target=[
+    [-2.2,.85,3.25],[w*.2,.85,-d*.2],[-w*.33+.38,1.1,d*.19],[1.55,.7,1.48],
+    [0,.72,1],[4.35,.65,1.3],[-2,1.6,0],[0,.74,0],[-.35,.74,1.35]
+  ][caseId]||[0,.75,0];
+  const [tx,ty,tz]=target;
+  const module=box(body,tx,ty-.12,tz,caseId===0?2.7:1.1,.32,caseId===0?1.9:.75,dark);
+  const indicator=box(body,tx,ty+.08,tz,.68,.1,.35,gold);
+  const strap=box(body,-w/2,1.48,0,.42,.18,.95,teal);
+  strap.visible=false;
+  const dust=[];
+  if(caseId===1||caseId===6)for(let i=0;i<20;i++)dust.push(box(body,tx+Math.sin(i)*.66,ty+.2,tz+Math.cos(i*3)*.6,.23,.16,.2,0xb69d79));
   const tip=box(instrument,0,.96,0,.13,1.9,.13,steel);
   const handle=box(instrument,0,2.5,0,.46,1.55,.46,teal);
   const extra=[];
@@ -79,7 +91,21 @@ export function trainingScene(canvas,type) {
   detail('paste',0,1.55,0,.57,1.38,.57,0xeef1f4);
   detail('paste',0,2.96,0,.86,.17,.79,steel);
   instrument.visible=false;
-  function draw(){renderer.render(scene,camera);}
+  let markers=[],action='';
+  function position(index){
+    if(action==='driver'||action==='pry')return screws[index].position.clone();
+    if(action==='esd')return strap.position.clone();
+    if(action==='test')return new T.Vector3(0,.8,0);
+    return new T.Vector3(tx,ty+.25,tz);
+  }
+  function draw(){
+    renderer.render(scene,camera);
+    markers.forEach((m,i)=>{
+      const pt=position(i).project(camera);
+      m.style.left=Math.max(7,Math.min(93,50+pt.x*50))+'%';
+      m.style.top=Math.max(10,Math.min(90,50-pt.y*50))+'%';
+    });
+  }
   function resize(){
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(!width||!height)return;
@@ -91,7 +117,16 @@ export function trainingScene(canvas,type) {
   controls.addEventListener('change',draw);resize();
   let raf;
   return {
+    mark(tool,buttons){action=tool;markers=buttons;draw();},
+    release(i){screws[i].visible=false;draw();},
     animate(tool) {
+      if(tool==='esd')strap.visible=true;
+      if(tool==='brush')dust.forEach(m=>m.visible=false);
+      if(['service','paste','pin','brush'].includes(tool)){
+        module.material.color.set(teal);
+        indicator.material.color.set(0xb2ffb5);
+      }
+      if(tool==='meter')indicator.material.color.set(0xff6944);
       cancelAnimationFrame(raf);
       const start=performance.now(), opening=['driver','pry'].includes(tool);
       if(!opening && tool!=='esd')lid.visible=false;
@@ -102,8 +137,8 @@ export function trainingScene(canvas,type) {
       handle.material.color.set(tool==='meter'?gold:teal);
       instrument.visible=!['test','esd','service'].includes(tool);
       function tick(now) {
-        const k=Math.min(1,(now-start)/600);
-        instrument.position.set(opening?w/2-.34:tool==='brush'?Math.sin(k*12):0, (opening?1.4:.7)+Math.abs(k-.5)*2,opening?d/2-.34:0);
+        const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/600);
+        instrument.position.set(opening?w/2-.34:tx+(tool==='brush'?Math.sin(k*12):0), (opening?1.4:ty+.22)+Math.abs(k-.5)*2,opening?d/2-.34:tz);
         instrument.rotation.y=tool==='driver'?k*18:0;
         if(opening){lid.position.y=k*2;lid.position.x=k*w;lid.visible=k<1;}
         if(k===1)instrument.visible=false;

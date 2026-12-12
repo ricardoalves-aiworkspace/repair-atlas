@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.54"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.55"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -643,3 +643,31 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .pcGrid details label {display:inline-flex;align-items:center;gap:6px;margin:6px}
 .pcGrid details input {max-width:130px}
 .pcGrid details .btn {margin:4px}
+.realBench {margin:20px 0;padding:16px 0;border-block:1px solid #8398ac66}
+.realBench p,.realBench a {overflow-wrap:anywhere}
+.realBench a {color:inherit;text-decoration:underline}
+.realGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.realGrid input,.realGrid select {width:100%;display:block;margin-top:4px;min-width:0}
+.realBench .benchRow i {print-color-adjust:exact}
+@media(max-width:570px){.realGrid{grid-template-columns:1fr}}
+@media print {#printAtlas a {color:inherit} #printAtlas a::after{content:" (" attr(href) ")";overflow-wrap:anywhere;font-size:10px}}
+.learnEntry{padding:14px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.learnEntry summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.repairStage{position:relative;min-height:150px}
+.targets{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.targets .repairTarget{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;padding:0;width:40px;height:40px;border-radius:50%;background:#fbc34d;color:#10233a;border:3px solid white;box-shadow:0 0 0 5px #173b5555;font-weight:800}
+.targets .repairTarget:disabled{background:#70e5c6;opacity:1}
+.repairStage:not(:has(canvas)) .repairTarget{position:static;transform:none}
+.repairState,.actionNote:not(:empty){background:#10344a;color:#a6ffdf;border-radius:10px;padding:12px;font-weight:650;margin:0 0 10px}
+.repairRoute {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.repairRoute span {flex:1;padding:9px;background:var(--panel2);border-radius:8px;font-size:13px;text-align:center}
+.repairRoute .current{background:#096858;color:white}
+.repairRoute .passed{background:#c9f3e5;color:#155949}
+.repairLog {display:grid;gap:5px;font-size:13px;margin:14px 0}
+.repairOptions {grid-template-columns:1fr}
+.repairOptions .btn {white-space:normal;text-align:left;padding:12px}
+.missionGoal{line-height:1.5}
+@media(max-width:700px){.repairStage .practice3d{height:26vh}.repairRoute span{font-size:11px;padding:5px}.repairStage .repairTarget{width:34px;height:34px}}
+.moduleTip{margin:12px 20px 0;border-left:4px solid var(--accent);padding:10px 14px;background:var(--panel2);line-height:1.5}
+.campusHero .campusGuide{background:white;color:#134034;border:none;margin-bottom:5px}
+.studioContent > [hidden]{display:none!important}.benchIntro{line-height:1.55;border-left:3px solid var(--accent);padding:8px 14px}

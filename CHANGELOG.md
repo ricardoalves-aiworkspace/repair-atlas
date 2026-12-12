@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.55 — 2026-12-12
+
+- Desafio com pontos de ação em 3D, orientação, registro e verificação. Guia pesquisável na tela inicial.
+- Referências de hardware, jogos, diagnóstico, cotações, histórico local e relatório para impressão.
+
 ## 0.54 — 2026-12-12
 
 - Benchmark local de CPU, comparação de medições e planejamento de upgrades por orçamento.

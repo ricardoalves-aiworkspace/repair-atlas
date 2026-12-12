@@ -1,3 +1,4 @@
+import {guide,guideTitle,moduleTips} from './learn.js';
 import {blueprint,navIcon} from './blueprint.js';
 import {instrumentTitle,instruments} from './instruments.js';
 import {studiesTitle,studies} from './studies.js';
@@ -88,16 +89,25 @@ export function campus(sound){
     button(roomTitle(),()=>classroom(sound)),button(backupTitle(),backup),
     button(s('Eletrônica','Electronics','Électronique'),electronics),
     button(s('Danos','Damage','Dégâts'),()=>damageLab()),button(careerTitle(),()=>career(sound)),button(s('Biblioteca e editor','Library & editor','Bibliothèque et éditeur'),library),button(rankTitle(),ranking));
-  Array.from(nav.children).forEach((b,i)=>b.prepend(navIcon(i)));
+  const tips=moduleTips();
+  Array.from(nav.children).forEach((b,i)=>{
+    b.prepend(navIcon(i));
+    b.addEventListener('click',()=>{
+      const active=document.querySelector('dialog[open]:last-of-type');
+      const body=active?.querySelector('.studioContent,.academyBody');
+      if(body)body.before(h('div',{class:'moduleTip'},h('b',null,b.textContent+' · '),tips[i]));
+    });
+  });
   const hero=h('section',{class:'campusHero'},
     h('div',null,h('small',null,s('CENTRAL DE TREINAMENTO','TRAINING CENTER','ESPACE DE FORMATION')),
       h('h2',null,name?s('Olá, ','Hello, ','Bonjour, ')+name:s('Sua bancada','Your workbench','Votre établi')),
+      h('button',{class:'btn primary campusGuide',onclick:()=>guide(nav,()=>academy(sound,daily))},guideTitle()),
       h('p',null,s('Nível ','Level ','Niveau '),me.level,' · ',me.xp,' XP · ',me.streak,me.streak===1?s(' dia de estudo',' study day',' jour d’étude'):s(' dias seguidos',' day streak',' jours de suite')),
       h('progress',{max:cases.length,value:me.solved,'aria-label':labTitle()}),
       h('div',null,me.solved,'/',cases.length,' · ',me.total,s(' reparos aprovados',' passed repairs',' réparations validées'))),
     blueprint(),
     h('div',{class:'daily'},h('small',null,s('DESAFIO DO DIA','DAILY CHALLENGE','DÉFI DU JOUR')),
-      h('h3',null,label(daily)),button(me.dailyDone?s('Concluído ✓','Completed ✓','Terminé ✓'):s('Iniciar','Start','Commencer')+' · +50 XP',()=>academy(sound,daily)),
+      h('h3',null,label(daily)),h('p',null,daily.steps.length,s(' etapas · Abra, meça e repare no modelo 3D.',' steps · Open, measure and repair in 3D.',' étapes · Ouvrez, mesurez et réparez en 3D.')),button(me.dailyDone?s('Concluído ✓','Completed ✓','Terminé ✓'):s('Iniciar','Start','Commencer')+' · +50 XP',()=>academy(sound,daily)),
       h('div',null,s('Missão semanal · 3 casos distintos','Weekly mission · 3 distinct cases','Mission hebdomadaire · 3 cas distincts'),' · ',Math.min(me.weekly,3),'/3',me.weekly>=3?' ★':'')));
   const rail=h('details',{class:'rail',open:innerWidth>850},h('summary',null,t('ux.menu')),nav);
   return h('div',{class:'campus'},rail,hero);

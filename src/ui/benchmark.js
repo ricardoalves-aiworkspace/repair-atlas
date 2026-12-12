@@ -1,3 +1,4 @@
+import {planner} from './planner.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
 import {say as s} from '../core/training.js';
@@ -105,7 +106,22 @@ export function benchmark(parts){
   test.append(h('b',null,'CPU · JavaScript'),h('p',null,s('Mediana de 5 amostras em uma thread. Salve antes da troca e repita no mesmo navegador após o upgrade. Não mede GPU ou disco.','Median of 5 single-thread samples. Save before upgrading and repeat in the same browser. GPU and disk excluded.','Médiane de 5 essais sur un fil. Répétez sur le même navigateur après modification. GPU et disque exclus.')),run,output,
     button(s('Fixar resultado atual','Set baseline','Mémoriser'),()=>{if(data.rate){data.base=data.rate;save();display();}}));
   display();
-  root.append(test,h('h3',null,s('Comparar configurações','Compare configurations','Comparer les configurations')),
+  const real=planner(),sim=h('section');
+  const tabs=h('div',{class:'rowline'}),intro=h('p',{class:'benchIntro'});
+  const pages=[real,test,sim];
+  const tabLabels=[s('Hardware real','Real hardware','Matériel réel'),s('Testar CPU','Test CPU','Tester le CPU'),s('Simular montagem','Simulate build','Simuler le montage')];
+  const instructions=[
+    s('Escolha seu processador e sua placa de vídeo em Atual. Em Upgrade, altere uma peça por vez. As barras mostram referências publicadas. Ofertas e medições são opcionais.','Choose current parts and change one at a time. Bars show published results. Prices and measurements are optional.','Sélectionnez les composants actuels puis changez une pièce. Prix et mesures facultatifs.'),
+    s('Este teste mede quantos milhões de operações por segundo o navegador executa. Feche abas pesadas e repita nas mesmas condições.','Measures millions of iterations per second. Close busy tabs and repeat under matching conditions.','Mesure des millions d’itérations par seconde. Répétez à conditions identiques.'),
+    s('Use os perfis fictícios da bancada para aprender como cada peça afeta uma tarefa.','Explore the simulated components of the workbench.','Explorez les composants simulés de l’atelier.')
+  ];
+  function show(i){
+    pages.forEach((page,j)=>{page.hidden=i!==j;tabs.children[j].classList.toggle('primary',i===j);tabs.children[j].setAttribute('aria-pressed',String(i===j));});
+    intro.textContent=instructions[i];
+  }
+  tabLabels.forEach((label,i)=>tabs.append(button(label,()=>show(i))));
+  root.append(tabs,intro,...pages);show(parts?2:0);
+  sim.append(h('h3',null,s('Comparar configurações','Compare configurations','Comparer les configurations')),
     h('p',null,s('Selecione o perfil mais próximo. Nomes são etiquetas. Índices didáticos usam CPU, GPU e limites de memória, sem prever FPS reais. Compare medições com a mesma cena, resolução e ajustes. Menos segundos é melhor. Alterar um perfil limpa suas medições.','Select the closest profile. Names are labels. Scores model CPU, GPU and memory thresholds, not actual FPS. Match scenes and settings. Lower seconds are better. Profile changes clear measurements.','Choisissez le profil proche. Noms indicatifs. Indices simulés selon CPU, GPU et mémoire. Comparez à réglages identiques. Moins de secondes est préférable. Changer de profil efface les mesures.')),
     h('div',{class:'rowline'},button(s('Copiar meu PC para o plano','Copy PC to plan','Copier vers le projet'),()=>{data.pcs[1]={...data.pcs[0]};data.names[1]={...data.names[0]};data.results[1]={};save();draw();}),
     parts&&button(s('Usar montagem no plano','Use build in plan','Utiliser le montage'),()=>{data.pcs[1]={...parts};data.names[1]={};data.results[1]={};save();draw();}),status),

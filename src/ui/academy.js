@@ -1,3 +1,4 @@
+import {useTool,lessons} from './learn.js';
 import {modal} from './workshop.js';
 import {historyFile,mergeHistory} from '../core/offline.js';
 import { h, clear } from './dom.js';
@@ -71,7 +72,14 @@ export function academy(sound,start=null,finish=null){
     const canvas=h('canvas',{class:'practice3d'});
     const panel=h('div',{class:'exercise'});
     const bar=h('progress',{value:0,max:c.steps.length});
-    const message=h('p',{role:'status'});
+    const message=h('p',{role:'status',class:'actionNote'});
+    const stage=h('div',{class:'repairStage'},canvas),markers=h('div',{class:'targets'});
+    const log=h('div',{class:'repairLog'}),route=h('div',{class:'repairRoute'});
+    const readout=h('div',{class:'repairState','aria-live':'polite'},tl(c.symptom));
+    const help=useTool(),lesson=lessons()[c.id];
+    const phases=[s('Preparar','Prepare','Préparer'),s('Medir','Measure','Mesurer'),s('Diagnosticar','Diagnose','Diagnostic'),s('Reparar','Repair','Réparer'),s('Verificar','Verify','Vérifier')];
+    const focus=[s('Fonte','PSU','Alimentation'),'CPU','RAM B2','SSD NVMe',s('Bateria','Battery','Batterie'),'HDMI',s('Sensor','Sensor','Capteur'),s('Placa','Board','Carte'),'UEFI'][c.id];
+    stage.append(markers);
     let index=0,errors=0;
     const risk=h('input',{type:'checkbox'});
     const consequences=[
@@ -86,11 +94,13 @@ export function academy(sound,start=null,finish=null){
     const choices=cases.map(x=>x.id);
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
     clear(area,h('label',{class:'check',style:'float:right'},risk,s('Simular danos','Simulate damage','Simuler les dégâts')),button('← '+labTitle(),()=>{finish=null;home();}),h('h2',null,title(c)),bar,
-      h('div',{class:'practice'},canvas,panel),message,
+      h('p',{class:'missionGoal'},s('Objetivo · Corrija o sintoma e confirme no autoteste.','Goal · Fix the symptom and verify it.','But · Corrigez et vérifiez.'),' ',s('Resultado esperado','Expected result','Résultat attendu'),' · ',verification[c.id]),route,
+      h('div',{class:'practice'},h('div',null,stage,readout),h('div',null,message,panel)),log,
       h('small',null,s('Simulação simplificada. Cada erro custa 10 pontos.','Simplified simulation. Each error costs 10 points.','Simulation simplifiée. Chaque erreur coûte 10 points.')));
     dlg.scrollTop=0;
-    try{view=trainingScene(canvas,c.type);}catch{canvas.replaceWith(h('p',null,t('home.error')));}
-    function choose(choice){
+    try{view=trainingScene(canvas,c.type,c.id);}catch{canvas.replaceWith(h('p',null,t('home.error')));}
+    function choose(choice,applied=false){
+      const step=c.steps[index];
       if(!evaluate(c,index,choice)){
         errors++;relay();
         const fault={esd:0,driver:1,pry:2,pin:3,paste:4}[c.steps[index]];
@@ -99,10 +109,43 @@ export function academy(sound,start=null,finish=null){
             button(s('Reparar e retomar','Repair and resume','Réparer et reprendre'),draw,'primary'));
           return;
         }
-        message.textContent=s('Revise a tarefa e tente novamente.','Review the task and try again.','Relisez la tâche et réessayez.')+' · '+t('lab.points',{n:points(errors)});
+        message.textContent='−10 · '+(help[choice]||lesson)+' '+(help[step]?tl(tasks[step]):'');
+        panel.querySelector('small').textContent=(index+1)+' / '+c.steps.length+' · '+t('lab.points',{n:points(errors)});
         return;
       }
-      message.textContent='';
+      if(help[step]&&!applied){
+        const count=['driver','pry'].includes(step)?4:1;
+        const location=step==='esd'?s('Proteção ESD','ESD protection','Protection ESD'):count===4?s('Tampa','Cover','Capot'):step==='test'?s('Autoteste','Self-test','Autotest'):focus;
+        const counter=h('b',null,'0 / ',count);
+        let hits=0;
+        const targets=Array.from({length:count},(_,i)=>{
+          const b=button(String(i+1),()=>{
+            if(b.disabled)return;
+            b.disabled=true;b.textContent='✓';counter.textContent=++hits+' / '+count;
+            if(count===4){sound('screw');view?.release(i);}
+            if(hits===count){clear(markers);view?.mark('',[]);choose(choice,true);}
+          },'repairTarget');
+          b.setAttribute('aria-label',location+' '+(i+1));
+          return b;
+        });
+        clear(markers,targets);view?.mark(step,targets);
+        message.textContent=tl(tools[step])+' · '+location;
+        clear(panel,h('small',null,index+1,' / ',c.steps.length),h('h3',null,s('Toque nos círculos do modelo','Tap the circles on the model','Touchez les cercles du modèle'),' · ',counter),
+          h('p',null,help[step]),step==='service'&&h('b',null,tl(corrections[c.id])));
+        targets[0].focus({preventScroll:true});
+        stage.scrollIntoView({block:'nearest'});
+        return;
+      }
+      const effect={
+        esd:s('Proteção ativa','Protection active','Protection active'),
+        driver:s('Tampa removida','Cover removed','Capot retiré'),pry:s('Travas liberadas','Clips released','Clips libérés'),
+        meter:tl(c.reading),diagnosis:tl(c.cause),correction:tl(corrections[c.id]),
+        brush:s('Poeira removida','Dust removed','Poussière retirée'),paste:s('Pasta aplicada','Paste applied','Pâte appliquée'),
+        pin:s('Sinal reconectado','Signal restored','Signal rétabli'),service:tl(corrections[c.id])+' ✓',test:verification[c.id]
+      }[step];
+      message.textContent='✓ '+effect;
+      readout.textContent=effect;
+      log.prepend(h('div',null,'✓ ',index+1,' · ',effect));
       sound(choice==='driver'?'screw':'click');
       if(Object.hasOwn(tools,choice))view?.animate(choice);
       bar.value=++index;relay();
@@ -110,22 +153,34 @@ export function academy(sound,start=null,finish=null){
         const score=points(errors);
         data.results.push({name:data.name,id:c.id,score,at:Date.now()});save();
         if(finish){finish(score);finish=null;}
+        route.querySelectorAll('span').forEach(el=>el.className='passed');
         clear(panel,h('h2',null,score>=70?'★ ':'',t('lab.points',{n:score})),
-          h('p',null,tl(c.cause)),h('p',null,tl(c.reading)),
-          h('strong',null,tl(corrections[c.id])),h('div',{class:'reading'},verification[c.id]),
+          h('p',null,lesson),h('p',null,s('Antes','Before','Avant'),' · ',tl(c.reading)),
+          h('strong',null,tl(corrections[c.id])),h('div',{class:'reading'},s('Depois','After','Après'),' · ',verification[c.id]),
+          h('p',null,score>=70?s('Aprovado','Passed','Réussi'):s('Repita para alcançar 70 pontos.','Retry to earn 70 points.','Réessayez pour obtenir 70 points.')),
+          button(s('Repetir','Retry','Refaire'),()=>{closeScene();run(c);}),
           button(labTitle(),home,'primary'));
       } else draw();
     }
     function draw(){
       const step=c.steps[index];
-      if(step==='correction')choices.push(choices.shift());
+      const phase=index<2?0:index===2?1:index===3?2:step==='test'?4:3;
+      clear(route,phases.map((name,i)=>h('span',{class:i===phase?'current':i<phase?'passed':''},i<phase?'✓ ':i+1+' ',name)));
+      const shortList=list=>list.filter(id=>id!==c.id).slice(0,2);
+      const options=shortList(choices);options.splice((c.id+index)%3,0,c.id);
+      const available=Object.keys(tools).filter(id=>id!==step);
+      const toolsHere=[available[(index+c.id)%8],available[(index+c.id+3)%8]];
+      toolsHere.splice((index+1)%3,0,step);
       clear(panel,h('small',null,index+1,' / ',c.steps.length,' · ',t('lab.points',{n:points(errors)})),
         index>=3&&h('div',{class:'reading'},tl(c.reading)),
         h('h3',null,step==='correction'?s('Qual correção testar?','Which repair would you test?','Quelle correction tester ?'):step==='diagnosis'?s('Qual é a falha?','What failed?','Quelle est la panne ?'):tl(tasks[step])),
-        h('div',{class:'toolGrid'},step==='correction'?
-          choices.map(id=>button(tl(corrections[id]),()=>choose('fix-'+id))):step==='diagnosis'?
-          choices.map(id=>button(tl(cases[id].cause),()=>choose(id))):
-          Object.keys(tools).map(id=>button(tl(tools[id]),()=>choose(id)))));
+        help[step]&&h('p',null,s('Escolha a ferramenta. Depois toque no ponto indicado no aparelho.','Pick a tool, then tap the marked spot.','Choisissez un outil puis touchez le repère.')),
+        h('div',{class:'toolGrid repairOptions'},step==='correction'?
+          options.map(id=>button(tl(corrections[id]),()=>choose('fix-'+id))):step==='diagnosis'?
+          options.map(id=>button(tl(cases[id].cause),()=>choose(id))):
+          toolsHere.map(id=>button(tl(tools[id]),()=>choose(id)))),
+        h('details',{class:'learnEntry'},h('summary',null,help[step]?s('Para que serve cada ferramenta?','What does each tool do?','À quoi sert chaque outil ?'):s('Como interpretar a leitura?','How to read this result?','Comment interpréter ?')),
+          help[step]?toolsHere.map(k=>h('p',null,h('b',null,tl(tools[k])+' · '),help[k])):h('p',null,lesson)));
     }
     draw();
   }
