@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.26 — 2026-12-12
+
+- Central de treinamento com desafios, XP, carreira local, conquistas e visualização em lista.
+- Circuito interativo, simulação opcional de danos, editor de pacotes e biblioteca de roteiros.
+- Detalhes de componentes, GLB individual, inspeção 360° e acesso experimental a AR e VR via WebXR.
+
 ## 0.18 — 2026-12-12
 
 ### Novo

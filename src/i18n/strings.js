@@ -1,6 +1,7 @@
 // Repair Atlas — UI strings. key → [pt-BR, en, fr]. Device knowledge lives in the catalog data, not here.
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
+  'log.damage': ['Simulação de danos alterada', 'Damage simulation changed', 'Simulation de dégâts modifiée'],
   'log.seek': ['Histórico atualizado', 'History updated', 'Historique mis à jour'],
   'lab.replace': ["Iniciar um desafio substitui a montagem atual deste modelo. Continuar?", "Starting a challenge replaces this model’s current assembly. Continue?", "Le défi remplace le montage actuel de ce modèle. Continuer ?"],
   'lab.rules': ["Comece com 100 pontos. Uma dica custa 25 e cada ação recusada custa 5. Resolva a falha para registrar o resultado.", "Start with 100 points. A hint costs 25 and each rejected action costs 5. Solve the fault to record your score.", "Départ à 100 points. Un indice coûte 25 et chaque action refusée coûte 5. Corrigez la panne pour enregistrer le score."],
@@ -46,7 +47,7 @@ export const STR = {
   'ux.help': ["Como usar", "How to use", "Mode d’emploi"],
   'ux.menu': ["Menu", "Menu", "Menu"],
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.18 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.18 · open source (MIT) · educational simulation', 'Repair Atlas 0.18 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.26 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.26 · open source (MIT) · educational simulation', 'Repair Atlas 0.26 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
   'pwa.updated': ['Nova versão do Repair Atlas disponível.', 'A new version of Repair Atlas is available.', 'Une nouvelle version de Repair Atlas est disponible.'],
   'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],

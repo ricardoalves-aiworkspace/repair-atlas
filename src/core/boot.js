@@ -23,6 +23,8 @@ export function evaluateBoot(sim) {
   };
   const fail = (code, patch) => Object.assign(res, { code, ...patch });
 
+  const damage = state.damageEnabled ? state.damage || [] : [];
+  if (damage.includes(1)) return fail('noBoard', { on:false, post:false, video:false });
   // ---- power path ----
   if (!present(R.board)) return fail('noBoard', { on: false, post: false, video: false });
   // the power button itself lives on a removable board (Surface Pro button PCB): without it, pressing does nothing
@@ -48,7 +50,7 @@ export function evaluateBoot(sim) {
     const connected = inPlace && (!fan.conn || present(fan.conn));
     res.hw.fans.push({ part: fan.part, rotor: fan.rotor ?? 0, present: inPlace, connected });
   }
-  if (R.heatsink && !present(R.heatsink)) return fail('thermalTrip', { on: false, post: false, video: false });
+  if (damage.includes(3) || (R.heatsink && !present(R.heatsink))) return fail('thermalTrip', { on: false, post: false, video: false });
   const fanFault = res.hw.fans.some((f) => !f.connected);
   if (fanFault) res.warnings.push('fanFault');
   if (state.thermal.paste === 'clean' || state.thermal.paste === 'none') res.warnings.push('noPaste');
@@ -76,6 +78,8 @@ export function evaluateBoot(sim) {
     if (seated && item.faulty) faulty++;
     res.hw.ram.push({ part: slot.part, item: inSlot ? item.id : null, seated, detected: good, sizeGB: good ? item.sizeGB : 0, speed: good ? item.speed : null });
   }
+  if (damage.includes(2)) return fail('ramFault', {post:false,video:false});
+  if (damage.includes(4)) res.warnings.push('keyboardNotDetected');
   const detected = res.hw.ram.filter((m) => m.detected);
   if (res.hw.ramSoldered) { /* nothing to seat or swap */ } else if (!detected.length) {
     return fail(faulty ? 'ramFault' : unseated ? 'ramUnseated' : 'noRam', { post: false, video: false });
@@ -93,7 +97,7 @@ export function evaluateBoot(sim) {
   }
 
   // ---- display / input ----
-  if (R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)) || (R.displayConns || []).some((c) => !present(c)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
+  if (damage.includes(0) || R.display && (!present(R.display) || (R.displayConn && !present(R.displayConn)) || (R.displayConns || []).some((c) => !present(c)))) { res.video = false; res.warnings.push('noInternalDisplay'); }
   if (R.keyboardConn && [].concat(R.keyboardConn).some((c) => !present(c))) res.warnings.push('keyboardNotDetected');
   if (R.backlightConn && [].concat(R.backlightConn).some((c) => !present(c))) res.warnings.push('backlightDisconnected');
   if (R.ioBoard && (!present(R.ioBoard.part) || R.ioBoard.conns.some((c) => !present(c)))) res.warnings.push('ioBoardMissing');

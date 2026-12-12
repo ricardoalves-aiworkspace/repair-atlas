@@ -834,18 +834,39 @@ export class PartPreview {
 
   show(part, ctx) {
     this.holder.clear();
-    const obj = buildPart(part, ctx);
+    const obj = buildPart(part, {...ctx,inspect:true});
     const box = new THREE.Box3().setFromObject(obj); const centre = box.getCenter(new THREE.Vector3());
     obj.position.sub(centre);
     this.holder.add(obj);
     const radius = box.getBoundingSphere(new THREE.Sphere()).radius || 10;
     const dist = (radius / Math.sin((this.camera.fov / 2) * Math.PI / 180)) * 1.15;
-    this.camera.position.set(0, dist * 0.55, dist * 0.84); this.camera.lookAt(0, 0, 0);
+    if(part.geo.type==='m2ssd')this.holder.rotation.y=Math.PI/2;
+    else this.holder.rotation.y=0;
+    this.camera.position.set(dist*.12, dist*.88, dist*.46); this.camera.lookAt(0, 0, 0);
     this.orbit.minDistance = radius * 1.1;
     this.orbit.maxDistance = dist * 3;
     this.orbit.update();
     this.camera.near = dist / 50; this.camera.far = dist * 10; this.camera.updateProjectionMatrix();
     if (!this.running) { this.running = true; const loop = (now) => { if (!this.running) return; this.render(now); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  }
+
+  reveal(){
+    const cover=this.holder.getObjectByName('Label');
+    if(cover)cover.visible=!cover.visible;
+  }
+
+  async binary(){
+    const root=new THREE.Group();
+    root.scale.setScalar(.001);
+    this.holder.updateWorldMatrix(true,true);
+    this.holder.traverseVisible(m=>{
+      if(!m.isMesh)return;
+      const mesh=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,m.material,m.count):new THREE.Mesh(m.geometry,m.material);
+      if(m.isInstancedMesh)mesh.instanceMatrix.copy(m.instanceMatrix);
+      m.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);
+      mesh.name=m.name;root.add(mesh);
+    });
+    return new GLTFExporter().parseAsync(root,{binary:true});
   }
 
   render(now) {

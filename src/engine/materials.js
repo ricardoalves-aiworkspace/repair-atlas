@@ -212,7 +212,8 @@ export function printedBoard(base, worldUV = false) {
   const key = base.uuid + worldUV;
   if (pcbMaps.has(key)) return pcbMaps.get(key);
   const mat = base.clone();
-  const map = canvasTexture(512, 512, g => {
+  const map = canvasTexture(1024, 1024, g => {
+    g.scale(2,2);
     g.fillStyle = '#dedede';
     g.fillRect(0, 0, 512, 512);
     g.lineWidth = 2;

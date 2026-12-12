@@ -24,13 +24,14 @@ function printPage(content){
   document.body.append(div);
   try{window.print();}finally{div.remove();}
 }
-export function academy(sound){
+export const profile=()=>data;
+export function academy(sound,start=null,finish=null){
   const dlg=h('dialog',{class:'dlg academy','aria-label':labTitle()});
   document.body.append(dlg);
   const area=h('div',{class:'academyBody'});
   let view,teacher=false;
   const closeScene=()=>{view?.close();view=null;};
-  dlg.onclose=()=>{closeScene();dlg.remove();};
+  dlg.onclose=()=>{closeScene();dlg.remove();document.dispatchEvent(new Event('atlas-results'));};
   dlg.append(h('div',{class:'dlg-head'},h('h3',null,labTitle()+' · Repair Atlas'),button('×',()=>dlg.close())),area);
   dlg.showModal();
   function home(){
@@ -70,9 +71,17 @@ export function academy(sound){
     const bar=h('progress',{value:0,max:c.steps.length});
     const message=h('p',{role:'status'});
     let index=0,errors=0;
+    const risk=h('input',{type:'checkbox'});
+    const consequences=[
+      s('Descarga eletrostática · trocar a memória','Static discharge · replace memory','Décharge électrostatique · remplacer la mémoire'),
+      s('Fixação danificada · substituir a placa','Damaged mounting · replace board','Fixation endommagée · remplacer la carte'),
+      s('Conector partido · substituir conector','Broken connector · replace connector','Connecteur cassé · remplacer le connecteur'),
+      s('Cabo rompido · trocar o cabo','Torn cable · replace cable','Nappe déchirée · changer la nappe'),
+      s('Sobreaquecimento · renovar a pasta','Overheating · renew paste','Surchauffe · renouveler la pâte')
+    ];
     const choices=cases.map(x=>x.id);
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
-    clear(area,button('← '+labTitle(),home),h('h2',null,title(c)),bar,
+    clear(area,h('label',{class:'check',style:'float:right'},risk,s('Simular danos','Simulate damage','Simuler les dégâts')),button('← '+labTitle(),()=>{finish=null;home();}),h('h2',null,title(c)),bar,
       h('div',{class:'practice'},canvas,panel),message,
       h('small',null,s('Simulação simplificada. Cada erro custa 10 pontos.','Simplified simulation. Each error costs 10 points.','Simulation simplifiée. Chaque erreur coûte 10 points.')));
     dlg.scrollTop=0;
@@ -80,6 +89,12 @@ export function academy(sound){
     function choose(choice){
       if(!evaluate(c,index,choice)){
         errors++;
+        const fault={esd:0,driver:1,pry:2,pin:3,paste:4}[c.steps[index]];
+        if(risk.checked&&fault!==undefined){
+          clear(panel,h('h3',{class:'broken'},consequences[fault]),h('p',null,t('lab.points',{n:points(errors)})),
+            button(s('Reparar e retomar','Repair and resume','Réparer et reprendre'),draw,'primary'));
+          return;
+        }
         message.textContent=s('Revise a tarefa e tente novamente.','Review the task and try again.','Relisez la tâche et réessayez.')+' · '+t('lab.points',{n:points(errors)});
         return;
       }
@@ -90,6 +105,7 @@ export function academy(sound){
       if(index===c.steps.length){
         const score=points(errors);
         data.results.push({name:data.name,id:c.id,score,at:Date.now()});save();
+        if(finish){finish(score);finish=null;}
         clear(panel,h('h2',null,score>=70?'★ ':'',t('lab.points',{n:score})),
           h('p',null,tl(c.cause)),h('p',null,tl(c.reading)),
           h('strong',null,tl(corrections[c.id])),h('div',{class:'reading'},verification[c.id]),
@@ -109,5 +125,5 @@ export function academy(sound){
     }
     draw();
   }
-  home();
+  if(start)run(start);else home();
 }

@@ -8,7 +8,7 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.18** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.26** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -420,3 +420,14 @@ Escolha um apelido e pressione **Aplicar** antes de começar. Cada erro custa 10
 Na bancada, **/** abre a pesquisa de peças, **M** alterna a lupa e **F** alterna a tela cheia quando suportada. O controle de histórico navega entre os estados da sessão atual. Uma nova ação após voltar no tempo descarta os estados seguintes. Em Configurações, escolha acabamento da bancada, áudio, FPS e oclusão ambiente. O efeito exige suporte a texturas de ponto flutuante e fica desativado no modo de economia de GPU.
 
 O **Assistente técnico** em Ferramentas consulta a ficha, as regras de montagem, o inventário de itens e a simulação de inicialização. As respostas automáticas são locais. Opcionalmente, o navegador pode gerar um complemento se já tiver a API LanguageModel e um modelo disponível. O app não baixa modelos nem envia perguntas a serviços externos. Confira as respostas geradas nas fontes da ficha.
+
+## Central de treinamento · 0.26
+
+A central mostra o perfil escolhido no laboratório. Cada aprovação soma a pontuação em XP. A primeira aprovação no desafio do dia vale mais 50 XP. Os níveis avançam a cada 300 XP. A semana começa na segunda-feira local. O ranking compara os perfis deste navegador. Na carreira, cada perfil administra créditos fictícios, aceita orçamentos, compra kits e conclui as ordens por meio das atividades do laboratório. O tempo avança por ações, inclusive tentativas. Os preços em ₡ são fictícios.
+
+- **Eletrônica** usa um divisor ideal de 5 V com dois resistores. Selecione a ponta e toque na ilha, ou arraste. A fonte deve estar desligada para medir resistência e continuidade ou trocar um resistor. As temperaturas são ilustrativas. A soldagem virtual representa a alteração elétrica, sem simular a física da solda.
+- **Danos** no menu inicial permite praticar sem afetar uma montagem. Nos exercícios, ative a opção para que erros de ferramenta interrompam o trabalho até o reparo. Na bancada, use Ferramentas e Simular danos para aplicar defeitos que alteram o próximo teste de inicialização. Desativar suspende os efeitos. Reparar remove o defeito.
+- **Biblioteca e editor** salva no IndexedDB. Cadastre peças, indique quais devem sair antes, escreva as instruções e use Praticar. Vincule malhas de GLB ou glTF autossuficiente. Pacotes JSON de até 32 MiB incluem a foto e o modelo. Revise os dados e os direitos de uso antes de compartilhar. O editor não envia arquivos automaticamente.
+- **Comunidade** lê sob demanda até 100 issues abertas do repositório, via API pública do GitHub. Para contribuir, use Compartilhar roteiro e copie o JSON de texto no corpo de uma issue com título iniciado por `[Atlas]`. Não inclua cercas de Markdown. O roteiro é público, sem foto, sem malha e sem revisão automática. A disponibilidade depende do GitHub Issues e da cota da API.
+- **3D** permite exportar uma peça em GLB, em metros, pela janela de inspeção. Use Camadas para revelar o interior dos SSDs e a superfície de processadores compatíveis. Contatos, inscrições funcionais, texturas e encapsulamentos são aproximações didáticas. Não são desenhos de fabricação.
+- **360° · WebXR** abre uma cópia da vista atual com rotação livre. Requer HTTPS, suporte do navegador e permissões do dispositivo para AR com detecção de superfície ou VR imersiva. Em AR toque para posicionar, depois toque para girar. Em VR use o gatilho para girar. Use os controles do sistema para encerrar a sessão. A desmontagem permanece na bancada convencional.

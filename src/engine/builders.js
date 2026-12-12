@@ -87,6 +87,20 @@ function screw(geo) {
   return group(head, shaft, thread, a, b);
 }
 
+// Exposed pads are instanced to keep draw calls independent of the pin count.
+// Mechanical spacing and die markings are illustrative, not a wiring diagram.
+function pads(points,w,h,d,mat=MAT.gold){
+  const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),mat,points.length);
+  points.forEach(([x,y,z],i)=>mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,y,z)));
+  return mesh;
+}
+
+function packageDetail(group,x,z,w,d,y,legend){
+  const marks=[];
+  for(let i=0;i<8;i++)for(const side of [-1,1]) marks.push([x+side*(w/2+.17),y+.09,z+d*(i-3.5)/10]);
+  group.add(pads(marks,.35,.16,.3,MAT.steel),plane(w*.78,d*.23,printMaterial(legend),x,y+1.22,z));
+}
+
 // ---------- modules ----------
 function sodimm(geo, ctx) {
   // origin: centre of the contact edge; module extends towards +Z (latch side)
@@ -94,8 +108,17 @@ function sodimm(geo, ctx) {
   const g = group(box(w, 1.2, d, printedBoard(item?.form === 'ddr4-sodimm' || !item ? MAT.pcb : MAT.pcbBlue), 0, 0.6, d / 2));
   const chips = item?.chips ?? 4;
   for (let i = 0; i < chips; i++) g.add(rbox(Math.min(11.5,46/chips), 1.0, 13, .25, MAT.chip, -w / 2 + 10 + (i + 0.5) * ((w - 20) / chips) - 0, 1.7, 13));
-  for (let i = 0; i < 46; i++) { if (i === 25 || i === 26) continue; g.add(box(0.9, 0.06, 2.6, MAT.gold, -w / 2 + 2 + i * 1.44, 1.24, 1.6)); }
-  g.children.slice(-44).forEach((m) => { m.castShadow = false; });
+  const n=item?.form==='ddr3-sodimm'?102:item?.form==='ddr5-sodimm'?131:130;
+  const fingers=[];
+  for(let i=0;i<n;i++){
+    const x=-32.8+i*64/(n-1)+(i>=Math.round(n*.55)?1.6:0);
+    fingers.push([x,1.23,1.5],[x,-.03,1.5]);
+  }
+  g.add(pads(fingers,46/n,.06,2.6));
+  if(ctx.inspect)for(let i=0;i<chips;i++){
+    const x=-w/2+10+(i+.5)*(w-20)/chips;
+    g.add(plane(42/chips,1.6,printMaterial('DRAM '+(i+1)),x,2.21,13));
+  }
   const lines = item ? [item.label, item.spec] : ['SO-DIMM'];
   g.add(plane(40, 9, labelMaterial(lines, { w: 512, h: 116 }), 0, 1.23, 24.5));
   return g;
@@ -104,12 +127,23 @@ function sodimm(geo, ctx) {
 function m2ssd(geo, ctx) {
   const item = ctx.item; const len = item?.lengthMM ?? 80; const w = 22;
   const g = group(box(w, 0.8, len, printedBoard(MAT.pcbDark), 0, 0.4, len / 2));
-  g.add(box(10, 1.2, 12, MAT.chip, 0, 1.4, 14));
-  g.add(box(14, 1.2, 18, MAT.chip, 0, 1.4, Math.min(len - 24, 40)));
-  if (len >= 80) g.add(box(14, 1.2, 14, MAT.chip, 0, 1.4, 60));
-  for (let i = 0; i < 24; i++) { if (item?.key === 'B+M' ? (i === 4 || i === 5 || i === 18 || i === 19) : (i === 18 || i === 19)) continue; const c = box(0.5, 0.06, 2.4, MAT.gold, -w / 2 + 1.6 + i * 0.82, 0.84, 1.4); c.castShadow = false; g.add(c); }
-  g.add(plane(19, Math.min(52, len - 16), labelMaterial(item ? [item.label, item.spec] : ['M.2'], { w: 200, h: 512, bg: '#e9e7e0' }), 0, 2.03, len / 2 + 2));
-  g.children[g.children.length - 1].rotation.z = Math.PI / 2;
+  const modules=len<48?[[16,14,15,'BGA']]:[[13,10,12,'CTRL'],[Math.min(len-14,38),14,16,'NAND']];
+  if(len>=80)modules.push([60,14,14,'NAND']);
+  for(const [z,width,depth,mark] of modules){
+    g.add(rbox(width,1.2,depth,.22,MAT.chip,0,1.4,z));
+    packageDetail(g,0,z,width,depth,.8,mark);
+  }
+  const fingers=[];
+  for(let i=0;i<75;i++){
+    if((i>=58&&i<66)||(item?.key==='B+M'&&i>=11&&i<19))continue;
+    fingers.push([-9.25+i*.25,i%2 ? .84 : -.04,1.4]);
+  }
+  g.add(pads(fingers,.36,.06,2.4));
+  const length=Math.min(52,len-16);
+  const label=plane(length,19,labelMaterial(item?[item.label,item.spec]:['M.2'],{w:1024,h:384,accent:'#107872'}),0,2.06,len/2+2);
+  label.rotation.z=Math.PI/2;
+  label.name='Label';
+  g.add(label);
   return g;
 }
 
@@ -188,11 +222,18 @@ function heatsink(geo) {
 }
 
 /** CPU package (soldered BGA) with its thermal paste layer; paste look follows the thermal state. */
-function cpuPackage(geo) {
+function cpuPackage(geo,ctx) {
   const g = group(box(geo.w, 0.7, geo.d, MAT.pcbDark, 0, 0.35, 0));
   for (const die of geo.dies) g.add(box(die.w, 0.5, die.d, MAT.die, die.x, 0.95, die.z));
   const paste = new THREE.Group();
   for (const die of geo.dies) { const m = rbox(die.w + 1.6, 0.22, die.d + 1.6, 0.1, MAT.pasteOld, die.x, 1.3, die.z); m.castShadow = false; paste.add(m); }
+  if(ctx.inspect){
+    const contacts=[];
+    for(let x=1;x<geo.w-1;x+=1.25)for(let z=1;z<geo.d-1;z+=1.25)
+      if(x<geo.w*.28||x>geo.w*.72||z<geo.d*.28||z>geo.d*.72)contacts.push([x-geo.w/2,-.08,z-geo.d/2]);
+    if(contacts.length)g.add(pads(contacts,.64,.16,.64));
+    paste.name='Label';
+  }
   g.add(paste); g.userData.paste = paste;
   return g;
 }
@@ -241,6 +282,8 @@ function plug(geo) {
   const [tx, ty, tz] = geo.to; const n = colors.length;
   colors.forEach((mat, i) => {
     const off = (i - (n - 1) / 2) * Math.min(0.9, (w - 2) / n);
+    const alongX=geo.exit==='x';
+    g.add(box(alongX?1:.43,.38,alongX ? .43 : 1,MAT.gold,alongX?-Math.sign(tx||1)*w/2:off,h*.53,alongX?off:-Math.sign(tz||1)*d/2));
     const dir = geo.exit === 'x' ? [1, 0] : [0, 1];
     const sx = dir[1] ? off : Math.sign(tx || 1) * w / 2; const sz = dir[1] ? Math.sign(tz || 1) * d / 2 : off;
     g.add(tube([[sx, h / 2, sz], [sx + (tx - sx) * 0.3, h / 2 + 0.6, sz + (tz - sz) * 0.3], [tx + off * 0.5, ty + 0.8, tz - (tz - sz) * 0.25], [tx + off * 0.5, ty, tz]], 0.42, mat));

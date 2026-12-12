@@ -1,3 +1,6 @@
+import { campus } from './ui/campus.js';
+import { immersive } from './engine/immersive.js';
+import { damageLab } from './ui/electronics.js';
 import { say } from './core/training.js';
 import { academy, labTitle } from './ui/academy.js';
 import { assist, assistTitle, compare, compareTitle, cue } from './ui/workshop.js';
@@ -587,6 +590,8 @@ function renderToolbar() {
     h('div', { class:'group extra' },
       h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾')));
   clear($('tools'),
+      btn('360° · AR / VR',()=>immersive(app.scene)),
+      btn(say('Simular danos','Simulate damage','Simuler des dégâts'),()=>{stopProc();damageLab(app.sim);}),
       btn(assistTitle(),()=>assist(app,whyInfo)),
       btn(labTitle(),()=>academy(playSound)),
       btn(say('Lupa','Magnifier','Loupe')+' · M',magnify),
@@ -823,6 +828,13 @@ function openPreview(id, guided) {
         !info && h('p', { class: 'hint' }, t('details.noInfo')),
         p.soldered && h('p', { class: 'note incompatible' }, t('why.soldered', { part: tl(p.name) })))),
     h('div', { class: 'dlg-foot' },
+      ['cpuPackage','m2ssd'].includes(p.geo.type)&&btn(say('Camadas','Layers','Couches'),()=>app.preview.reveal()),
+      !FRAMED&&btn('GLB',async()=>{
+        const buffer=await app.preview.binary();
+        const url=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
+        h('a',{href:url,download:app.model.id+'-'+id+'.glb'}).click();
+        setTimeout(()=>URL.revokeObjectURL(url),10000);
+      }),
       sim.isRemovable(id) && sim.isIn(id) && h('small', null, t('guided.steps', { n: steps })),
       sim.isRemovable(id) && sim.isIn(id) && btn(t('guided.start'), () => startGuided(id), { cls: 'primary' }),
       btn(t('ui.close'), closePreview)));
@@ -868,6 +880,15 @@ function showCatalog() {
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
   const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),favorites,btn(compareTitle(),compare));
   const cards = h('div', { class:'devices' });
+  const layout=btn('',()=>{
+    prefs.list=!prefs.list;
+    applyPrefs();setLayout();
+  });
+  function setLayout(){
+    cards.classList.toggle('listing',!!prefs.list);
+    layout.textContent=prefs.list?say('Grade','Grid','Grille'):say('Lista','List','Liste');
+  }
+  setLayout();shortcuts.append(layout);
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
   const records = new Map(MODELS.map(m => [m,readProgress(m,ITEMS)]));
@@ -923,7 +944,7 @@ function showCatalog() {
   for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer))]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards);
+  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards);
   refresh();
   window.scrollTo(0,0);
 }
@@ -969,6 +990,9 @@ async function init() {
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(e.shiftKey ? app.sim.redo() : app.sim.undo()); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }
+  });
+  document.addEventListener('atlas-results',()=>{
+    if(document.body.classList.contains('home'))document.querySelector('.campus')?.replaceWith(campus(playSound));
   });
   onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
   showCatalog();
