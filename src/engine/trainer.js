@@ -115,9 +115,40 @@ export function trainingScene(canvas,type,caseId) {
   }
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   controls.addEventListener('change',draw);resize();
+  function showTool(tool){
+      for(const {tool:id,m} of extra)m.visible=tool===id;
+      tip.visible=!['pin','meter'].includes(tool);
+      handle.visible=tool!=='meter';
+      tip.scale.x=tool==='pry'?3:1;
+      handle.material.color.set(tool==='meter'?gold:teal);
+      instrument.visible=!['test','esd','service'].includes(tool);
+  }
+  const ray=new T.Raycaster();
   let raf;
+
   return {
-    mark(tool,buttons){action=tool;markers=buttons;draw();},
+    drag(x,y,index,angle=0){
+      if(action==='esd')return;
+      cancelAnimationFrame(raf);
+      instrument.visible=false;
+      if(x!==null){
+        const rect=canvas.getBoundingClientRect();
+        const point=position(Math.max(0,index));
+        const cursor=new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height);
+        ray.setFromCamera(cursor,camera);
+        const plane=new T.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new T.Vector3()),point);
+        if(index>=0||ray.ray.intersectPlane(plane,point)){
+          showTool(action);
+          instrument.position.copy(point);
+          instrument.rotation.y=angle;
+        }
+      }
+      draw();
+    },
+    mark(tool,buttons){
+      if(tool&&tool!=='esd'&&!['driver','pry'].includes(tool))lid.visible=false;
+      action=tool;markers=buttons;draw();
+    },
     release(i){screws[i].visible=false;draw();},
     animate(tool) {
       if(tool==='esd')strap.visible=true;
@@ -130,12 +161,7 @@ export function trainingScene(canvas,type,caseId) {
       cancelAnimationFrame(raf);
       const start=performance.now(), opening=['driver','pry'].includes(tool);
       if(!opening && tool!=='esd')lid.visible=false;
-      for(const {tool:id,m} of extra)m.visible=tool===id;
-      tip.visible=!['pin','meter'].includes(tool);
-      handle.visible=tool!=='meter';
-      tip.scale.x=tool==='pry'?3:1;
-      handle.material.color.set(tool==='meter'?gold:teal);
-      instrument.visible=!['test','esd','service'].includes(tool);
+      showTool(tool);
       function tick(now) {
         const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/600);
         instrument.position.set(opening?w/2-.34:tx+(tool==='brush'?Math.sin(k*12):0), (opening?1.4:ty+.22)+Math.abs(k-.5)*2,opening?d/2-.34:tz);

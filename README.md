@@ -8,7 +8,13 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.55** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.56** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Trilha de aprendizado
+
+Escolha **Trilha de aprendizado** para praticar oito missões em três níveis. Abra o relato do cliente e use o modo iniciante para consultar explicações por etapa. Arraste a ferramenta até o alvo e gire os parafusos para a esquerda ou use toque e teclado. A trilha usa o histórico local do perfil e recomenda a primeira missão pendente.
+
+As sete fotografias em src/data/partPhotos.js foram reduzidas e convertidas para WebP. Cada imagem conserva sua licença individual, indicada junto ao autor e ao link de origem na enciclopédia. A licença MIT do código não se estende às fotos.
 
 ## Aprender na bancada
 
@@ -28,7 +34,7 @@ No menu inicial, escolha **Montar PC**. Personalize um projeto Básico, Gaming o
 
 Use **Salvar referência**, desligue, troque uma peça e compare o índice após reiniciar. A montagem fica salva neste navegador. Peças, consumo e desempenho são simulações didáticas.
 
-## Catálogo de 75 aparelhos · 0.55
+## Catálogo de 75 aparelhos · 0.56
 
 A expansão inclui dez torres, cinco smartphones, cinco consoles e cinco notebooks. Os filtros mostram 10 desktops, 20 smartphones, 9 consoles, 30 notebooks, 3 tablets e 3 mini PCs ou placas. Os modelos de escritório usam uma configuração ilustrativa sem GPU dedicada. Nas outras torres, há um módulo de vídeo separado. Use **Avaliação prática** para desmontar e remontar o conjunto virtual em 12 ou 14 ações.
 

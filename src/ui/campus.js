@@ -1,3 +1,4 @@
+import {encyclopedia,atlasTitle,roadmap,pathTitle} from './tutor.js';
 import {guide,guideTitle,moduleTips} from './learn.js';
 import {blueprint,navIcon} from './blueprint.js';
 import {instrumentTitle,instruments} from './instruments.js';
@@ -101,7 +102,8 @@ export function campus(sound){
   const hero=h('section',{class:'campusHero'},
     h('div',null,h('small',null,s('CENTRAL DE TREINAMENTO','TRAINING CENTER','ESPACE DE FORMATION')),
       h('h2',null,name?s('Olá, ','Hello, ','Bonjour, ')+name:s('Sua bancada','Your workbench','Votre établi')),
-      h('button',{class:'btn primary campusGuide',onclick:()=>guide(nav,()=>academy(sound,daily))},guideTitle()),
+      h('div',{class:'courseLinks'},h('button',{class:'btn primary campusGuide',onclick:()=>guide(nav,()=>academy(sound,daily))},guideTitle()),
+        button(pathTitle(),()=>roadmap(rows,c=>academy(sound,c))),button(atlasTitle(),()=>encyclopedia('power',c=>academy(sound,c)))),
       h('p',null,s('Nível ','Level ','Niveau '),me.level,' · ',me.xp,' XP · ',me.streak,me.streak===1?s(' dia de estudo',' study day',' jour d’étude'):s(' dias seguidos',' day streak',' jours de suite')),
       h('progress',{max:cases.length,value:me.solved,'aria-label':labTitle()}),
       h('div',null,me.solved,'/',cases.length,' · ',me.total,s(' reparos aprovados',' passed repairs',' réparations validées'))),

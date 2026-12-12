@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.55"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.56"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -671,3 +671,22 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .moduleTip{margin:12px 20px 0;border-left:4px solid var(--accent);padding:10px 14px;background:var(--panel2);line-height:1.5}
 .campusHero .campusGuide{background:white;color:#134034;border:none;margin-bottom:5px}
 .studioContent > [hidden]{display:none!important}.benchIntro{line-height:1.55;border-left:3px solid var(--accent);padding:8px 14px}
+.courseLinks{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.courseLinks .btn{background:#ffffff18;color:#fff;border:1px solid #ffffff60;white-space:normal;padding:6px 9px;font-size:13px;margin:0}
+.courseLinks .btn:hover{background:#18526b;color:white}
+.courseRow{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+.courseRow .btn{white-space:normal;text-align:left}
+.courseRow .btn:last-child{color:var(--accent)}
+.partPhoto{margin:14px 0;background:#eaf2f7;color:#193955;padding:12px;border-radius:14px;text-align:center}
+.partPhoto img{max-width:100%;max-height:32vh;border-radius:8px}
+.partPhoto a{color:inherit}
+.partPhoto figcaption{font-size:12px;margin-top:8px}
+.coach,.interview{border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.45;margin:8px 0;background:var(--panel2)}
+.coach{border-left:4px solid #0c9981}
+.coach p,.interview p{margin:5px 0}
+.interview summary{cursor:pointer;font-weight:600}
+.practice .dragHandle{touch-action:none;display:block;position:relative;margin:5px auto;cursor:grab;background:#133a50;color:#fff;z-index:1;user-select:none}
+.practice .dragHandle:active{opacity:.72;cursor:grabbing}
+.targets .repairTarget{touch-action:none}
+.guidedBench .repairTarget:not(:disabled){outline:3px solid #0a7e73}
+.targets .repairTarget.ready,.targets .repairTarget.engaged{background:#70e5c6}

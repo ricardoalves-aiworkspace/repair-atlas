@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.56 — 2026-12-12
+
+- Professor virtual com orientações por etapa, pistas dos clientes, ferramentas por arraste e giro, trilha de oito missões e enciclopédia fotográfica offline.
+
 ## 0.55 — 2026-12-12
 
 - Desafio com pontos de ação em 3D, orientação, registro e verificação. Guia pesquisável na tela inicial.

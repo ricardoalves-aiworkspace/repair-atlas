@@ -1,3 +1,5 @@
+import {component,course} from '../core/course.js';
+import {encyclopedia,atlasTitle,roadmap,pathTitle,interview,tutor,manipulate} from './tutor.js';
 import {useTool,lessons} from './learn.js';
 import {modal} from './workshop.js';
 import {historyFile,mergeHistory} from '../core/offline.js';
@@ -32,7 +34,12 @@ export function academy(sound,start=null,finish=null){
   const dlg=h('dialog',{class:'dlg academy','aria-label':labTitle()});
   document.body.append(dlg);
   const area=h('div',{class:'academyBody'});
-  let view,teacher=false;
+  let view,teacher=false,beginner=true;
+  try{beginner=localStorage.getItem('atlas:guided')!=='off';}catch{}
+  function switchMode(){
+    beginner=!beginner;
+    try{localStorage.setItem('atlas:guided',beginner?'on':'off');}catch{}
+  }
   const closeScene=()=>{view?.close();view=null;};
   dlg.onclose=()=>{closeScene();dlg.remove();document.dispatchEvent(new Event('atlas-results'));};
   dlg.append(h('div',{class:'dlg-head'},h('h3',null,labTitle()+' · Repair Atlas'),button('×',()=>dlg.close())),area);
@@ -54,6 +61,7 @@ export function academy(sound,start=null,finish=null){
       teacher&&h('p',null,s('Escolha um exercício para destacar no modo aluno desta máquina.','Select a case to highlight for students on this device.','Choisissez un cas à mettre en avant sur cet appareil.')),
       data.assignment!=null&&h('div',{class:'rowline'},h('b',null,'★ ',title(cases[data.assignment])),
         teacher?button('×',()=>{data.assignment=null;save();home();}):button(t('guided.start'),()=>run(cases[data.assignment]),'primary')),
+      !teacher&&h('div',{class:'rowline'},button(pathTitle(),()=>roadmap(rows,run),'primary'),button(atlasTitle(),()=>encyclopedia('power',run))),
       !teacher&&data.name&&qualified(rows)&&button(certificate,()=>printPage([
         h('h1',null,certificate),h('h2',null,data.name),h('p',null,'Repair Atlas · ',labTitle(),' · 9/9 · ',new Date().toLocaleDateString()),
         h('p',null,s('Prática simulada sem acreditação profissional.','Simulated practice without professional accreditation.','Simulation sans accréditation professionnelle.'))
@@ -93,9 +101,18 @@ export function academy(sound,start=null,finish=null){
     relay();
     const choices=cases.map(x=>x.id);
     for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+    const coach=h('div'),guided=h('input',{type:'checkbox',checked:beginner,onchange:()=>{switchMode();explain();}});
+    function explain(){
+      const step=c.steps[index];
+      clear(coach,step&&beginner&&tutor(step,help,lesson));
+      stage.classList.toggle('guidedBench',beginner);
+    }
     clear(area,h('label',{class:'check',style:'float:right'},risk,s('Simular danos','Simulate damage','Simuler les dégâts')),button('← '+labTitle(),()=>{finish=null;home();}),h('h2',null,title(c)),bar,
+      h('div',{class:'rowline'},h('label',{class:'check'},guided,s('Modo iniciante','Beginner mode','Mode débutant')),
+        component[c.id]&&button(atlasTitle(),()=>encyclopedia(component[c.id]))),
+      interview(c),
       h('p',{class:'missionGoal'},s('Objetivo · Corrija o sintoma e confirme no autoteste.','Goal · Fix the symptom and verify it.','But · Corrigez et vérifiez.'),' ',s('Resultado esperado','Expected result','Résultat attendu'),' · ',verification[c.id]),route,
-      h('div',{class:'practice'},h('div',null,stage,readout),h('div',null,message,panel)),log,
+      h('div',{class:'practice'},h('div',null,stage,readout,coach),h('div',null,message,panel)),log,
       h('small',null,s('Simulação simplificada. Cada erro custa 10 pontos.','Simplified simulation. Each error costs 10 points.','Simulation simplifiée. Chaque erreur coûte 10 points.')));
     dlg.scrollTop=0;
     try{view=trainingScene(canvas,c.type,c.id);}catch{canvas.replaceWith(h('p',null,t('home.error')));}
@@ -117,21 +134,23 @@ export function academy(sound,start=null,finish=null){
         const count=['driver','pry'].includes(step)?4:1;
         const location=step==='esd'?s('Proteção ESD','ESD protection','Protection ESD'):count===4?s('Tampa','Cover','Capot'):step==='test'?s('Autoteste','Self-test','Autotest'):focus;
         const counter=h('b',null,'0 / ',count);
-        let hits=0;
+        let hits=0,handle;
         const targets=Array.from({length:count},(_,i)=>{
           const b=button(String(i+1),()=>{
             if(b.disabled)return;
             b.disabled=true;b.textContent='✓';counter.textContent=++hits+' / '+count;
-            if(count===4){sound('screw');view?.release(i);}
-            if(hits===count){clear(markers);view?.mark('',[]);choose(choice,true);}
+            if(count===4){view?.drag(null);sound('screw');view?.release(i);}
+            if(hits===count){handle?.remove();clear(markers);view?.mark('',[]);choose(choice,true);}
           },'repairTarget');
           b.setAttribute('aria-label',location+' '+(i+1));
           return b;
         });
         clear(markers,targets);view?.mark(step,targets);
+        if(!['test','service'].includes(step))handle=manipulate(stage,targets,step,view);
         message.textContent=tl(tools[step])+' · '+location;
         clear(panel,h('small',null,index+1,' / ',c.steps.length),h('h3',null,s('Toque nos círculos do modelo','Tap the circles on the model','Touchez les cercles du modèle'),' · ',counter),
-          h('p',null,help[step]),step==='service'&&h('b',null,tl(corrections[c.id])));
+          handle&&h('p',null,step==='driver'?s('Arraste a chave até um parafuso e gire o círculo para a esquerda ou toque para soltá-lo.','Drag the driver to a screw and turn left or tap to release.','Glissez le tournevis et tournez à gauche ou touchez.'):s('Arraste a ferramenta até o círculo para encaixar. Também é possível tocar no alvo.','Drag the tool to snap into the circle or tap it.','Glissez l’outil vers le cercle ou touchez-le.')),
+          !beginner&&h('p',null,help[step]),step==='service'&&h('b',null,tl(corrections[c.id])));
         targets[0].focus({preventScroll:true});
         stage.scrollIntoView({block:'nearest'});
         return;
@@ -150,19 +169,23 @@ export function academy(sound,start=null,finish=null){
       if(Object.hasOwn(tools,choice))view?.animate(choice);
       bar.value=++index;relay();
       if(index===c.steps.length){
+        clear(coach);guided.disabled=true;
         const score=points(errors);
         data.results.push({name:data.name,id:c.id,score,at:Date.now()});save();
+        const {next}=course(results());
         if(finish){finish(score);finish=null;}
         route.querySelectorAll('span').forEach(el=>el.className='passed');
         clear(panel,h('h2',null,score>=70?'★ ':'',t('lab.points',{n:score})),
           h('p',null,lesson),h('p',null,s('Antes','Before','Avant'),' · ',tl(c.reading)),
           h('strong',null,tl(corrections[c.id])),h('div',{class:'reading'},s('Depois','After','Après'),' · ',verification[c.id]),
           h('p',null,score>=70?s('Aprovado','Passed','Réussi'):s('Repita para alcançar 70 pontos.','Retry to earn 70 points.','Réessayez pour obtenir 70 points.')),
+          score>=70&&next&&button(s('Próxima missão','Next mission','Mission suivante')+' · '+title(next),()=>{closeScene();run(next);},'primary'),
           button(s('Repetir','Retry','Refaire'),()=>{closeScene();run(c);}),
           button(labTitle(),home,'primary'));
       } else draw();
     }
     function draw(){
+      explain();
       const step=c.steps[index];
       const phase=index<2?0:index===2?1:index===3?2:step==='test'?4:3;
       clear(route,phases.map((name,i)=>h('span',{class:i===phase?'current':i<phase?'passed':''},i<phase?'✓ ':i+1+' ',name)));
