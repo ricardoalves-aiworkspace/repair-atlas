@@ -1,6 +1,23 @@
 // Repair Atlas — UI strings. key → [pt-BR, en, fr]. Device knowledge lives in the catalog data, not here.
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
+  'lab.replace': ["Iniciar um desafio substitui a montagem atual deste modelo. Continuar?", "Starting a challenge replaces this model’s current assembly. Continue?", "Le défi remplace le montage actuel de ce modèle. Continuer ?"],
+  'lab.rules': ["Comece com 100 pontos. Uma dica custa 25 e cada ação recusada custa 5. Resolva a falha para registrar o resultado.", "Start with 100 points. A hint costs 25 and each rejected action costs 5. Solve the fault to record your score.", "Départ à 100 points. Un indice coûte 25 et chaque action refusée coûte 5. Corrigez la panne pour enregistrer le score."],
+  'lab.challenge': ["Desafio de diagnóstico", "Diagnostic challenge", "Défi de diagnostic"],
+  'lab.best': ["Recorde pessoal", "Personal best", "Meilleur score"],
+  'lab.points': ["{n} pontos", "{n} points", "{n} points"],
+  'lab.normal': ["Na bancada, tocar em uma peça executa uma ação. Abra Peças e tarefas para iniciar um reparo guiado.", "On the workbench, tapping a part performs an action. Open Parts & tasks to begin a guided repair.", "Sur l’établi, toucher une pièce exécute une action. Ouvrez Pièces et tâches pour une réparation guidée."],
+  'lab.spread': ["Mova o controle de separação para observar as camadas do equipamento.", "Move the spacing slider to examine the layers.", "Déplacez le curseur pour examiner les couches."],
+  'lab.inside': ["Gire o equipamento arrastando. Toque em uma peça para ver os detalhes sem removê-la.", "Drag to rotate. Tap a part to inspect it without removing it.", "Faites glisser pour tourner. Touchez une pièce pour l’inspecter sans la retirer."],
+  'lab.finish': ["Concluir", "Finish", "Terminer"],
+  'lab.next': ["Avançar", "Next", "Suivant"],
+  'lab.tour': ["Visita guiada", "Quick tour", "Visite guidée"],
+  'lab.labels': ["Etiquetas das peças", "Part labels", "Étiquettes des pièces"],
+  'lab.exit': ["Mostrar painéis", "Show panels", "Afficher les panneaux"],
+  'lab.pro': ["Ampliar bancada", "Expand workbench", "Agrandir l’établi"],
+  'lab.unsaved': ["Não foi possível salvar neste navegador.", "Cannot save in this browser.", "Enregistrement impossible dans ce navigateur."],
+  'lab.local': ["Progresso salvo neste navegador", "Progress saved in this browser", "Progression enregistrée dans ce navigateur"],
+  'lab.recent': ["Continuar de onde parou", "Pick up where you left off", "Reprendre la session"],
   'home.title': ['Escolha um equipamento', 'Choose a device', 'Choisissez un appareil'],
   'home.catalog': ['Catálogo', 'Catalog', 'Catalogue'],
   'home.all': ['Todos', 'All', 'Tous'],

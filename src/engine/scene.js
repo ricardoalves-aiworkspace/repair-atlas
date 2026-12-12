@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { buildPart, screwTray, chargerPlug } from './builders.js';
-import { MAT, matMaterial } from './materials.js';
+import { MAT, matMaterial, finishMaterials } from './materials.js';
 import { Tweens, smooth, easeOut, linear } from './tween.js';
 import { INPLACE_KINDS } from '../core/sim.js';
 
@@ -18,6 +18,7 @@ const SELECT = { color: 0x00bccc, intensity: 0.44 }; // selected part: steady an
 const PROXY_MAT = new THREE.MeshBasicMaterial({ visible: false });
 
 export function createRenderer(canvas) {
+  finishMaterials();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -638,6 +639,7 @@ export class AtlasScene {
       this.outline.material.color.set(this.guideMode === 'guide' ? 0xffa216 : 0x00cfdf);
     } else if (this.outline) this.outline.visible = false;
     this.renderer.render(this.scene, this.camera);
+    this.positionLabels?.();
   };
 
   pick(x, y) { return this.withLayers(() => this.pickScene(x, y)); }

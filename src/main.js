@@ -1,3 +1,6 @@
+import { makeLabels } from './ui/labels.js';
+import thumbnails from './data/thumbnails.js';
+import { readProgress, saveProgress, score } from './core/progress.js';
 // Repair Atlas — application shell. Wires the simulation core, the 3D workbench and the panels.
 // All visible text comes from i18n (t / tl); all device knowledge comes from the catalog data.
 import { Sim } from './core/sim.js';
@@ -108,7 +111,17 @@ function toast(text, kind = 'info', fix = null, ms = kind === 'warn' ? 9000 : 50
 function hideToast() { $('toast').className = 'toast'; }
 
 /** Report the outcome of a simulation command; refused commands are always explained. */
+let challenge = { hint:false, errors:0, best:{} };
+let saved = true;
+function persist() {
+  if (modeled() && app.sim) saved = saveProgress(app.sim, challenge, workedIds());
+}
 function run(res) {
+  if (!res.ok && res.code !== 'noChange' && app.sim?.state.scenario && !app.solvedShown) {
+    challenge.errors++;
+    persist();
+    renderModePanel();
+  }
   if (!res.ok && res.code !== 'noChange') { const info = whyInfo(res); toast(info.text, 'warn', info.fix); }
   return res;
 }
@@ -118,19 +131,31 @@ async function loadModel(id, variantId = null) {
   const model = getModel(id); if (!model) return;
   if (!app.scene) {
     app.scene = new AtlasScene($('view'), { onPick, onHover });
+    app.scene.positionLabels = makeLabels(document.getElementById('labels'), app.scene, () => prefs.labels, partName, select);
     applyPrefs();
   }
+  tour(-1);
   stopProc(false);
   app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
   document.body.classList.toggle('datasheet', model.status !== 'modeled');
   if (model.status === 'modeled') {
     const sim = new Sim(model, ITEMS);
-    if (variantId) sim.reset(variantId);
+    const record = readProgress(model, ITEMS);
+    const resume = record && (!variantId || record.state.variant === variantId);
+    challenge = { hint:false, errors:0, best:record?.challenge?.best || {} };
+    if (resume) {
+      sim.state = record.state;
+      if (record.challenge) challenge = record.challenge;
+    } else if (variantId) sim.reset(variantId);
+    app.hintShown = challenge.hint;
+    app.solvedShown = sim.scenarioSolved();
+    if (sim.state.scenario) app.mode = 'diagnostic';
     app.sim = sim;
     app.upgrade = { part: model.upgrades?.[0] ?? null, item: null };
     sim.onChange(onSimChange);
     await app.scene.loadModel(model, sim);
     app.scene.setScreenCanvas(screenCanvas);
+    persist();
     if (!TABS.includes(app.tab)) app.tab = 'details';
   } else {
     app.sim = null; app.mode = 'free';
@@ -140,23 +165,28 @@ async function loadModel(id, variantId = null) {
 }
 
 function onSimChange(ev) {
+  tour(-1);
   if (app.scene.layer !== 'normal') showLayer('normal');
   const sim = app.sim;
   if (ev.type === 'powerOn' && sim.state.power.on) { app.bootUntil = performance.now() + BOOT_LOGO_MS; setTimeout(redrawScreen, BOOT_LOGO_MS + 30); }
   if (ev.type === 'powerOn') { app.tab = 'system'; app.fwTab = 0; }
   if (ev.type === 'powerOn' && sim.state.power.on && (sim.state.lidOpen || !sim.hasLid) && app.scene.autoFocus) app.scene.queue.then(() => app.scene.setView('screen'));
-  if (ev.type === 'reset') { app.typed = ''; app.solvedShown = false; app.hintShown = false; }
+  if (ev.type === 'reset') { challenge = { hint:false, errors:0, best:challenge.best }; app.typed = ''; app.solvedShown = false; app.hintShown = false; }
   app.scene.sync();
   if (sim.state.scenario && !app.solvedShown && sim.scenarioSolved()) {
     app.solvedShown = true;
-    toast(t('diag.solved'), 'good');
+    const id = sim.state.scenario;
+    challenge.best[id] = Math.max(challenge.best[id] || 0, score(challenge));
+    toast(t('diag.solved') + ' · ' + t('lab.points', { n:score(challenge) }), 'good');
   }
+  persist();
   if (ev.type === 'unplug' && sim.state.powerLost) toast(t('boot.powerLost'), 'warn');
   renderAll();
 }
 
 // ---------- procedures ----------
 function startProc(kind, spec, title) {
+  tour(-1);
   if (app.scene.layer !== 'normal') showLayer('normal');
   if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
   app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
@@ -213,6 +243,7 @@ function select(id, focus = false) {
 function setMode(mode, render = true) {
   if (!modeled()) return;
   if (app.mode !== mode) stopProc(false);
+  document.body.classList.remove('wide');
   document.body.classList.add('partsOpen');
   app.mode = mode;
   if (render) renderAll();
@@ -321,7 +352,7 @@ const vcode = (v) => (v.name && v.code ? h('small', null, `${t('sheet.code')}: $
 const field = (label, value) => value && h('div', { class: 'field' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value));
 
 // ---------- header ----------
-const prefs = { dark: false, eco: false, auto: true, speed: 1 };
+const prefs = { labels:true, dark: false, eco: false, auto: true, speed: 1 };
 function applyPrefs() {
   const scene = app.scene;
   document.body.classList.toggle('light', !prefs.dark);
@@ -346,7 +377,9 @@ function hub(page) {
   const pages = {
     menu: () => MODES.map(m => h('button', { class: 'choice', disabled: !modeled(), onclick: () => go(m) },
       h('b', null, t(`mode.${m}`)), h('small', null, t(`mode.${m}.desc`)))),
-    help: () => [h('h3', null, t('ux.explore')), h('p', null, t('ux.start')),
+    help: () => [
+      !document.body.classList.contains('home') && modeled() && btn(t('lab.tour'), () => { dlg.close(); tour(0); }),
+      h('h3', null, t('ux.explore')), h('p', null, t('ux.start')),
       h('h3', null, t('ux.inside')), h('p', null, t('ux.inspect')),
       h('h3', null, t('mode.guided')), h('p', null, t('ux.learn')),
       !document.body.classList.contains('home') && modeled() && btn(t('mode.guided'), () => go('guided'), { cls: 'primary' })],
@@ -355,7 +388,7 @@ function hub(page) {
         setLang(e.target.value); try { localStorage.setItem('repair-atlas-lang', getLang()); } catch {}
         hub(page);
       } }, LANGS.map((l,i) => h('option', { value:l, selected:l===getLang() }, ['Português','English','Français'][i])))),
-      toggle('dark', t('ux.dark')), toggle('eco', t('ux.eco')), toggle('auto', t('tool.autoCam')),
+      toggle('dark', t('ux.dark')), toggle('labels', t('lab.labels')), toggle('eco', t('ux.eco')), toggle('auto', t('tool.autoCam')),
       h('label', { class: 'pref' }, t('tool.speed'), h('select', { onchange: e => {
         prefs.speed = Number(e.target.value); applyPrefs();
       } }, SPEEDS.map(v => h('option', { value:v, selected:v===app.speed }, v + '×'))))]
@@ -365,6 +398,25 @@ function hub(page) {
     h('div', { class:'hub-body' }, pages[page]()),
     h('div', { class:'dlg-foot' }, Object.keys(pages).filter(k => k !== page).map(k => btn(t(`ux.${k}`), () => hub(k)))));
   if (!dlg.open) dlg.showModal();
+}
+
+function toggleWide() {
+  document.body.classList.toggle('wide');
+  renderToolbar();
+}
+
+function tour(index) {
+  const panel = $('tour');
+  const layer = ['inside','spread','normal'][index];
+  if (!layer) { panel.hidden = true; return; }
+  showLayer(layer);
+  panel.hidden = false;
+  clear(panel, h('div', null, h('b', null, (index+1) + '/3 · ' + t(`ux.${layer}`)),
+    h('p', null, t(`lab.${layer}`))),
+    btn(t(index === 2 ? 'lab.finish' : 'lab.next'), () => tour(index+1), { cls:'primary' }),
+    btn('×', () => tour(-1), { title:t('ui.close') }));
+  prefs.toured = true;
+  applyPrefs();
 }
 
 function showLayer(layer) {
@@ -438,17 +490,20 @@ function renderModePanel() {
   } else if (mode === 'maintenance') {
     kids.push(h('div', { class: 'cards' }, app.model.procedures.map((p) => h('div', { class: 'card' }, h('b', null, tl(p.title)), h('p', null, tl(p.desc)), h('div', { class: 'rowline' }, btn(t('maint.start'), () => startMaintenance(p), { cls: 'primary small' }), srcLinks(p.src))))));
   } else if (mode === 'diagnostic') {
+    kids.push(h('h3', null, t('lab.challenge')), h('p', { class:'hint' }, t('lab.rules')));
     const sc = app.model.faults.find((f) => f.id === sim.state.scenario);
     if (sc) {
       const solved = sim.scenarioSolved();
+      kids.push(h('strong', { class:'points' }, t('lab.points', { n:score(challenge) })));
       kids.push(h('div', { class: `card ${solved ? 'good' : 'warn'}` }, h('b', null, tl(sc.title)), h('p', null, tl(sc.symptom)),
         h('p', { class: 'hint' }, t(solved ? 'diag.solved' : 'diag.todo')),
         app.hintShown && h('p', { class: 'note conditional' }, tl(sc.hint)),
-        h('div', { class: 'rowline' }, !solved && btn(t('diag.hint'), () => { app.hintShown = true; renderModePanel(); }, { cls: 'small' }),
+        h('div', { class: 'rowline' }, !solved && btn(t('diag.hint'), () => { app.hintShown = challenge.hint = true; persist(); renderModePanel(); }, { cls: 'small' }),
           btn(t('diag.test'), () => { const step = new Procedure(sim, { boot: true }); step.runAll(); }, { cls: 'small primary' }),
           btn(t('diag.end'), () => sim.reset(), { cls: 'small' }))));
     }
-    kids.push(h('div', { class: 'list' }, app.model.faults.map((f) => h('button', { class: `row tall ${sim.state.scenario === f.id ? 'on' : ''}`, onclick: () => { stopProc(false); sim.loadScenario(f.id); } }, h('span', { class: 'grow' }, tl(f.title), h('small', null, tl(f.symptom)))))));
+    kids.push(h('div', { class: 'list' }, app.model.faults.map((f) => h('button', { class: `row tall ${sim.state.scenario === f.id ? 'on' : ''}`, onclick: () => { if (!confirm(t('lab.replace'))) return; stopProc(false); sim.loadScenario(f.id); } }, h('span', { class: 'grow' }, tl(f.title), h('small', null, tl(f.symptom)),
+      challenge.best[f.id] != null && h('small', null, t('lab.best') + ' · ' + t('lab.points', { n:challenge.best[f.id] })))))));
   } else if (mode === 'teardown') {
     const ids = workedIds(); const out = ids.filter((id) => sim.isOut(id)).length;
     kids.push(h('div', { class: 'meter' }, h('i', { style: `width:${(out / ids.length) * 100}%` })), h('p', { class: 'hint' }, t('teardown.progress', { done: out, total: ids.length })));
@@ -486,6 +541,8 @@ function renderToolbar() {
         'aria-label':t('ux.space'), oninput:e => { app.scene.spacing = +e.target.value; } })),
     h('div', { class: 'group' }, h('select', { id: 'viewSel', title: t('tool.view'), 'aria-label': t('tool.view'), onchange: (e) => { app.scene.setView(e.target.value); e.target.selectedIndex = 0; } },
       h('option', { value: '' }, t('tool.view')), VIEWS.filter((v) => sim.hasLid || v !== 'keyboard').map((v) => h('option', { value: v }, t(`view.${v}`)))),
+    btn(document.body.classList.contains('wide') ? '↙' : '⛶', toggleWide,
+      { cls:'sq', title:t(document.body.classList.contains('wide') ? 'lab.exit' : 'lab.pro') }),
     btn('−', () => app.scene.zoomBy(1.25), { title: t('tool.zoomOut'), cls: 'sq' }), btn('+', () => app.scene.zoomBy(0.8), { title: t('tool.zoomIn'), cls: 'sq' })),
     h('div', { class: 'group' },
       sim.hasLid && btn(t(s.lidOpen ? 'tool.closeLid' : 'tool.openLid'), () => run(sim.setLid(!s.lidOpen))),
@@ -495,6 +552,8 @@ function renderToolbar() {
     h('div', { class:'group extra' },
       h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾')));
   clear($('tools'),
+      btn(t('lab.tour'), () => tour(0)),
+      btn(t('lab.labels'), () => { prefs.labels = !prefs.labels; applyPrefs(); }),
       btn(t('tool.undo'), () => run(sim.undo()), { disabled: !sim.undoStack.length }),
       btn(t('tool.redo'), () => run(sim.redo()), { disabled: !sim.redoStack.length }),
       btn(t('tool.reset'), () => { if (!confirm(t('ux.reset'))) return; stopProc(false); sim.reset(); app.scene.setView('persp'); }),
@@ -743,15 +802,16 @@ function renderAll() {
   document.title = `Repair Atlas — ${app.model.manufacturer} ${app.model.name}`;
   renderHeader(); renderModePanel(); renderTree(); renderToolbar(); renderStepbar(); renderSheetStage(); renderTabs(); renderPanel();
   $('status').textContent = modeled() ? t('status.line', { out: workedIds().filter((id) => app.sim.isOut(id)).length, total: workedIds().length, power: t(app.sim.state.power.on ? 'sys.on' : 'sys.offShort'), side: t(app.sim.state.flipped ? 'sys.bottomUp' : 'sys.topUp') }) : t('status.datasheet');
-  $('version').textContent = t('app.version');
+  $('version').textContent = saved ? t('app.version') : t('lab.unsaved');
   redrawScreen(); updateGuide();
 }
 
 let brand = '', query = '';
 function showCatalog() {
   app.auto = false;
+  tour(-1);
   document.body.classList.add('home');
-  document.body.classList.remove('partsOpen');
+  document.body.classList.remove('wide','partsOpen');
   document.title = 'Repair Atlas';
   document.documentElement.lang = getLang() === 'pt' ? 'pt-BR' : getLang();
   clear($('actions'), btn('? ' + t('ux.help'), () => hub('help')),
@@ -763,6 +823,16 @@ function showCatalog() {
   const cards = h('div', { class:'devices' });
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
+  const records = new Map(MODELS.map(m => [m,readProgress(m,ITEMS)]));
+  const recent = MODELS.filter(m => records.get(m)).sort((a,b) => records.get(b).time-records.get(a).time).slice(0,3);
+  const dashboard = h('section', { class:'recent' },
+    h('h3', null, t('lab.recent')), h('small', null, t('lab.local')),
+    h('div', null, recent.map(model => {
+      const record = records.get(model);
+      return h('button', { class:'choice', onclick:() => open(model) },
+        h('b', null, model.name, ' →'), h('small', null, t('teardown.progress', record)),
+        h('progress', { value:record.done, max:record.total || 1, 'aria-label':model.name }));
+    })));
   async function open(model, variant) {
     if (catalog.inert) return;
     catalog.inert = true;
@@ -778,6 +848,7 @@ function showCatalog() {
       }
       window.scrollTo(0, 0);
       document.querySelector('.backCatalog').focus();
+      if (!prefs.toured && modeled()) tour(0);
     } catch (err) {
       console.error(err);
       document.body.classList.add('home');
@@ -786,20 +857,20 @@ function showCatalog() {
   }
   function refresh() {
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.value === brand));
+    dashboard.hidden = !recent.length || !!brand || !!query;
     const hits = searchCatalog(query).filter(({model}) => !brand || model.manufacturer === brand);
     message.textContent = hits.length ? '' : t('catalog.none');
     clear(cards, hits.map(({model,variant}) => h('button', { class:'device', onclick:() => open(model,variant) },
-      h('span', { class:'art' + (model.system?.roles?.keys === null ? ' tablet' : ''), 'aria-hidden':'true' },
-        h('i', { style:'--hue:' + (165 + MODELS.indexOf(model) * 13) })),
+      h('span', { class:'art' }, h('img', { src:thumbnails[model.id], alt:'', loading:'lazy' })),
       h('small', null, model.manufacturer, ' · ', model.year),
       h('strong', null, model.name),
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
-        h('b', null, app.model === model && !variant ? t('home.resume') : t('status.modeled'), ' →')))));
+        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →')))));
   }
   for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer))]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, h('h1', { id:'catalogTitle' }, t('home.title')), search, filters, message, cards);
+  clear(catalog, h('h1', { id:'catalogTitle' }, t('home.title')), search, filters, message, dashboard, cards);
   refresh();
   window.scrollTo(0,0);
 }
@@ -829,6 +900,10 @@ async function init() {
   $('variant').addEventListener('change', (e) => { stopProc(false); app.sim.reset(e.target.value); });
   $('preview').addEventListener('close', closePreview);
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (!$('tour').hidden) tour(-1);
+      else if (document.body.classList.contains('wide')) toggleWide();
+    }
     if (document.body.classList.contains('home') || document.querySelector('dialog[open]') || !modeled() || e.target.matches('input, select, textarea')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(e.shiftKey ? app.sim.redo() : app.sim.undo()); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }

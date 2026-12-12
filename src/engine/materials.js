@@ -3,6 +3,32 @@ import * as THREE from 'three';
 
 const std = (color, roughness = 0.6, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
+// Fine directional variation for brushed metals, isotropic grain for molded plastic.
+export function finishMaterials() {
+  if (MAT.copper.roughnessMap) return;
+  for (const [brushed, materials] of [
+    [true, [MAT.copper, MAT.steel, MAT.aluminium, MAT.shield]],
+    [false, [MAT.deck, MAT.shell, MAT.batteryBody, MAT.plasticBlack]]
+  ]) {
+    const texture = canvasTexture(512, 512, (ctx, w, h) => {
+      const image = ctx.createImageData(w,h);
+      let seed = 21;
+      const noise = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) >>> 24) / 255;
+      for (let y=0; y<h; y++) {
+        const stripe = brushed ? noise()*0.7 : 0;
+        for (let x=0; x<w; x++) {
+          const i = (y*w+x)*4;
+          image.data[i+1] = 165 + 90*(stripe + noise()*(brushed ? 0.3 : 1));
+          image.data[i+3] = 255;
+        }
+      }
+      ctx.putImageData(image,0,0);
+    }, { srgb:false });
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    for (const material of materials) material.roughnessMap = texture;
+  }
+}
+
 export const MAT = {
   shell: std(0x262d3a, 0.48, 0.35),        // chassis (dark blue-black magnesium/plastic look)
   shellInner: std(0x1b1f26, 0.8, 0.1),

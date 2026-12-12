@@ -402,3 +402,11 @@ a reescrita.
 - O simulador não desenha logotipos de fabricantes (nem na tampa, nem na moldura, nem nas telas de firmware). As
   telas de setup e de inicialização são genéricas: mostram só os nomes de menus e as teclas que os manuais citam.
 - Nenhuma API paga ou serviço externo é necessário para executar.
+
+## Catálogo e bancada
+
+Escolha um aparelho pelo nome, fabricante ou código. A primeira visita abre uma demonstração em três etapas, disponível também em **Como usar**. Em **Interior**, **Explodido** e **Raio X**, as etiquetas permitem selecionar componentes sem desmontá-los. Em **Bancada**, tocar em uma peça executa a ação de simulação. Use o botão ao lado do zoom para ampliar a área 3D e Esc para voltar.
+
+O catálogo mostra até três sessões recentes. O navegador guarda localmente a última montagem de cada modelo, incluindo a variante e o diagnóstico. Trocar de variante, reiniciar ou iniciar outro desafio substitui essa montagem. A câmera, o histórico de desfazer e o roteiro guiado não são restaurados ao recarregar. Limpar os dados do site apaga as sessões e os recordes.
+
+Em **Diagnóstico**, cada desafio começa com 100 pontos. Pedir uma dica custa 25 pontos e cada ação recusada custa 5. O recorde por falha é atualizado quando o sistema inicia sem alertas com a tampa instalada.
