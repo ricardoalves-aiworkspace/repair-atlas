@@ -1,3 +1,4 @@
+import { ambientPass } from './ambient.js';
 // Repair Atlas — 3D workbench (Three.js). Renders one device model and reconciles the scene with the
 // simulation state: every state change (action, undo, redo, reset, scenario) is animated from the
 // difference between what is on screen and what the state says.
@@ -324,7 +325,9 @@ export class AtlasScene {
       const pose = c.pose || this.devicePose(part);
       const p0 = obj.position.clone(); const q0 = obj.quaternion.clone();
       if (detailed) this.lastMotion = { type: 'pose', part, from: { pos: p0, quat: q0 }, to: pose };
-      await this.tweens.run(detailed ? 420 : 300, (k) => { obj.position.lerpVectors(p0, pose.pos, k); obj.quaternion.slerpQuaternions(q0, pose.quat, k); });
+      await this.tweens.run(detailed ? 420 : 300, (k) => { obj.position.lerpVectors(p0, pose.pos, k); obj.quaternion.slerpQuaternions(q0, pose.quat, k);
+        obj.userData.flex?.(k,p0.clone().sub(obj.position));
+      });
       obj.userData.poseKey = pose.key;
       return;
     }
@@ -598,7 +601,8 @@ export class AtlasScene {
           (p.group === 'display' && (!bottom || this.sim.state.lidOpen)) || (p.id === display && !bottom);
         if (this.layer === 'spread') {
           if (p.id === frame || (bottom && p.group === 'display')) continue;
-          const level = shell ? 4 : p.id === board ? 1 : p.kind === 'screw' ? 3 : 2;
+          const level = shell ? 4 : p.id === board ? 1 : p.kind === 'screw' ? 3.4 :
+            ({memory:2.5,storage:2.35,cooling:2.9,power:1.65,wireless:2.2})[p.group] ?? 2;
           restore.push([obj, obj.position.y]);
           obj.position.y += (bottom === (obj.parent === this.frames.service) ? 1 : -1) * level * this.spacing;
         } else if (shell) {
@@ -638,7 +642,20 @@ export class AtlasScene {
       this.outline.box.setFromObject(target).expandByScalar(0.6);
       this.outline.material.color.set(this.guideMode === 'guide' ? 0xffa216 : 0x00cfdf);
     } else if (this.outline) this.outline.visible = false;
-    this.renderer.render(this.scene, this.camera);
+    if (this.ambient) {
+      this.pass ??= ambientPass(this.renderer,this.camera);
+      this.pass.render(this.scene);
+    } else {
+      if (this.pass) { this.pass.dispose(); this.pass = null; }
+      this.renderer.render(this.scene, this.camera);
+    }
+    if (this.lens) {
+      const [x,y]=this.lensPoint || [this.canvas.clientWidth/2,this.canvas.clientHeight/2];
+      const ctx=this.lens.getContext('2d'), ratio=this.renderer.getPixelRatio();
+      ctx.clearRect(0,0,320,320);
+      ctx.drawImage(this.canvas,(x-38)*ratio,(y-38)*ratio,76*ratio,76*ratio,0,0,320,320);
+      this.lens.style.left=x+'px'; this.lens.style.top=y+'px';
+    }
     this.positionLabels?.();
   };
 
@@ -775,6 +792,14 @@ export class AtlasScene {
   }
 
   frame(now) {
+    if(this.fpsDisplay && this.canvas.clientWidth){
+      this.sampleTime ??= now;
+      this.frameCount=(this.frameCount || 0)+1;
+      if(now-this.sampleTime>=750){
+        this.fpsDisplay.textContent=Math.round(this.frameCount*1000/(now-this.sampleTime))+' FPS';
+        this.frameCount=0; this.sampleTime=now;
+      }
+    }
     const dt = Math.min(now - this.clock, 4000); this.clock = now;
     this.tweens.update(dt);
     if (this.pendingMove) { const e = this.pendingMove; this.pendingMove = null; if (!this.tweens.busy) this.setHover(this.pick(e.clientX, e.clientY), e); }

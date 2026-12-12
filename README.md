@@ -410,3 +410,13 @@ Escolha um aparelho pelo nome, fabricante ou código. A primeira visita abre uma
 O catálogo mostra até três sessões recentes. O navegador guarda localmente a última montagem de cada modelo, incluindo a variante e o diagnóstico. Trocar de variante, reiniciar ou iniciar outro desafio substitui essa montagem. A câmera, o histórico de desfazer e o roteiro guiado não são restaurados ao recarregar. Limpar os dados do site apaga as sessões e os recordes.
 
 Em **Diagnóstico**, cada desafio começa com 100 pontos. Pedir uma dica custa 25 pontos e cada ação recusada custa 5. O recorde por falha é atualizado quando o sistema inicia sem alertas com a tampa instalada.
+
+## Laboratório e ferramentas
+
+No catálogo, use a estrela para guardar favoritos, **Comparar** para confrontar duas fichas e **Laboratório** para acessar nove atividades em três níveis. Os sete tipos de equipamento do laboratório são maquetes genéricas, separadas dos modelos documentados. Leituras elétricas, sintomas, correções e resultados de autoteste são fictícios. O multímetro mostra leituras predefinidas. Não use essas atividades como instruções de reparo real.
+
+Escolha um apelido e pressione **Aplicar** antes de começar. Cada erro custa 10 dos 100 pontos iniciais. Com pelo menos 70 em cada caso, é possível imprimir um certificado de prática sem acreditação profissional. Em **Professor**, destaque uma atividade ou imprima o histórico local. Os perfis usam apelidos, sem autenticação ou sincronização. Todos os usuários do mesmo navegador podem ver esses registros. Use apelidos sem dados pessoais e limpe os dados do site para apagá-los.
+
+Na bancada, **/** abre a pesquisa de peças, **M** alterna a lupa e **F** alterna a tela cheia quando suportada. O controle de histórico navega entre os estados da sessão atual. Uma nova ação após voltar no tempo descarta os estados seguintes. Em Configurações, escolha acabamento da bancada, áudio, FPS e oclusão ambiente. O efeito exige suporte a texturas de ponto flutuante e fica desativado no modo de economia de GPU.
+
+O **Assistente técnico** em Ferramentas consulta a ficha, as regras de montagem, o inventário de itens e a simulação de inicialização. As respostas automáticas são locais. Opcionalmente, o navegador pode gerar um complemento se já tiver a API LanguageModel e um modelo disponível. O app não baixa modelos nem envia perguntas a serviços externos. Confira as respostas geradas nas fontes da ficha.

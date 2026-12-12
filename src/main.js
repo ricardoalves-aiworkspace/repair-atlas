@@ -1,3 +1,6 @@
+import { say } from './core/training.js';
+import { academy, labTitle } from './ui/academy.js';
+import { assist, assistTitle, compare, compareTitle, cue } from './ui/workshop.js';
 import { makeLabels } from './ui/labels.js';
 import thumbnails from './data/thumbnails.js';
 import { readProgress, saveProgress, score } from './core/progress.js';
@@ -164,7 +167,10 @@ async function loadModel(id, variantId = null) {
   renderAll();
 }
 
+function playSound(kind){ if(prefs.sound)cue(kind); }
 function onSimChange(ev) {
+  if(ev.entry)playSound(ev.entry.kind);
+  if(ev.type==='seek')toast(t('log.seek'));
   tour(-1);
   if (app.scene.layer !== 'normal') showLayer('normal');
   const sim = app.sim;
@@ -352,15 +358,18 @@ const vcode = (v) => (v.name && v.code ? h('small', null, `${t('sheet.code')}: $
 const field = (label, value) => value && h('div', { class: 'field' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value));
 
 // ---------- header ----------
-const prefs = { labels:true, dark: false, eco: false, auto: true, speed: 1 };
+const prefs = { favorites:[], sound:false, fps:false, bench:'studio', labels:true, dark: false, eco: false, auto: true, speed: 1 };
 function applyPrefs() {
   const scene = app.scene;
   document.body.classList.toggle('light', !prefs.dark);
   try { localStorage.setItem('atlas-prefs', JSON.stringify(prefs)); } catch {}
   if (!scene) return;
-  scene.mat.material.color.set(prefs.dark ? 0x375363 : 0xffffff);
+  scene.mat.material.color.set(prefs.bench==='mint'?0x73bbb0:prefs.bench==='slate'?0x65748b:prefs.dark ? 0x375363 : 0xffffff);
+  scene.fpsDisplay = prefs.fps ? $('fps') : null;
+  $('fps').hidden = !prefs.fps;
   scene.scene.fog.color.set(prefs.dark ? 0x1b262e : 0xdce4ea);
   scene.renderer.shadowMap.enabled = !prefs.eco;
+  scene.ambient = prefs.ambient && !prefs.eco && !!scene.renderer.extensions.has('EXT_color_buffer_float');
   scene.renderer.setPixelRatio(Math.min(devicePixelRatio, prefs.eco ? 1 : 2));
   scene.resize();
   scene.autoFocus = prefs.auto;
@@ -378,12 +387,19 @@ function hub(page) {
     menu: () => MODES.map(m => h('button', { class: 'choice', disabled: !modeled(), onclick: () => go(m) },
       h('b', null, t(`mode.${m}`)), h('small', null, t(`mode.${m}.desc`)))),
     help: () => [
+      h('p',{class:'hint'},say('Atalhos na bancada · / buscar peça · M lupa · F tela cheia · Esc voltar','Workbench shortcuts · / search parts · M magnifier · F fullscreen · Esc back','Raccourcis · / rechercher · M loupe · F plein écran · Échap retour')),
       !document.body.classList.contains('home') && modeled() && btn(t('lab.tour'), () => { dlg.close(); tour(0); }),
       h('h3', null, t('ux.explore')), h('p', null, t('ux.start')),
       h('h3', null, t('ux.inside')), h('p', null, t('ux.inspect')),
       h('h3', null, t('mode.guided')), h('p', null, t('ux.learn')),
       !document.body.classList.contains('home') && modeled() && btn(t('mode.guided'), () => go('guided'), { cls: 'primary' })],
     settings: () => [
+      toggle('sound',say('Sons da bancada','Workbench sounds','Sons de l’établi')),
+      toggle('ambient',say('Oclusão ambiente · GPU','Ambient occlusion · GPU','Occlusion ambiante · GPU')),
+      toggle('fps',say('Desempenho gráfico','Graphics performance','Performances graphiques')),
+      h('label',{class:'pref'},t('ux.normal'),h('select',{onchange:e=>{prefs.bench=e.target.value;applyPrefs();}},
+        ['studio','mint','slate'].map((v,i)=>h('option',{value:v,selected:prefs.bench===v},
+          [say('Estúdio','Studio','Studio'),say('Verde','Green','Vert'),say('Grafite','Slate','Ardoise')][i])))),
       h('label', { class: 'pref' }, t('ux.language'), h('select', { onchange: e => {
         setLang(e.target.value); try { localStorage.setItem('repair-atlas-lang', getLang()); } catch {}
         hub(page);
@@ -519,7 +535,16 @@ function renderTree() {
   const el = $('tree');
   if (!modeled()) { clear(el); return; }
   const sim = app.sim;
-  clear(el, h('h3', null, t('tree.title')), GROUPS.map((g) => {
+  const search=h('input',{type:'search',class:'findPart',placeholder:t('tree.title'), 'aria-label':t('tree.title'),
+    oninput:()=>{
+      const q=search.value.trim().toLowerCase();
+      for(const section of el.querySelectorAll('details')){
+        for(const row of section.querySelectorAll('button'))row.hidden=!row.textContent.toLowerCase().includes(q);
+        section.hidden=!section.querySelector('button:not([hidden])');
+        if(q&&!section.hidden)section.open=true;
+      }
+    }});
+  clear(el, h('h3', null, t('tree.title')), search, GROUPS.map((g) => {
     const parts = app.model.parts.filter((p) => p.group === g);
     if (!parts.length) return null;
     const outCount = parts.filter((p) => sim.isRemovable(p.id) && sim.exists(p.id) && sim.isOut(p.id)).length;
@@ -530,6 +555,16 @@ function renderTree() {
 }
 
 // ---------- stage ----------
+async function fullscreen(){
+  try {
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { if(!document.body.classList.contains('wide'))toggleWide(); }
+}
+function magnify(){
+  app.scene.lens = app.scene.lens ? null : $('lens');
+  $('lens').hidden = !app.scene.lens;
+}
 function renderToolbar() {
   const el = $('toolbar');
   if (!modeled()) { clear(el); return; }
@@ -552,6 +587,10 @@ function renderToolbar() {
     h('div', { class:'group extra' },
       h('button', { class:'btn', popovertarget:'tools' }, t('ux.more') + ' ▾')));
   clear($('tools'),
+      btn(assistTitle(),()=>assist(app,whyInfo)),
+      btn(labTitle(),()=>academy(playSound)),
+      btn(say('Lupa','Magnifier','Loupe')+' · M',magnify),
+      btn(say('Tela cheia','Fullscreen','Plein écran')+' · F',fullscreen),
       btn(t('lab.tour'), () => tour(0)),
       btn(t('lab.labels'), () => { prefs.labels = !prefs.labels; applyPrefs(); }),
       btn(t('tool.undo'), () => run(sim.undo()), { disabled: !sim.undoStack.length }),
@@ -684,7 +723,11 @@ function renderHistory() {
     h('div', { class: 'rowline' }, btn(t('tool.undo'), () => run(sim.undo()), { cls: 'small', disabled: !sim.undoStack.length }), btn(t('tool.redo'), () => run(sim.redo()), { cls: 'small', disabled: !sim.redoStack.length }),
       h('small', null, t('hist.count', { n: sim.log.length }))),
     !sim.log.length && h('p', { class: 'empty' }, t('hist.empty')),
-    h('ol', { class: 'log', reversed: true }, [...sim.log].reverse().map((e) => h('li', { value: e.n }, logText(e)))),
+    sim.undoStack.length+sim.redoStack.length>0 && h('label',{class:'timeline'},t('tab.history'),
+      h('input',{type:'range',min:0,max:sim.undoStack.length+sim.redoStack.length,value:sim.undoStack.length,
+        onchange:e=>{stopProc(false);sim.seek(+e.target.value);}})),
+    h('ol', { class: 'log', reversed: true }, [...sim.log].reverse().map((e) => h('li', { value: e.n },
+      e.part ? h('button',{class:'link',onclick:()=>select(e.part,true)},logText(e)) : logText(e)))),
   ];
 }
 
@@ -806,9 +849,10 @@ function renderAll() {
   redrawScreen(); updateGuide();
 }
 
-let brand = '', query = '';
+let brand = '', query = '', onlyFavorites=false;
 function showCatalog() {
   app.auto = false;
+  if(app.scene?.lens)magnify();
   tour(-1);
   document.body.classList.add('home');
   document.body.classList.remove('wide','partsOpen');
@@ -818,8 +862,11 @@ function showCatalog() {
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
-    onkeydown:e => { if (e.key === 'Enter') cards.querySelector('button')?.click(); } });
+    onkeydown:e => { if (e.key === 'Enter') cards.querySelector('.device')?.click(); } });
   const filters = h('div', { class:'chips' });
+  const favText=say('Favoritos','Favorites','Favoris');
+  const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
+  const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),favorites,btn(compareTitle(),compare));
   const cards = h('div', { class:'devices' });
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
@@ -857,20 +904,26 @@ function showCatalog() {
   }
   function refresh() {
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.value === brand));
-    dashboard.hidden = !recent.length || !!brand || !!query;
-    const hits = searchCatalog(query).filter(({model}) => !brand || model.manufacturer === brand);
+    favorites.setAttribute('aria-pressed',String(onlyFavorites));
+    dashboard.hidden = !recent.length || !!brand || !!query || onlyFavorites;
+    const hits = searchCatalog(query).filter(({model}) => (!brand || model.manufacturer === brand) && (!onlyFavorites || prefs.favorites.includes(model.id)));
     message.textContent = hits.length ? '' : t('catalog.none');
-    clear(cards, hits.map(({model,variant}) => h('button', { class:'device', onclick:() => open(model,variant) },
+    clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
+      h('button',{class:'star','aria-label':favText+' · '+model.name,'aria-pressed':String(prefs.favorites.includes(model.id)),onclick:()=>{
+        prefs.favorites=prefs.favorites.includes(model.id)?prefs.favorites.filter(id=>id!==model.id):[...prefs.favorites,model.id];
+        applyPrefs();refresh();
+      }},prefs.favorites.includes(model.id)?'★':'☆'),
+      h('button', { class:'device', onclick:() => open(model,variant) },
       h('span', { class:'art' }, h('img', { src:thumbnails[model.id], alt:'', loading:'lazy' })),
       h('small', null, model.manufacturer, ' · ', model.year),
       h('strong', null, model.name),
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
-        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →')))));
+        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →'))))));
   }
   for (const value of ['', ...new Set(MODELS.map(m => m.manufacturer))]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, h('h1', { id:'catalogTitle' }, t('home.title')), search, filters, message, dashboard, cards);
+  clear(catalog, h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, filters, message, dashboard, cards);
   refresh();
   window.scrollTo(0,0);
 }
@@ -879,6 +932,9 @@ async function init() {
   try { const saved = localStorage.getItem('repair-atlas-lang'); if (saved) setLang(saved); } catch { /* storage unavailable */ }
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('atlas-prefs'))); } catch {}
   applyPrefs();
+  $('view').addEventListener('pointermove', e=>{
+    if(app.scene?.lens)app.scene.lensPoint=[e.offsetX,e.offsetY];
+  });
   $('tools').addEventListener('click', () => $('tools').hidePopover());
   $('q').addEventListener('keydown', e => {
     const results = $('results');
@@ -905,6 +961,12 @@ async function init() {
       else if (document.body.classList.contains('wide')) toggleWide();
     }
     if (document.body.classList.contains('home') || document.querySelector('dialog[open]') || !modeled() || e.target.matches('input, select, textarea')) return;
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      if(e.key.toLowerCase()==='m')magnify();
+      if(e.key.toLowerCase()==='f')fullscreen();
+      if(e.key==='Escape'&&app.scene?.lens)magnify();
+      if(e.key==='/'){e.preventDefault();document.body.classList.remove('wide');document.body.classList.add('partsOpen');document.querySelector('.findPart')?.focus();}
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(e.shiftKey ? app.sim.redo() : app.sim.undo()); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }
   });

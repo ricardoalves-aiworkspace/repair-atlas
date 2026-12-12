@@ -78,7 +78,13 @@ function screw(geo) {
   const a = box(r * 1.25, 0.12, r * 0.24, MAT.rubber, 0, 0.02, 0);
   const b = box(r * 0.24, 0.12, r * 1.25, MAT.rubber, 0, 0.02, 0);
   a.castShadow = b.castShadow = false;
-  return group(head, shaft, a, b);
+  const turns = Math.min(14,Math.max(3,Math.round(len/0.6)));
+  const path = Array.from({length:turns*8+1},(_,i)=>{
+    const angle=i*Math.PI/4;
+    return new THREE.Vector3(Math.cos(angle)*r*.426,-.92-len*.96*i/(turns*8),Math.sin(angle)*r*.426);
+  });
+  const thread = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),turns*8,.065,4,false),MAT.steel);
+  return group(head, shaft, thread, a, b);
 }
 
 // ---------- modules ----------
@@ -87,7 +93,7 @@ function sodimm(geo, ctx) {
   const w = 69.6; const d = 30; const item = ctx.item;
   const g = group(box(w, 1.2, d, printedBoard(item?.form === 'ddr4-sodimm' || !item ? MAT.pcb : MAT.pcbBlue), 0, 0.6, d / 2));
   const chips = item?.chips ?? 4;
-  for (let i = 0; i < chips; i++) g.add(box(11.5, 1.0, 13, MAT.chip, -w / 2 + 10 + (i + 0.5) * ((w - 20) / chips) - 0, 1.7, 13));
+  for (let i = 0; i < chips; i++) g.add(rbox(Math.min(11.5,46/chips), 1.0, 13, .25, MAT.chip, -w / 2 + 10 + (i + 0.5) * ((w - 20) / chips) - 0, 1.7, 13));
   for (let i = 0; i < 46; i++) { if (i === 25 || i === 26) continue; g.add(box(0.9, 0.06, 2.6, MAT.gold, -w / 2 + 2 + i * 1.44, 1.24, 1.6)); }
   g.children.slice(-44).forEach((m) => { m.castShadow = false; });
   const lines = item ? [item.label, item.spec] : ['SO-DIMM'];
@@ -246,7 +252,20 @@ function plug(geo) {
 function ribbon(geo) {
   const w = geo.w ?? 12; const [tx, , tz] = geo.to; const len = Math.hypot(tx, tz);
   const g = new THREE.Group();
-  const strip = box(w, 0.15, len, geo.blue ? MAT.ribbonBlue : MAT.ribbon, 0, 0.5, len / 2);
+  const strip = shadow(new THREE.Mesh(new THREE.BoxGeometry(w,.15,len,1,1,16),geo.blue ? MAT.ribbonBlue : MAT.ribbon));
+  strip.position.set(0,.5,len/2);
+  const positions=strip.geometry.attributes.position;
+  const rest=positions.array.slice();
+  g.userData.flex=(k,delta)=>{
+    const arc=Math.sin(k*Math.PI);
+    const local=delta.applyAxisAngle(THREE.Object3D.DEFAULT_UP,-Math.atan2(tx,tz));
+    for(let i=0;i<positions.count;i++){
+      const f=rest[3*i+2]/len+.5;
+      positions.setXYZ(i,rest[3*i]+local.x*f*arc,rest[3*i+1]+Math.sin(f*Math.PI)*arc*Math.min(len*.12,4),rest[3*i+2]+local.z*f*arc);
+    }
+    positions.needsUpdate=true;
+    strip.geometry.computeVertexNormals();
+  };
   const tab = box(w + 1, 0.4, 4, MAT.ribbonBlue, 0, 0.55, 2);
   const inner = group(strip, tab);
   inner.rotation.y = Math.atan2(tx, tz);

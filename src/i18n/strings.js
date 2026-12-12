@@ -1,6 +1,7 @@
 // Repair Atlas — UI strings. key → [pt-BR, en, fr]. Device knowledge lives in the catalog data, not here.
 // tests/i18n.test.js checks that every key has three non-empty entries and that every key the code uses exists.
 export const STR = {
+  'log.seek': ['Histórico atualizado', 'History updated', 'Historique mis à jour'],
   'lab.replace': ["Iniciar um desafio substitui a montagem atual deste modelo. Continuar?", "Starting a challenge replaces this model’s current assembly. Continue?", "Le défi remplace le montage actuel de ce modèle. Continuer ?"],
   'lab.rules': ["Comece com 100 pontos. Uma dica custa 25 e cada ação recusada custa 5. Resolva a falha para registrar o resultado.", "Start with 100 points. A hint costs 25 and each rejected action costs 5. Solve the fault to record your score.", "Départ à 100 points. Un indice coûte 25 et chaque action refusée coûte 5. Corrigez la panne pour enregistrer le score."],
   'lab.challenge': ["Desafio de diagnóstico", "Diagnostic challenge", "Défi de diagnostic"],

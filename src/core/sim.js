@@ -377,23 +377,32 @@ export class Sim {
     return ok;
   }
 
-  undo() {
+  // Move across the existing undo/redo history with a single visual reconciliation.
+  seek(index) {
+    if (!Number.isInteger(index) || index < 0 || index > this.undoStack.length + this.redoStack.length) return no('unknown');
+    while (this.undoStack.length > index) this.undo(false);
+    while (this.undoStack.length < index) this.redo(false);
+    this.emit({type:'seek'});
+    return ok;
+  }
+
+  undo(notify = true) {
     const last = this.undoStack.pop();
     if (!last) return no('nothingToUndo');
     this.redoStack.push({ state: structuredClone(this.state), entries: this.log.slice(last.logLength) });
     this.state = last.state;
     this.log.length = last.logLength;
-    this.emit({ type: 'undo' });
+    if (notify) this.emit({ type: 'undo' });
     return ok;
   }
 
-  redo() {
+  redo(notify = true) {
     const next = this.redoStack.pop();
     if (!next) return no('nothingToRedo');
     this.undoStack.push({ state: structuredClone(this.state), logLength: this.log.length });
     this.state = next.state;
     this.log.push(...next.entries);
-    this.emit({ type: 'redo' });
+    if (notify) this.emit({ type: 'redo' });
     return ok;
   }
 
