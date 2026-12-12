@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.52 — 2026-12-12
+
+- Catálogo de 75 aparelhos, incluindo 10 desktops.
+- Exercícios por configuração de torre e miniaturas dos estudos por família.
+
 ## 0.51 — 2026-12-12
 
 - Mais 25 estudos de aparelhos, categorias e nível do exercício.

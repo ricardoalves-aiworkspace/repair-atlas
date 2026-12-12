@@ -294,5 +294,215 @@ export const series=[
     "size": "—",
     "type": "mini",
     "url": "https://www.intel.com/content/www/us/en/support/"
+  },
+  {
+    "brand": "Dell",
+    "name": "OptiPlex 7010 Tower",
+    "code": "2023",
+    "size": "—",
+    "type": "desktop",
+    "layout": "office",
+    "url": "https://www.dell.com/support/home/"
+  },
+  {
+    "brand": "Dell",
+    "name": "XPS 8960",
+    "code": "Tower",
+    "size": "—",
+    "type": "desktop",
+    "layout": "performance",
+    "url": "https://www.dell.com/support/home/"
+  },
+  {
+    "brand": "Dell",
+    "name": "Alienware Aurora R16",
+    "code": "Gaming",
+    "size": "—",
+    "type": "desktop",
+    "layout": "gaming",
+    "url": "https://www.dell.com/support/home/"
+  },
+  {
+    "brand": "HP",
+    "name": "Elite Tower 800 G9",
+    "code": "Business",
+    "size": "—",
+    "type": "desktop",
+    "layout": "office",
+    "url": "https://support.hp.com/"
+  },
+  {
+    "brand": "HP",
+    "name": "OMEN 45L",
+    "code": "GT22",
+    "size": "—",
+    "type": "desktop",
+    "layout": "gaming",
+    "url": "https://support.hp.com/"
+  },
+  {
+    "brand": "Lenovo",
+    "name": "ThinkCentre M90t Gen 3",
+    "code": "Tower",
+    "size": "—",
+    "type": "desktop",
+    "layout": "office",
+    "url": "https://pcsupport.lenovo.com/"
+  },
+  {
+    "brand": "Lenovo",
+    "name": "Legion Tower 5",
+    "code": "26IRB8",
+    "size": "—",
+    "type": "desktop",
+    "layout": "gaming",
+    "url": "https://pcsupport.lenovo.com/"
+  },
+  {
+    "brand": "ASUS",
+    "name": "ROG Strix G16CH",
+    "code": "Gaming",
+    "size": "—",
+    "type": "desktop",
+    "layout": "gaming",
+    "url": "https://www.asus.com/support/"
+  },
+  {
+    "brand": "Acer",
+    "name": "Predator Orion 3000",
+    "code": "PO3-650",
+    "size": "—",
+    "type": "desktop",
+    "layout": "performance",
+    "url": "https://www.acer.com/us-en/support/"
+  },
+  {
+    "brand": "MSI",
+    "name": "MAG Infinite S3",
+    "code": "Gaming",
+    "size": "—",
+    "type": "desktop",
+    "layout": "performance",
+    "url": "https://www.msi.com/support"
+  },
+  {
+    "brand": "Apple",
+    "name": "iPhone 13 Pro",
+    "code": "A2638",
+    "size": "6.1",
+    "type": "phone",
+    "url": "https://support.apple.com/en-us/108044"
+  },
+  {
+    "brand": "Apple",
+    "name": "iPhone 14 Pro",
+    "code": "A2890",
+    "size": "6.1",
+    "type": "phone",
+    "url": "https://support.apple.com/en-us/108044"
+  },
+  {
+    "brand": "Apple",
+    "name": "iPhone 15 Pro Max",
+    "code": "A3106",
+    "size": "6.7",
+    "type": "phone",
+    "url": "https://support.apple.com/en-us/108044"
+  },
+  {
+    "brand": "Samsung",
+    "name": "Galaxy S23 Ultra",
+    "code": "SM-S918B",
+    "size": "6.8",
+    "type": "phone",
+    "url": "https://www.samsung.com/us/support/"
+  },
+  {
+    "brand": "Samsung",
+    "name": "Galaxy S25 Ultra",
+    "code": "SM-S938B",
+    "size": "6.9",
+    "type": "phone",
+    "url": "https://www.samsung.com/us/support/"
+  },
+  {
+    "brand": "Sony",
+    "name": "PlayStation 4 Pro",
+    "code": "PS4 Pro",
+    "size": "—",
+    "type": "console",
+    "url": "https://www.playstation.com/support/"
+  },
+  {
+    "brand": "Sony",
+    "name": "PlayStation 5 Pro",
+    "code": "PS5 Pro",
+    "size": "—",
+    "type": "console",
+    "url": "https://www.playstation.com/support/"
+  },
+  {
+    "brand": "Microsoft",
+    "name": "Xbox Series S",
+    "code": "512 GB",
+    "size": "—",
+    "type": "console",
+    "url": "https://support.xbox.com/"
+  },
+  {
+    "brand": "Nintendo",
+    "name": "Switch OLED",
+    "code": "HEG-001",
+    "size": "7",
+    "type": "handheld",
+    "url": "https://support.nintendo.com/"
+  },
+  {
+    "brand": "Nintendo",
+    "name": "Switch Lite",
+    "code": "HDH-001",
+    "size": "5.5",
+    "type": "handheld",
+    "url": "https://support.nintendo.com/"
+  },
+  {
+    "brand": "Dell",
+    "name": "XPS 13",
+    "code": "9310",
+    "size": "13.4",
+    "type": "laptop",
+    "url": "https://www.dell.com/support/home/"
+  },
+  {
+    "brand": "Lenovo",
+    "name": "ThinkPad X1 Carbon",
+    "code": "Gen 11",
+    "size": "14",
+    "type": "laptop",
+    "url": "https://pcsupport.lenovo.com/"
+  },
+  {
+    "brand": "HP",
+    "name": "EliteBook 850 G8",
+    "code": "Business",
+    "size": "15.6",
+    "type": "laptop",
+    "url": "https://support.hp.com/"
+  },
+  {
+    "brand": "ASUS",
+    "name": "ROG Strix G16",
+    "code": "G614",
+    "size": "16",
+    "type": "gaming",
+    "url": "https://www.asus.com/support/"
+  },
+  {
+    "brand": "Acer",
+    "name": "Predator Helios Neo 16",
+    "code": "PHN16-71",
+    "size": "16",
+    "type": "gaming",
+    "url": "https://www.acer.com/us-en/support/"
   }
 ];

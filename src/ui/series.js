@@ -1,4 +1,4 @@
-import {sequence,assess} from '../core/directory.js';
+import {exercise,assess} from '../core/directory.js';
 import {h,clear} from './dom.js';
 import {say as s} from '../core/training.js';
 import {thermal,quote} from '../core/signals.js';
@@ -11,9 +11,15 @@ const btn=(label,onclick)=>h('button',{class:'btn',onclick},label);
 const range=(value,max=100)=>h('input',{type:'range',min:0,max,value});
 export function inspectSeries(item){
   const root=modal(title(item)),phone=['phone','tablet'].includes(item.type),compact=['mini','console'].includes(item.type);
+  const tower=item.type==='desktop',sequence=exercise(item);
   const canvas=h('canvas',{class:'practice3d'});
-  const parts=[s('Base','Base','Base'),s('Placa','Board','Carte'),compact?s('Armazenamento','Storage','Stockage'):s('Bateria','Battery','Batterie'),
+  const parts=[s('Base','Base','Base'),s('Placa','Board','Carte'),compact||tower?s('Armazenamento','Storage','Stockage'):s('Bateria','Battery','Batterie'),
     phone?s('Câmeras','Cameras','Caméras'):s('Refrigeração','Cooling','Refroidissement'),s('Tampa','Cover','Capot')];
+  if(tower){
+    parts[4]=s('Painel lateral','Side panel','Panneau latéral');
+    parts.push('RAM',s('Fonte','Power supply','Alimentation'));
+    if(item.layout!=='office')parts.push('GPU');
+  }
   const spread=range(45),load=range(65),fan=range(55),blocked=h('input',{type:'checkbox'});
   const damage=h('select',{'aria-label':s('Danos','Damage','Dégâts')},[
     s('Normal','Normal','Normal'),s('Líquido','Liquid','Liquide'),s('Oxidação','Corrosion','Oxydation'),s('Queda','Drop','Chute')
@@ -32,7 +38,7 @@ export function inspectSeries(item){
   });
   function toggle(i){
     if(exam){
-      const next=assess(exam.step,exam.errors,i);
+      const next=assess(exam.step,exam.errors,i,sequence);
       if(next.errors!==exam.errors){exam=next;draw();return;}
       exam=next;
     }
@@ -42,12 +48,12 @@ export function inspectSeries(item){
   function report(){
     if(!exam)return;
     const {step,errors}=exam,score=Math.max(0,100-errors*10);
-    const action=step<4?s('Retirar','Remove','Retirer'):s('Reinstalar','Reinstall','Remonter');
-    clear(progress,h('b',null,step,' / 8 · ',score,' / 100'),h('progress',{max:8,value:step}),
+    const action=step<sequence.length/2?s('Retirar','Remove','Retirer'):s('Reinstalar','Reinstall','Remonter');
+    clear(progress,h('b',null,step,' / ',sequence.length,' · ',score,' / 100'),h('progress',{max:sequence.length,value:step}),
       h('p',null,s('Desmonte e remonte. Cada erro custa 10 pontos. Mínimo de 70.','Disassemble and rebuild. Each error costs 10 points. Pass at 70.','Démontez puis remontez. Chaque erreur coûte 10 points. Minimum 70.')),
-      step<8&&h('p',null,action,' · ',parts[sequence[step]]),
+      step<sequence.length&&h('p',null,action,' · ',parts[sequence[step]]),
       btn(s('Sair','Exit','Quitter'),()=>{exam=null;damage.disabled=false;progress.hidden=true;start.hidden=false;draw();}));
-    if(step===8){
+    if(step===sequence.length){
       if(score<70){progress.append(btn(s('Tentar novamente','Retry','Réessayer'),()=>start.click()));return;}
       const name=h('input',{maxLength:60,placeholder:s('Nome','Name','Nom')});
       progress.append(name,btn(s('Certificado local','Local certificate','Certificat local'),()=>{
@@ -71,14 +77,14 @@ export function inspectSeries(item){
   try{view=seriesScene(canvas,item);}catch{canvas.replaceWith('WebGL 2 '+s('indisponível','unavailable','indisponible'));}
   function draw(){
     report();
-    const {temperature,flow}=thermal(hidden.has(2)||hidden.has(1)||damage.selectedIndex===1?0:+load.value,
+    const {temperature,flow}=thermal(hidden.has(tower?6:2)||hidden.has(1)||damage.selectedIndex===1?0:+load.value,
       phone||hidden.has(3)?0:+fan.value,blocked.checked);
     output.textContent=temperature+' °C'+(phone?'':' · '+s('Fluxo','Flow','Flux')+' '+Math.round(flow)+'%');
     output.style.color=temperature>=75?'var(--bad)':'var(--accent)';
     view?.update(spread.value/100,hidden,damage.selectedIndex,temperature);
     remedy.disabled=!damage.selectedIndex;
     clear(rack,parts.map((name,i)=>btn((hidden.has(i)?'▤ '+(i+1)+' · ':'✓ '+(i+1)+' · ')+name,()=>{
-      if(exam?.step!==8)toggle(i);
+      if(exam?.step!==sequence.length)toggle(i);
     })));
   }
   damage.onchange=()=>{

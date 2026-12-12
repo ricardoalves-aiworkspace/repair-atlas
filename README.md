@@ -8,7 +8,13 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.51** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.52** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Catálogo de 75 aparelhos · 0.52
+
+A expansão inclui dez torres, cinco smartphones, cinco consoles e cinco notebooks. Os filtros mostram 10 desktops, 20 smartphones, 9 consoles, 30 notebooks, 3 tablets e 3 mini PCs ou placas. Os modelos de escritório usam uma configuração ilustrativa sem GPU dedicada. Nas outras torres, há um módulo de vídeo separado. Use **Avaliação prática** para desmontar e remontar o conjunto virtual em 12 ou 14 ações.
+
+As miniaturas representam os estudos por família. As configurações são didáticas e podem variar em relação ao equipamento físico. A fonte é tratada como módulo fechado.
 
 ## Catálogo de 50 aparelhos · 0.51
 

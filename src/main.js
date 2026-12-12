@@ -1,3 +1,4 @@
+import seriesThumbs from './data/seriesThumbs.js';
 import {category,devices,extras,level,compatible} from './core/directory.js';
 import {series} from './data/series.js';
 import {inspectSeries,orders,title as seriesName} from './ui/series.js';
@@ -996,7 +997,7 @@ function showCatalog() {
   const difficulty=h('select',{'aria-label':say('Dificuldade','Difficulty','Difficulté'),onchange:refresh},
     [say('Todos os níveis','All levels','Tous niveaux'),say('1 · Básico','1 · Basic','1 · Simple'),say('2 · Médio','2 · Medium','2 · Moyen'),say('3 · Avançado','3 · Advanced','3 · Avancé')].map((x,i)=>h('option',{value:i},x)));
   const matches=m=>(!selectedType||selectedType===category(m))&&(!+difficulty.value||+difficulty.value===level(m));
-  for(const [id,name] of Object.entries({'':t('home.all'),laptop:'Notebooks',phone:'Smartphones',tablet:'Tablets',console:'Consoles',mini:'Mini PCs'})){
+  for(const [id,name] of Object.entries({'':t('home.all'),desktop:'Desktops',phone:'Smartphones',console:'Consoles',laptop:'Notebooks',tablet:'Tablets',mini:'Mini PCs'})){
     const count=devices.filter(m=>!id||category(m)===id).length;
     categories.append(h('button',{class:'btn',value:id,onclick:()=>{selectedType=id;brand='';refresh();}},name,' · ',count));
   }
@@ -1020,9 +1021,10 @@ function showCatalog() {
     const studyHits=['Raspberry Pi 5','Framework Laptop 13 DIY Intel'].flatMap((name,index)=>
       matches(extras[index])&&!onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
         [h('button',{class:'choice',onclick:()=>studies(index)},h('small',null,studiesTitle()),h('b',null,name,' →'))]:[]);
-    for(const m of series){
-      if(!matches(m)||onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>seriesName(m).toLowerCase().includes(q)))continue;
+    for(const [idx,m] of series.entries()){
+      if(!matches(m)||onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>(seriesName(m)+' '+category(m)).toLowerCase().includes(q)))continue;
       studyHits.push(h('button',{class:'choice seriesCard',onclick:()=>inspectSeries(m)},
+        h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,m.brand,' · ',m.size==='—'?'':m.size+'″ · ',studiesTitle()),h('b',null,m.name,' →'),h('small',null,m.code,' · ',level(m),'/3')));
     }
     message.textContent = hits.length||studyHits.length ? '' : t('catalog.none');
