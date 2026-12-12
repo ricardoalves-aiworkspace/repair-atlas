@@ -1,5 +1,15 @@
 # Histórico de alterações
 
+## 0.17.1 — 2026-12-12
+
+### Alterado
+
+- Sem logotipos de fabricantes, antes da publicação aberta: saíram o logotipo de quatro quadrados da tampa dos
+  Surface Laptop, o texto "dynabook" da tampa e da moldura do Tecra, e o nome e o logotipo do fabricante nas
+  telas de setup do Surface ("UEFI"), do ProBook 650 G1 ("Computer Setup") e do Tecra ("Setup Utility"). A tela
+  do MacBook Pro 16" passou a se chamar só "Recovery". O código que desenhava os quatro quadrados foi removido.
+- Publicação pelo GitHub Pages (app instalável e offline).
+
 ## 0.17 — 2026-12-11
 
 ### Novo

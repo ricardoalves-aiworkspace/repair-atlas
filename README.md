@@ -5,7 +5,7 @@ testar e fazer upgrade de computadores no navegador. Cada equipamento é um "gê
 3D em que cada peça é um objeto independente, ligado a regras físicas e elétricas e a uma simulação do
 hardware que responde ao que foi montado, desconectado ou trocado.
 
-Versão atual: **0.17** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.17.1** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -61,7 +61,7 @@ motor, os mesmos modos e as mesmas regras do Tecra, com o que é próprio deste 
 - **Peças de uso único** (pés, parafusos do teclado e das dobradiças, blindagens): podem ser recolocadas,
   mas o sistema avisa e o painel da peça oferece "usar peça nova".
 - Tela removível (4 cabos sob blindagens, 2 parafusos internos e 4 das dobradiças), rSSD 2230 com
-  variantes Microsoft e de terceiros, 78 teclas, Setup "Surface UEFI" (Volume + e Power), 5 defeitos de
+  variantes Microsoft e de terceiros, 78 teclas, tela de setup UEFI genérica (Volume + e Power), 5 defeitos de
   diagnóstico, 4 procedimentos e 8 Master Eggs (3 oficiais, 1 condicional, 1 experimental,
   3 incompatíveis) — 3 podem ser experimentados.
 
@@ -185,7 +185,7 @@ de inicialização.
   removedor de adesivo).
 - **Ventiladores e dissipador:** os guias lidos não documentam a remoção. O simulador **não os remove** e
   explica por quê (motivo novo `undocumented`); a limpeza é feita no lugar.
-- Firmware: tela educacional "macOS Recovery" (Command + R ao ligar, segundo a Apple).
+- Firmware: tela educacional genérica "Recovery" (Command + R ao ligar, segundo a Apple).
 
 ### HP ProBook 650 G1
 
@@ -370,4 +370,6 @@ a reescrita.
 - Nenhum modelo 3D, imagem ou texto de terceiros foi incorporado: toda a geometria é gerada por código
   e os manuais são apenas citados e vinculados. Nomes de produtos e marcas pertencem aos seus donos e
   são usados para identificação.
+- O simulador não desenha logotipos de fabricantes (nem na tampa, nem na moldura, nem nas telas de firmware). As
+  telas de setup e de inicialização são genéricas: mostram só os nomes de menus e as teclas que os manuais citam.
 - Nenhuma API paga ou serviço externo é necessário para executar.

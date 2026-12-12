@@ -48,8 +48,6 @@ export const geometry = {
     t: LID_T, hingeInset: HINGE_INSET, openAngle: (112 * Math.PI) / 180, maxAngleDeg: 180,
     screen: { w: 345.4, h: 194.3, dz: 7 }, camInset: 7.5, mics: [-14, 14],
     hinges: [-141, 141], hingeLen: 30, bracketY: (CEILING - 2.0) - AXIS_Y,
-    logo: { text: 'dynabook', w: 62, h: 11, x: -128, z: -86 },
-    bezelLogo: { text: 'dynabook', w: 30, h: 6, inset: 11 },
   },
   // Sides are confirmed by a review; the front-to-back order is read from a teardown photo (approximation).
   ports: [

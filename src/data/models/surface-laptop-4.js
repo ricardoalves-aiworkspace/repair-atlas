@@ -92,7 +92,7 @@ export default {
   dimensions: { w: 308, d: 223, h: 14.5, weightKg: 1.288 },
   geometry, parts, system, variants, specs, notes, info, eggs, procedures, faults, sources,
   tools: TOOLS,
-  firmware: { name: 'Surface UEFI', logo: 'Surface', tabs: ['Devices', 'Security', 'Boot configuration', 'Date and Time'], mainTab: 'Devices', bootTab: 'Boot configuration', setupKey: null,
+  firmware: { name: 'UEFI', logo: ' ', tabs: ['Devices', 'Security', 'Boot configuration', 'Date and Time'], mainTab: 'Devices', bootTab: 'Boot configuration', setupKey: null,
     keyLabel: L('Volume + e Power', 'Volume-Up + Power', 'Volume + et Power') },
   upgrades: ['rssd'],
 };

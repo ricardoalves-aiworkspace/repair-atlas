@@ -220,7 +220,7 @@ export default {
   geometry, parts, system, variants, specs, notes, info, eggs, procedures, faults, sources,
   tools: TOOLS,
   // Educational screen: no Apple logo, no copied software. Command-R per Apple's support page.
-  firmware: { name: 'macOS Recovery', logo: ' ', tabs: ['System', 'Startup Disk', 'Startup Security'], mainTab: 'System', bootTab: 'Startup Disk', setupKey: null,
+  firmware: { name: 'Recovery', logo: ' ', tabs: ['System', 'Startup Disk', 'Startup Security'], mainTab: 'System', bootTab: 'Startup Disk', setupKey: null,
     keyLabel: L('Command (⌘) + R ao ligar', 'Command (⌘)-R at startup', 'Commande (⌘) + R au démarrage') },
   upgrades: [],
 };

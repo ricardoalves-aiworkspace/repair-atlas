@@ -332,7 +332,7 @@ export default {
   dimensions: { w: W, d: D, h: H, weightKg: 0.879 },
   geometry, parts, system, variants, specs, notes, info, eggs, procedures, faults, sources,
   tools: L('Torx Plus 3IP, 4IP e 5IP; ferramenta de descolagem de tela com palheta marcada (2 e 8 mm); espátula plástica; pinça; luvas e óculos; moldura e 32 kg de peso para colar; ESD; SDT.', 'Torx Plus 3IP, 4IP and 5IP; display debonding tool with a marked pick (2 and 8 mm); plastic spudger; tweezers; gloves and glasses; bonding frame and 32 kg of weight; ESD; SDT.', 'Torx Plus 3IP, 4IP et 5IP ; outil de décollage d’écran avec médiator marqué (2 et 8 mm) ; spatule plastique ; pince ; gants et lunettes ; cadre et 32 kg de poids ; ESD ; SDT.'),
-  firmware: { name: 'Surface UEFI', logo: 'Surface', tabs: ['Devices', 'Security', 'Boot configuration', 'Date and Time'], mainTab: 'Devices', bootTab: 'Boot configuration', setupKey: null,
+  firmware: { name: 'UEFI', logo: ' ', tabs: ['Devices', 'Security', 'Boot configuration', 'Date and Time'], mainTab: 'Devices', bootTab: 'Boot configuration', setupKey: null,
     keyLabel: L('Volume + e Power', 'Volume-Up + Power', 'Volume + et Power') },
   upgrades: ['rssd'],
 };

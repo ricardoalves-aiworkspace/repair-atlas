@@ -261,6 +261,6 @@ export default {
   dimensions: { w: 378, d: 257, h: 25.3, weightKg: 2.32 },
   geometry, parts, system, variants, specs, notes, info, eggs, procedures, faults, sources,
   tools: TOOLS,
-  firmware: { name: 'HP Computer Setup', logo: 'HP', tabs: ['Main', 'Security', 'Advanced'], mainTab: 'Main', bootTab: 'Advanced', setupKey: 'F10', keyLabel: 'F10' },
+  firmware: { name: 'Computer Setup', logo: ' ', tabs: ['Main', 'Security', 'Advanced'], mainTab: 'Main', bootTab: 'Advanced', setupKey: 'F10', keyLabel: 'F10' },
   upgrades: ['ram1', 'ram2', 'hdd', 'msata', 'wlan'],
 };

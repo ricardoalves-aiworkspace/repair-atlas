@@ -53,7 +53,6 @@ export const geometry = {
     t: LID_T, hingeInset: HINGE_INSET, openAngle: (112 * Math.PI) / 180, maxAngleDeg: 135,
     screen: { w: 285.3, h: 190.2, dz: 4 }, camInset: 7, mics: [],
     hinges: [-118, 118], hingeLen: 22, bracketY: (BASE_H - CT - 1.5) - AXIS_Y,
-    logo: { squares: 7, x: 0, z: 0 },
   },
   // [feat] sides and back-to-front order; exact z positions are approximations.
   ports: [

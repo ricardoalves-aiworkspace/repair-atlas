@@ -532,10 +532,8 @@ function displayAssembly(geo, ctx) {
   const camZ = zc + d / 2 - lid.camInset;
   const cam = cyl(1.6, 0.2, MAT.lens, 0, -T / 2 - 0.02, camZ, 16); cam.userData.sub = 'webcam'; cam.castShadow = false; pivot.add(cam);
   for (const x of lid.mics || []) { const m = cyl(0.45, 0.2, MAT.portDark, x, -T / 2 - 0.02, camZ, 8); m.userData.sub = 'mic'; m.castShadow = false; pivot.add(m); }
-  if (lid.logo?.squares) {
-    const s = lid.logo.squares; const gap = s * 0.08;
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = box(s, 0.05, s, MAT.steel, lid.logo.x + dx * (s / 2 + gap / 2), T / 2 + 0.03, zc + lid.logo.z + dz * (s / 2 + gap / 2)); q.castShadow = false; pivot.add(q); }
-  } else if (lid.logo) { const lg = plane(lid.logo.w, lid.logo.h, printMaterial(lid.logo.text, { w: 512, h: Math.round(512 * lid.logo.h / lid.logo.w), color: '#9aa3ad', weight: 500 }), lid.logo.x, T / 2 + 0.03, zc + lid.logo.z); lg.rotation.z = Math.PI; pivot.add(lg); }
+  // No manufacturer logos are drawn (trademarks). A plain text marking can still be given as lid.logo { text, w, h, x, z }.
+  if (lid.logo) { const lg = plane(lid.logo.w, lid.logo.h, printMaterial(lid.logo.text, { w: 512, h: Math.round(512 * lid.logo.h / lid.logo.w), color: '#9aa3ad', weight: 500 }), lid.logo.x, T / 2 + 0.03, zc + lid.logo.z); lg.rotation.z = Math.PI; pivot.add(lg); }
   if (lid.bezelLogo) { const p = plane(lid.bezelLogo.w, lid.bezelLogo.h, printMaterial(lid.bezelLogo.text, { w: 256, h: 64, color: '#6c7580', weight: 500 }), 0, -T / 2 - 0.03, zc - d / 2 + lid.bezelLogo.inset, false); pivot.add(p); }
   // hinge barrels (rotate with the lid) and base-side brackets (static)
   for (const hx of lid.hinges) {
@@ -573,10 +571,6 @@ function kickstand(geo, ctx) {
   const mat = ch.color != null ? tint(ch.color, ch.rough ?? 0.42, ch.metal ?? 0.6) : MAT.shell;
   const g = group(flat(rrShape(geo.w, geo.len, 3, 0, geo.len / 2), geo.t, mat, 0, 10));
   for (const x of geo.hinges) { const b = cyl(1.4, 14, MAT.steel, x, geo.t / 2, 0, 12); b.rotation.z = Math.PI / 2; g.add(b); }
-  if (geo.logo?.squares) {
-    const s = geo.logo.squares; const gap = s * 0.08;
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = box(s, 0.05, s, MAT.steel, dx * (s / 2 + gap / 2), geo.t + 0.03, geo.logo.z + dz * (s / 2 + gap / 2)); q.castShadow = false; g.add(q); }
-  }
   return g;
 }
 
