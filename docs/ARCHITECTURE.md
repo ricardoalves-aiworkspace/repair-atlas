@@ -132,6 +132,7 @@ qual vive (`frame`) e de que lado é acessível (`access`).
 | `lidOpen` | exige a tela aberta (acesso por cima com o teclado removível); recusa `needLidOpen` |
 | `lidClosed` | exige a tela fechada |
 | `consumable` | peça de uso único: removê-la a marca como usada; recolocá-la gera a observação `reusedConsumables` até que `replaceConsumable` a troque por uma nova |
+| `withItem` | peça que só existe quando o slot indicado tem um item (cabo do HD opcional do Inspiron 15 3520). Com o slot vazio de fábrica ela começa fora, `exists()` a ignora e a montagem completa não a exige; ao instalar um disco, o cabo aparece e precisa ser ligado |
 | `nonService` | existe no equipamento mas não é peça de serviço avulsa; recusa `nonService` com explicação. Junto com `fixed` (bateria do relógio do ProBook 440 G11, que o guia manda nunca soltar), o planejador não tenta tirá-la e ela fica de fora da desmontagem completa |
 | `showWhenLidOpen` | ferramenta (ex.: ventosa) mostrada só com a tela aberta |
 | `conf` / `src` | nível de confiança e chaves das fontes |
@@ -148,6 +149,7 @@ Surface Laptop 4:
 | `roles.wlanBuiltIn` | rótulo do Wi-Fi soldado na placa (sem slot) |
 | `roles.battConn`, `fans[].conn` | podem ser `null` quando não há conector acessível |
 | `isolation.rtcLoss` | `false` quando a fonte não indica perda de data e hora ao isolar |
+| `roles.storage[].conn` | cabo de um disco de baia (2,5"): solto, o disco não é detectado (0.18) |
 | `ramSoldered`, `ramType` | memória soldada: o sistema mostra o tipo e "conforme a configuração"; `ramType` pode ser texto traduzido (`L(...)`), como "memória unificada" no MacBook Air M3 |
 | `follows` sem `host` | peça que acompanha outra sem prendê-la: o dissipador do ProBook 440 G11 sai junto com a placa-mãe, mas também pode sair sozinho |
 | `roles.fans: []` | equipamento sem ventilador (MacBook Air M3): sem leitura de ventilador nem limpeza |

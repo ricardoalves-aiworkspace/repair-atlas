@@ -73,7 +73,10 @@ nesta pesquisa. Isso precisa ser conferido no manual de cada modelo antes de mod
    - Quase tudo é soldado: serve para ensinar bloqueios e peças não substituíveis, não upgrades.
 4. **HP ProBook 440 G11** (a HP é a 2ª maior). — **modelado na versão 0.17** (Maintenance and Service Guide
    oficial, baixado do servidor da HP). O EliteBook 840 G11 fica para depois.
-5. **ASUS e Acer: por último.**
+5. **Dell Inspiron 15 3520** (linha de consumo da Dell, entre os notebooks baratos mais vendidos). — **modelado
+   na versão 0.18** (Service Manual online da Dell, revisão A06, e manual de configuração e especificações,
+   lidos no site da Dell, sem baixar). O Inspiron 15 3530 tem guias 3D oficiais e fica como próximo da linha.
+6. **ASUS e Acer: por último.**
    - ASUS: documentação pública parcial (autorreparo de RAM e SSD); falta conferir o manual completo
      de algum Vivobook.
    - Acer: nada oficial público.

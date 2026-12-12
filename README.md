@@ -8,7 +8,7 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.17.1** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.18** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## O que há nesta versão
 
@@ -23,6 +23,7 @@ Versão atual: **0.17.1** · Licença: MIT · Idiomas: português (Brasil), ingl
 | Dell Latitude 5450 (14", 2024) | **3D interativo** (102 peças, 2 configurações de referência) — primeiro Dell: teclado que sai por dentro depois da placa-mãe, placa Wi-Fi removível, SSD M.2 2230, memória DDR5 cuja velocidade depende do processador, manual oficial da Dell |
 | Apple MacBook Air 13" (M3, 2024) | **3D interativo** (135 peças, 2 configurações da Apple) — segundo Mac e o primeiro com manual oficial da Apple: sem ventilador, chip, memória e SSD na placa lógica, bateria que sai sem tirar a placa, cada porta numa placa própria |
 | HP ProBook 440 G11 (14", 2024) | **3D interativo** (90 peças, 2 configurações de referência) — HP atual: bateria presa por travas giratórias, placa de E/S separada com rede e USB, touchpad que sai por dentro, placa-mãe que sai com o dissipador, guia oficial da HP |
+| Dell Inspiron 15 3520 (15,6", 2022) | **3D interativo** (83 peças, 2 configurações de referência) — notebook barato de grande venda: teclado numérico, memória DDR4 em 2 slots, SSD M.2 2230 ou 2280, baia de HD de 2,5" opcional (o cabo só existe com o disco), placa de E/S presa pela dobradiça, manual de serviço online da Dell |
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
@@ -84,6 +85,27 @@ de 13,5". Por isso os dois usam as mesmas 37 peças 3D, a mesma ordem e as mesma
 - 9 Master Eggs (3 oficiais, 3 condicionais, 3 incompatíveis): a troca de bateria é condicional, com o guia
   de terceiros da iFixit como fonte (o simulador continua sem removê-la), e o Linux é condicional
   (tela sensível ao toque e caneta dependem do kernel linux-surface).
+
+### Dell Inspiron 15 3520 (15,6", 2022)
+
+Ordem, pré-requisitos, parafusos e cabos vêm do **Service Manual online da Dell** (revisão A06, julho de 2026);
+especificações, do **manual de configuração e especificações** da Dell. Os dois foram lidos no site da Dell,
+resumidos com palavras próprias e vinculados. Sem logotipo no 3D; tela de setup genérica ("BIOS Setup", tecla F2,
+menus Main, Security, Boot e Exit, como o manual diz).
+
+- **Tampa inferior:** 6 parafusos M2x5 e 2 cativos; abrir com espátula plástica pelos recortes em U perto das
+  dobradiças. O último passo é soltar o **cabo da bateria** (isolamento) e segurar o botão liga/desliga por 5 s.
+- Peças do cliente: **2 slots DDR4** (até 16 GB; 2666 MT/s sem USB-C) · **SSD M.2 2230 ou 2280** sob uma placa
+  térmica (1 × M2x2) · **placa sem fio** (suporte, 1 × M2x3.5, 2 antenas) · **ventilador** (2 × M2x5) ·
+  **alto-falantes** (sem parafusos) · **HD de 2,5"** opcional (4 × M2x3.5, cabo com trava).
+- Técnico: **bateria de 3 células** (3 × M2x3) · **dissipador** (4 cativos, ordem inversa) · **touchpad** (bateria
+  fora e cabo do HD solto; suporte com 3 parafusos) · **tela** (placa sem fio fora, 4 × M2.5x5, cabos da tela e dos
+  alto-falantes, antenas fora das guias) · **placa de E/S** (soltar e levantar a dobradiça do lado dela) · **botão
+  liga/desliga** · **conector do carregador** · **placa-mãe** (8 cabos, 3 × M2x3.5 + 1 × M2x2; processador
+  integrado) · **apoio de mãos com teclado** (o que sobra).
+- As configurações de referência não têm HD: a baia fica vazia e o cabo dele não existe. O Master Egg do HD mostra
+  a instalação completa (disco, 4 parafusos e cabo). Ficam de fora: bateria de 4 células (sem HD), chassi de
+  alumínio, USB-C, MX550, botão com leitor de digitais e o desmonte interno da tela.
 
 ### HP ProBook 440 G11 (14", 2024)
 
@@ -289,8 +311,8 @@ Qualquer outro servidor HTTPS de arquivos estáticos serve: basta copiar a pasta
 npm test
 ```
 
-186 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
-a desmontagem e remontagem completas dos dez equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
+204 testes automatizados (Node, sem navegador) cobrem as regras de dependência, o planejador de passos,
+a desmontagem e remontagem completas dos onze equipamentos modelados, os cenários de boot, upgrades, manutenção, diagnóstico, a
 integridade do catálogo e a paridade dos três idiomas. Os testes em navegador real feitos nesta versão
 e seus resultados estão em [CHANGELOG.md](CHANGELOG.md).
 
@@ -340,6 +362,10 @@ Cada peça, especificação e Master Egg carrega um nível de confiança e as fo
 - **HP ProBook 440 G11 — confirmado** (88 das 90 peças) pelo guia oficial da HP. **Aproximado** (2 peças e
   todas as posições): o quinto parafuso da placa de E/S (o guia dá a medida de quatro) e a ordem entre o SSD e a
   placa do SSD. As configurações juntam opções do guia; a versão modelada é a de tampa plástica e só WLAN.
+- **Dell Inspiron 15 3520 — confirmado** (81 das 83 peças) pelo manual de serviço e pelas especificações da Dell.
+  **Aproximado** (2 peças e todas as posições): as cores dos dois cabos de antena (o manual não diz). As
+  configurações juntam opções que a Dell lista; a versão modelada é a de chassi plástico, bateria de 3 células e
+  sem USB-C.
 - **Simulado, não reproduzido**: o firmware e o sistema na tela são telas educacionais próprias. Não
   copiam o software da Dynabook, da Microsoft, da HP, da Apple, da Lenovo, nem o Windows ou o macOS.
 

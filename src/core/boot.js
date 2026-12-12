@@ -126,9 +126,10 @@ export function evaluateBoot(sim) {
   for (const slot of R.storage || []) {
     const item = sim.itemOf(slot.part);
     const inSlot = present(slot.part) && !!item;
-    const detectedDrive = inSlot && !item.undetected;
+    const cabled = !slot.conn || present(slot.conn);   // a cabled drive (2.5" bay) is only seen with its cable plugged in
+    const detectedDrive = inSlot && !item.undetected && cabled;
     const inst = state.fitted[slot.part];
-    res.hw.storage.push({ part: slot.part, item: inSlot ? item.id : null, detected: detectedDrive, sizeGB: detectedDrive ? item.sizeGB : 0, os: detectedDrive && !!inst?.os, secured: inSlot && (!slot.screw || present(slot.screw)) });
+    res.hw.storage.push({ part: slot.part, item: inSlot ? item.id : null, empty: !inst, detected: detectedDrive, sizeGB: detectedDrive ? item.sizeGB : 0, os: detectedDrive && !!inst?.os, secured: inSlot && (!slot.screw || present(slot.screw)) });
     if (inSlot && !item.undetected && slot.screw && !present(slot.screw)) res.warnings.push('ssdLoose');
     if (inSlot && item.undetected) res.warnings.push('ssdUnsupported');
   }

@@ -65,6 +65,8 @@ export class Sim {
         for (const r of this.retainersOf(p.id)) if (this.parts.get(r).kind === 'screw') out[r] = true;
       }
     }
+    // a cable that only ships with an optional module (withItem) is absent when that slot is empty from factory
+    for (const p of this.model.parts) if (p.withItem && !fitted[p.withItem]) out[p.id] = true;
     return {
       variant: variant.id,
       out,
@@ -441,10 +443,11 @@ export class Sim {
     return this.teardownOrder().reverse().filter((id) => this.isOut(id) && this.exists(id));
   }
 
-  /** False for an empty slot and for the screw that would hold its (absent) module. */
+  /** False for an empty slot, for the screw that would hold its (absent) module and for a cable that ships only with it (withItem). */
   exists(id) {
     if (this.placement(id) === 'none') return false;
     const p = this.parts.get(id);
+    if (p.withItem && this.placement(p.withItem) === 'none') return false;
     return !(p.kind === 'screw' && p.retains && this.placement(p.retains) === 'none');
   }
 

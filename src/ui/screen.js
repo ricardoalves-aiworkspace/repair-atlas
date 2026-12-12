@@ -19,7 +19,7 @@ function hwLines(view) {
   lines.push([t('hw.gpu'), hw.gpu || '—']);
   lines.push([t('hw.ram'), hw.ramSoldered ? `${hw.ramTotalGB ? `${hw.ramTotalGB} ${t('unit.gb')}` : t('hw.perConfig')} · ${tl(hw.ramType)} · ${t('hw.soldered')}` : `${hw.ramTotalGB} ${t('unit.gb')} · ${hw.ramType}-${hw.ramSpeed} · ${t(hw.channels >= 2 ? 'hw.dual' : 'hw.single')}`]);
   hw.ram.forEach((m, i) => lines.push([t('hw.slot', { n: i + 1 }), m.detected ? `${m.sizeGB} ${t('unit.gb')} @ ${m.speed}` : m.item ? t('hw.notDetected') : t('hw.empty')]));
-  hw.storage.forEach((d) => lines.push([t('hw.storage'), d.detected ? `${tl(d.builtIn ? d.label : items[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : t('hw.none')]));
+  hw.storage.forEach((d) => lines.push([t('hw.storage'), d.detected ? `${tl(d.builtIn ? d.label : items[d.item].name)}${d.os ? '' : ` · ${t('hw.blank')}`}` : d.item ? t('hw.notDetected') : d.empty ? t('hw.empty') : t('hw.none')]));
   lines.push([t('hw.battery'), !hw.battery.present ? t('hw.none') : !hw.battery.connected ? t('hw.disconnected') : hw.battery.charging ? t('hw.charging') : t('hw.onBattery')]);
   if (hw.wlan) lines.push([t('hw.wlan'), !hw.wlan.present ? t('hw.none') : !hw.wlan.works ? t('hw.notDetected') : `${hw.wlan.label} · ${t('hw.antennas', { n: hw.wlan.antennas, total: hw.wlan.antennaTotal })}`]);
   lines.push([t('hw.thermal'), t(`thermal.${hw.thermal}`)]);
@@ -84,7 +84,7 @@ function drawFirmware(ctx, view) {
   } else if (tab === (model.firmware.bootTab || 'Boot')) {
     b.hw.storage.forEach((d, i) => {
       const item = d.builtIn ? { label: tl(d.label) } : d.item ? view.items[d.item] : null;
-      row(`${t('fw.bootDev')} ${i + 1}`, !item ? t('hw.none') : !d.detected ? t('hw.notDetected') : `${item.label} — ${d.os ? t('fw.bootable') : t('fw.blank')}`, y, !d.os); y += lh;
+      row(`${t('fw.bootDev')} ${i + 1}`, !item ? t(d.empty ? 'hw.empty' : 'hw.none') : !d.detected ? t('hw.notDetected') : `${item.label} — ${d.os ? t('fw.bootable') : t('fw.blank')}`, y, !d.os); y += lh;
     });
     if (b.hw.storage.some((d) => d.detected && !d.os)) { y += 14; ctx.fillStyle = '#ffd166'; y = wrap(ctx, t('fw.restoreHint'), 48, y, SCREEN_W - 110, 34); }
   } else if (tab === 'Exit') {

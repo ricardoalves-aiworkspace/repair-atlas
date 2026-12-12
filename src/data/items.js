@@ -15,6 +15,7 @@ const T14G5 = 'lenovo-thinkpad-t14-gen5';
 const LAT5450 = 'dell-latitude-5450';
 const TECRA = 'dynabook-tecra-a50-j';
 const HP440 = 'hp-probook-440-g11';
+const INS3520 = 'dell-inspiron-15-3520';
 
 const ram = (id, sizeGB, speed, extra = {}) => ({
   id, slot: 'sodimm', form: 'ddr4-sodimm', sizeGB, speed, chips: sizeGB >= 16 ? 8 : 4,
@@ -67,6 +68,7 @@ export const ITEMS = Object.fromEntries([
     note: L('Acima do máximo de fábrica (1 TB). Um fabricante de memória lista 2 TB para este modelo, exigindo unidade de face única. Vem vazia.', 'Above the factory maximum (1 TB). One memory vendor lists 2 TB for this model, requiring a single-sided drive. Ships blank.', 'Au-delà du maximum d’usine (1 To). Un fabricant liste 2 To pour ce modèle, en exigeant un disque simple face. Livré vide.'),
   }),
   ssd('ssd-nvme-2tb-t14', 2000, { models: [T14G5] }),   // Lenovo PSREF: one drive, up to 2 TB M.2 2280
+  ssd('ssd-nvme-2tb-ins', 2000, { models: [INS3520] }), // Dell specifications: M.2 2280 PCIe NVMe up to 2 TB
   {
     id: 'ssd-sata-25', slot: 'm2', form: 'sata-2.5', sizeGB: 1000, lengthMM: 100, label: 'SATA 2.5" 1TB', spec: '2.5" · SATA III', status: 'incompatible',
     name: L('SSD SATA de 2,5" de 1 TB', '1 TB 2.5" SATA SSD', 'SSD SATA 2,5" 1 To'),
@@ -239,6 +241,31 @@ export const ITEMS = Object.fromEntries([
     id: 'ssd-2230-512-hp', models: [HP440], slot: 'm2', form: 'm2-2230-m', sizeGB: 512, lengthMM: 30, label: 'NVMe 512GB 2230', spec: 'M.2 2230 · PCIe 4.0 NVMe', status: 'official',
     name: L('SSD M.2 2230 NVMe de 512 GB', '512 GB M.2 2230 NVMe SSD', 'SSD M.2 2230 NVMe 512 Go'),
     note: L('O guia da HP mostra como instalar um SSD 2230 no slot de 2280: usa outro furo e um suporte de parafuso. Unidade nova: vem vazia.', 'HP’s guide shows how to fit a 2230 SSD in the 2280 slot: another screw hole and a screw holder. New drive: blank.', 'Le guide HP montre comment monter un SSD 2230 dans l’emplacement 2280 : autre trou et support de vis. Disque neuf : vide.'),
+  },
+  // ----- Dell Inspiron 15 3520 (Dell Setup and Specifications manual) -----
+  ram('ram-ddr4-8g-2666-ins', 8, 2666, { models: [INS3520] }),   // 2666 MT/s in the configurations without USB-C
+  {
+    id: 'wlan-rtl8821ce', models: [INS3520], slot: 'm2e', form: 'm2-2230-e', label: 'RTL8821CE', spec: 'Wi-Fi 5 · BT 5.0', status: 'official',
+    name: L('Realtek RTL8821CE (Wi-Fi 5, Bluetooth 5.0)', 'Realtek RTL8821CE (Wi-Fi 5, Bluetooth 5.0)', 'Realtek RTL8821CE (Wi-Fi 5, Bluetooth 5.0)'),
+  },
+  {
+    id: 'wlan-ax201-ins', models: [INS3520], slot: 'm2e', form: 'm2-2230-e', label: 'AX201', spec: 'Wi-Fi 6 · BT 5.2', status: 'official',
+    name: L('Intel Wi-Fi 6 AX201 (opção da Dell)', 'Intel Wi-Fi 6 AX201 (Dell option)', 'Intel Wi-Fi 6 AX201 (option Dell)'),
+  },
+  {
+    id: 'ssd-2230-512-ins', models: [INS3520], slot: 'm2', form: 'm2-2230-m', sizeGB: 512, lengthMM: 30, label: 'NVMe 512GB 2230', spec: 'M.2 2230 · PCIe NVMe', status: 'official',
+    name: L('SSD M.2 2230 NVMe de 512 GB', '512 GB M.2 2230 NVMe SSD', 'SSD M.2 2230 NVMe 512 Go'),
+    note: L('A Dell lista SSD 2230 e 2280 para o mesmo slot, sob a mesma placa térmica. Unidade nova: vem vazia.', 'Dell lists 2230 and 2280 SSDs for the same slot, under the same thermal plate. New drive: blank.', 'Dell liste des SSD 2230 et 2280 pour le même emplacement, sous la même plaque thermique. Disque neuf : vide.'),
+  },
+  {
+    id: 'hdd-1tb-5400-ins', models: [INS3520], slot: 'sata25', form: 'sata-2.5', kind: 'hdd', sizeGB: 1000, label: 'HDD 1TB 5400', spec: '2.5" · SATA · 5400 rpm', status: 'official',
+    name: L('Disco rígido de 2,5", 1 TB, 5400 rpm', '1 TB 5400 rpm 2.5" hard drive', 'Disque dur 2,5", 1 To, 5400 tr/min'),
+    note: L('A Dell lista HD de 2,5" (5400 rpm, até 2 TB) só nas configurações com bateria de 3 células. Unidade nova: vem vazia.', 'Dell lists a 2.5" hard drive (5400 rpm, up to 2 TB) only in configurations with the 3-cell battery. New drive: blank.', 'Dell liste un disque dur 2,5" (5400 tr/min, jusqu’à 2 To) seulement avec la batterie 3 cellules. Disque neuf : vide.'),
+  },
+  {
+    id: 'ssd25-1tb-ins', models: [INS3520], slot: 'sata25', form: 'sata-2.5', kind: 'ssd', sizeGB: 1000, heightMM: 7, label: 'SSD 1TB SATA', spec: '2.5" · SATA III · 7 mm', status: 'conditional',
+    name: L('SSD SATA de 2,5" e 1 TB (de outro fabricante)', '1 TB 2.5" SATA SSD (third-party)', 'SSD SATA 2,5" 1 To (autre fabricant)'),
+    note: L('Mesmo formato e interface (2,5", SATA) do HD que a Dell lista para esta baia, mas a Dell não lista SSD SATA. Vem vazio.', 'Same form factor and interface (2.5", SATA) as the hard drive Dell lists for this bay, but Dell lists no SATA SSD. Ships blank.', 'Même format et interface (2,5", SATA) que le disque dur listé par Dell pour cette baie, mais Dell ne liste pas de SSD SATA. Livré vide.'),
   },
 ].map((item) => [item.id, item]));
 

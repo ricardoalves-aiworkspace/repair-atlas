@@ -1,5 +1,47 @@
 # Histórico de alterações
 
+## 0.18 — 2026-12-12
+
+### Novo
+
+- **Dell Inspiron 15 3520 (15,6", Intel, 2022)** em 3D interativo, com simulação. 83 peças (40 parafusos),
+  2 configurações de referência montadas com opções da Dell ("Core i3 · 8 GB · 256 GB" com Realtek RTL8821CE;
+  "Core i5 · 16 GB · 512 GB" com Intel AX201), 13 procedimentos, 10 defeitos, 9 Master Eggs, 10 observações. Ordem,
+  pré-requisitos, parafusos e cabos vêm do **Service Manual online da Dell** (revisão A06); especificações, do
+  manual de configuração e especificações. Lidos no site da Dell, resumidos com palavras próprias e vinculados. Tela
+  de setup genérica ("BIOS Setup", F2), sem logotipo.
+- Primeiro modelo de consumo barato: teclado com teclado numérico, memória DDR4-2666, baia de HD de 2,5" opcional,
+  placa de E/S presa pela dobradiça e tela que leva junto o cabo dos alto-falantes.
+- Peças restritas ao Inspiron: DDR4-2666 de 8 GB, Realtek RTL8821CE, Intel AX201 (opção da Dell), SSD M.2 2230 de
+  512 GB, SSD de 2 TB, HD de 1 TB 5400 rpm e SSD SATA de 2,5" (condicional: a Dell só lista HD na baia).
+
+### Motor
+
+- Campo `withItem`: uma peça (o cabo do HD) só existe quando o slot indicado tem item. Com a baia vazia de fábrica,
+  o cabo começa fora e a montagem não o exige; ao instalar um disco, ele aparece e precisa ser ligado.
+- `roles.storage[].conn`: o disco de baia só é detectado com o cabo ligado.
+- Baia de disco vazia aparece como "vazio" no painel Sistema e na aba Boot, não mais como "ausente" (vale também
+  para o ProBook 650 G1).
+
+### Testes
+
+- `npm test`: **204/204** (14 novos do Inspiron: boot das duas configurações, parafusos por medida, isolamento,
+  baia vazia sem cabo nem parafusos e HD que some com o cabo solto, slot de SSD 2230/2280, placa de E/S pela
+  dobradiça e cabo flexível com o ventilador fora, tela com placa sem fio, alto-falantes e antenas, placa-mãe,
+  botão liga/desliga e conector do carregador, itens dos Master Eggs, desmontagem e remontagem completas,
+  planejador em todas as peças, todos os procedimentos, 10 defeitos).
+- Navegador (painel do app): busca "inspiron", portas dos dois lados conferidas, desmontagem completa automática
+  (81 peças na bancada), remontagem com teste (sistema carregado: Core i3-1215U, Intel UHD, 8 GB DDR4-2666 em canal
+  único, SSD 256 GB, RTL8821CE com 2/2 antenas; alerta de pasta antiga porque o dissipador saiu), tela de setup F2,
+  Master Egg do HD (cabo ligado, 4 parafusos, disco vazio reconhecido), troca da tela até "equipamento testado";
+  sem erros no console.
+
+### Não testado / limites
+
+- Bateria de 4 células, chassi de alumínio, configuração com USB-C (memória a 3200 MT/s), gráficos MX550, botão
+  com leitor de digitais e o desmonte interno da tela não são modelados; estão nas observações.
+- O manual não diz a cor de cada cabo de antena nem onde fica cada peça com medidas: posições são aproximadas.
+
 ## 0.17.1 — 2026-12-12
 
 ### Alterado
