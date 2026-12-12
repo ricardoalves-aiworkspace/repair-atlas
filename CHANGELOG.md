@@ -8,7 +8,8 @@
   Surface Laptop, o texto "dynabook" da tampa e da moldura do Tecra, e o nome e o logotipo do fabricante nas
   telas de setup do Surface ("UEFI"), do ProBook 650 G1 ("Computer Setup") e do Tecra ("Setup Utility"). A tela
   do MacBook Pro 16" passou a se chamar só "Recovery". O código que desenhava os quatro quadrados foi removido.
-- Publicação pelo GitHub Pages (app instalável e offline).
+- Publicação pelo GitHub Pages (app instalável e offline). Conferido num celular de verdade: instalou e abriu sem
+  internet.
 
 ## 0.17 — 2026-12-11
 
