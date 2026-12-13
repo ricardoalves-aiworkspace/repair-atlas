@@ -2,13 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {patch,locate} from '../src/core/anchor.js';
 import {descriptor} from '../src/ui/benchVision.js';
-import {repairIds} from '../src/ui/photoGuide.js';
+import {routesFor} from '../src/core/repairs.js';
 import {devices} from '../src/core/directory.js';
 
 test('each photo route is specific to a single catalog device',()=>{
- assert.equal(repairIds.size,12);
- assert.equal(new Set(repairIds.values()).size,12);
- for(const name of repairIds.keys())assert.equal(devices.filter(m=>m.name===name).length,1);
+ const ids=devices.flatMap(m=>routesFor(m).map(r=>r.id));
+ assert.ok(ids.length>=147);assert.equal(new Set(ids).size,ids.length);
 });
 test('featureless component pictures return no match',()=>{
  for(const value of [0,150,255])assert.equal(descriptor(new Uint8ClampedArray(1024).fill(value)),null);

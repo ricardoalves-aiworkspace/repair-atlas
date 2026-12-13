@@ -8,8 +8,8 @@ import {Procedure} from '../src/core/guide.js';
 import {ITEMS} from '../src/data/items.js';
 
 test('catalog lookup and separate saves cover every device',()=>{
-  assert.equal(findDevices('').length,75);
-  assert.equal(new Set(devices.map(guideKey)).size,75);
+  assert.equal(findDevices('').length,80);
+  assert.equal(new Set(devices.map(guideKey)).size,80);
   for(const m of devices){
     for(const term of [m.name,m.code?.replaceAll('-','')].filter(Boolean)){
       assert.ok(findDevices(term).some(row=>row.model===m),term);

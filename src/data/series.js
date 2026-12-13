@@ -505,4 +505,10 @@ export const series=[
     "type": "gaming",
     "url": "https://www.acer.com/us-en/support/"
   }
+,
+  {"name": "iPhone 11", "brand": "Apple", "code": "A2221", "type": "phone", "size": "6.1", "url": "https://www.ifixit.com/Device/iPhone_11"},
+  {"name": "Galaxy S22", "brand": "Samsung", "code": "SM-S901B", "type": "phone", "size": "6.1", "url": "https://www.ifixit.com/Device/Samsung_Galaxy_S22"},
+  {"name": "ThinkPad T480", "brand": "Lenovo", "code": "20L5", "type": "laptop", "size": "14", "url": "https://www.ifixit.com/Device/Lenovo_ThinkPad_T480"},
+  {"name": "PlayStation 4 Slim", "brand": "Sony", "code": "CUH-2000", "type": "console", "size": "\u2014", "url": "https://www.ifixit.com/Device/PlayStation_4_Slim"},
+  {"name": "Xbox One S", "brand": "Microsoft", "code": "1681", "type": "console", "size": "\u2014", "url": "https://www.ifixit.com/Device/Xbox_One_S"}
 ];

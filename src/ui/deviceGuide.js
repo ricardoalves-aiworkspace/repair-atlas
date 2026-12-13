@@ -1,3 +1,5 @@
+import {benchMode} from './benchMode.js';
+import {simulatorGoals} from '../core/repairs.js';
 import {cameraButton} from './benchVision.js';
 import {photoGuide} from './photoGuide.js';
 import {reference,estimate} from './guideExtras.js';
@@ -55,6 +57,7 @@ export function deviceGuide(m,follow=true){
   let order=goalOrder(full,saved?.goal,saved?.count);
   const root=modal(family?title(m):m.name),dialog=root.closest('dialog');
   dialog.classList.add('deviceGuide');
+  benchMode(dialog);
   const voice=guideVoice(dialog);
   const canvas=h('canvas',{class:'practice3d','aria-label':m.name});
   const panel=h('section',{class:'guidePanel'}),steps=h('ol',{class:'guideSteps'}),save=h('small',{role:'status'});
@@ -73,13 +76,20 @@ export function deviceGuide(m,follow=true){
     full.slice(0,-1).map((id,i)=>h('option',{value:String(i)},names[id]+' · '+(i+1)+'/'+full.length)));
   const goalBox=h('label',null,s('Até qual peça desmontar?','Stop at which part?','Démonter jusqu’à quelle pièce ?'),picker);
   const source=family?m.url:study===0?'https://www.raspberrypi.com/products/raspberry-pi-5-case/':'https://guides.frame.work/Guide/Mainboard+Replacement+for+Framework+Laptop+13/79';
-  root.append(h('div',{class:'guideScope'},h('b',null,family?familyLabel():studyLabel()),' · ',
+  root.append(photoGuide(m,simulatorGoals(m),target=>{
+    if(state.count>full.indexOf(target)){
+      if(!confirm(s('Reiniciar a simulação para esta peça?','Reset simulation for this part?','Recommencer pour cette pièce ?')))return;
+      state=guideState(full);
+    }
+    order=goalOrder(full,target);
+    change(guideState(order,{count:state.count}));
+  }),h('div',{class:'guideScope'},h('b',null,family?familyLabel():studyLabel()),' · ',
     family?s('Simulação ilustrativa. Abertura, fixadores e módulos podem diferir do aparelho real. Consulte o manual da revisão antes de intervir.','Illustrative simulation. Opening, fasteners and modules may differ. Check the exact service manual.','Simulation indicative. Vérifiez le manuel de la révision avant intervention.'):
     s('Sequência didática simplificada. Confira a revisão e as instruções oficiais.','Simplified sequence. Check revision and official instructions.','Séquence simplifiée. Vérifiez la révision et les instructions officielles.'),
     ' ',h('a',{href:source,target:'_blank',rel:'noopener noreferrer'},s('Fabricante ↗','Manufacturer ↗','Fabricant ↗'))),
     h('div',{class:'guideLayout'},h('section',null,canvas,
       h('div',{class:'rowline'},family&&h('label',null,s('Separação','Spread','Écart'),slider),button(s('Centralizar','Center','Centrer'),()=>view?.fit()),save)),
-      h('section',null,photoGuide(m),reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
+      h('section',null,reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
     h('div',{class:'rowline'},button(s('Explorar e praticar','Explore and practice','Explorer et pratiquer'),()=>{dialog.close();if(family)inspectSeries(m);else studies(study);}),
     button(s('Reiniciar guia','Restart guide','Recommencer'),()=>{
       if(confirm(s('Voltar ao aparelho montado?','Reset to assembled?','Revenir à l’appareil assemblé ?')))change(guideState(order));

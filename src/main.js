@@ -1,3 +1,6 @@
+import {benchMode} from './ui/benchMode.js';
+import {photoGuide} from './ui/photoGuide.js';
+import {simulatorGoals,routesFor} from './core/repairs.js';
 import {cameraButton} from './ui/benchVision.js';
 import {reference,estimate} from './ui/guideExtras.js';
 import {guideVoice} from './ui/guideVoice.js';
@@ -227,7 +230,7 @@ function startProc(kind, spec, title) {
   const cur = app.proc.current();
   if (!cur.done) app.scene.focusPart(stepTarget(app.sim, cur.step), 1);
 }
-function stopProc(render = true) { narrator.stop(); app.proc = null; app.procKind = null; app.auto = false; if (render) renderAll(); }
+function stopProc(render = true) { nativeBench.leave(); narrator.stop(); app.proc = null; app.procKind = null; app.auto = false; if (render) renderAll(); }
 
 function doStep() {
   const cur = app.proc?.current();
@@ -704,6 +707,7 @@ function goalPicker(sim,current,choose){
     h('option',{value:''},current?t('mode.teardown'):label),
     options.map(p=>h('option',{value:p.id,selected:current===p.id},tl(p.name))));
 }
+const nativeBench=benchMode(document.body);
 const narrator=guideVoice();
 narrator.commands(()=>{if(app.proc&&!app.auto)doStep();},()=>{
   if(!app.proc||app.auto||app.sim.log.length<=app.proc.floor)return;
@@ -719,7 +723,7 @@ function renderStepbar() {
   const goal=!app.auto&&['guided','teardown'].includes(app.procKind)&&goalPicker(app.sim,
     app.procKind==='guided'?app.proc.spec.remove[0]:'',id=>id?startGuided(id):startTeardown());
   if (cur.done) {
-    const more = [goal,inspection(app.sim,true),!app.auto&&narrator.step(t(`proc.done.${app.procKind}`))];
+    const more = [nativeBench.button,goal,inspection(app.sim,true),!app.auto&&narrator.step(t(`proc.done.${app.procKind}`))];
     if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
     clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
     return;
@@ -729,7 +733,7 @@ function renderStepbar() {
       prog&&estimate(prog.total-prog.done,prog.total),app.photo,
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
-      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
+      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),nativeBench.button,!app.auto&&photoGuide(app.model,simulatorGoals(app.model,app.sim),startGuided),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
       !app.auto&&cameraButton(()=>{app.scene.withLayers(app.scene.drawScene);return $('view');}),
       !app.auto&&['connector','latch'].includes(app.sim.part(cur.step.id)?.kind)&&btn(say('Ampliar encaixe','Zoom into socket','Agrandir la prise'),()=>openPreview(cur.step.id,false)),
       !app.auto&&narrator.step(stepText(cur.step),stepCare(app.sim,cur.step)?.textContent),
@@ -992,6 +996,7 @@ function savedGoal(sim,key){
 }
 function textProcedure(model,variant){
   const root=modal(model.manufacturer+' '+model.name);
+  benchMode(root.closest("dialog"));
   const voice=guideVoice(root.closest('dialog')),photo=reference(model);
   const sim=new Sim(model,ITEMS),record=readProgress(model,ITEMS);
   if(record&&(!variant||record.state.variant===variant.id))sim.state=record.state;
@@ -1013,7 +1018,7 @@ function textProcedure(model,variant){
     const next=()=>{if(!done&&procedure.advance().ok)persistText();};
     voice.commands(next,()=>{if(sim.undoStack.length&&sim.log.at(-1)?.type!=='prepareAssembly'&&sim.undo().ok)persistText();});
     const prog=done?null:procedure.progress();
-    clear(root,photo,prog&&estimate(prog.total-prog.done,prog.total),h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
+    clear(root,photoGuide(model,simulatorGoals(model,sim),id=>{goal=id;reverse=false;persistText();}),photo,prog&&estimate(prog.total-prog.done,prog.total),h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
       !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),voice.step(label,stepCare(sim,step)?.textContent),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
@@ -1042,6 +1047,7 @@ function trainingMenu(){
   return training;
 }
 function showCatalog() {
+  nativeBench.leave();
   narrator.stop();
   app.auto = false;
   if(app.scene?.lens)magnify();
@@ -1060,6 +1066,8 @@ function showCatalog() {
         message.textContent=say('Há vários resultados. Escolha o modelo e confira a edição.','Multiple matches. Choose the model and check its edition.','Plusieurs résultats. Choisissez le modèle et vérifiez la version.');
         options[0].focus();
       }} } });
+  let photoOnly=false;
+  const photoFilter=btn(say('Com fotos','With photos','Avec photos'),()=>{photoOnly=!photoOnly;refresh();});
   const filters = h('div', { class:'chips' });
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
@@ -1141,7 +1149,8 @@ function showCatalog() {
     favorites.setAttribute('aria-pressed',String(onlyFavorites));
     dashboard.hidden = !recent.length || !!selectedType || !!+difficulty.value || !!brand || !!query || onlyFavorites;
     catalog.classList.toggle('filtered',!!query.trim());
-    const all=findDevices(query).filter(({model})=>matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
+    photoFilter.setAttribute("aria-pressed",String(photoOnly));
+    const all=findDevices(query).filter(({model})=>(!photoOnly||routesFor(model).length)&&matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
     const hits=all.filter(({model})=>model.id);
     const studyHits=all.filter(({model})=>!model.id).map(({model:m})=>{
       const idx=series.indexOf(m),progress=guideProgress(m);
@@ -1152,7 +1161,7 @@ function showCatalog() {
       return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>deviceGuide(m,prefs.auto)},
         idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
-        h('b',null,m.name,' →'),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
+        h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
     });
     message.textContent=all.length?all.length+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
     clear(studyRow,studyHits);
@@ -1179,10 +1188,10 @@ function showCatalog() {
     h('p',null,say('Busque o modelo ou o código da etiqueta. Abra o guia para desmontar e montar em 3D.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
     search,modelHelp());
   const reset=btn(say('Limpar filtros','Clear filters','Effacer les filtres'),()=>{
-    search.value=query=brand=selectedType='';difficulty.value='0';onlyFavorites=false;refresh();search.focus();
+    search.value=query=brand=selectedType='';difficulty.value='0';photoOnly=false;onlyFavorites=false;refresh();search.focus();
   });
   const functions=h('details',{class:'catalogTools'},h('summary',null,say('Mais ferramentas','More tools','Autres outils')),shortcuts);
-  clear(catalog,intro,categories,filters,h('div',{class:'catalogHead'},message,favorites,reset,functions),training,dashboard,cards,studyRow);
+  clear(catalog,intro,categories,filters,h('div',{class:'catalogHead'},message,photoFilter,favorites,reset,functions),training,dashboard,cards,studyRow);
   refresh();
   window.scrollTo(0,0);
 }
