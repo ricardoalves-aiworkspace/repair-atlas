@@ -62,7 +62,14 @@ function showMap(sim,target){
       list.append(h('button',{onclick:()=>select(i)},h('b',null,i+1,' · ',label,p.id===target?' ◀':''),h('small',null,
         [p.spec,out?(captive(p)?s('Solto','Loose','Desserrée'):s('Retirado','Removed','Retirée')):s('Instalado','Installed','En place')].filter(Boolean).join(' · '))));
     });
-    clear(panel,board,list);
+    const bins=new Map();
+    for(const p of group){
+      const spec=p.spec||s('Medida não informada','Size unknown','Taille inconnue');
+      if(!bins.has(spec))bins.set(spec,[]);
+      bins.get(spec).push(p);
+    }
+    clear(panel,h('div',{class:'rowline'},Array.from(bins,([spec,items])=>h('div',{class:'card'},h('b',null,items.length,' × ',spec),
+      h('p',null,s('Soltos','Loose','Desserrées'),' · ',count(items),' / ',items.length),items.map(p=>group.indexOf(p)+1).join(' · ')))),board,list);
     const current=group.findIndex(p=>p.id===target);
     select(current);
     if(current>=0)list.scrollTop=list.children[current].offsetTop;

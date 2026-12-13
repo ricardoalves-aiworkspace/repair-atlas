@@ -1,3 +1,4 @@
+import {album} from './repairAlbum.js';
 import {layers,helpButton} from './assistantPanel.js';
 import {benchMode} from './benchMode.js';
 import {simulatorGoals} from '../core/repairs.js';
@@ -133,7 +134,7 @@ export function deviceGuide(m,follow=true,initial=null){
       !progress&&h('p',null,s('Comece com o aparelho desligado e sem cabos externos.','Power off and unplug external cables first.','Éteignez et débranchez les câbles externes.')),
       h('p',null,done?(reverse?s('Verifique se não sobraram peças ou cabos soltos antes do teste.','Check for leftover parts and loose cables before testing.','Vérifiez pièces et câbles avant le test.'):s('Agora siga a ordem de retorno.','Now follow the return sequence.','Suivez maintenant le remontage.')):hint),
       h('div',{class:'rowline'},done?button(direction[reverse?0:1],()=>tabs[reverse?0:1].click(),true):button(verb+' →',()=>change(advanceGuide(order,state)),true),back,trayButton(tray,done&&reverse)));
-    panel.append(voice.step(...Array.from(panel.querySelectorAll("h3,p"),el=>el.textContent))??"");
+    panel.append(album(m,"study",target,names[target]),voice.step(...Array.from(panel.querySelectorAll("h3,p"),el=>el.textContent))??"");
     clear(steps,(reverse?[...order].reverse():order).map((id,i)=>h('li',{class:i<progress?'finished':i===progress?'active':''},i<progress?'✓ ':i+1+' · ',names[id])));
     steps.scrollTop=Math.max(0,(steps.querySelector('.active')?.offsetTop??steps.scrollHeight)-42);
     paint();

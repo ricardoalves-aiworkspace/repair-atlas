@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {series} from '../src/data/series.js';
 import {thermal,quote} from '../src/core/signals.js';
-test('67 distinct family studies',()=>{
+test('71 distinct family studies',()=>{
   assert.equal(new Set(series.map(m=>m.brand)).size,13);
-  assert.equal(new Set(series.map(m=>m.brand+m.name)).size,67);
+  assert.equal(new Set(series.map(m=>m.brand+m.name)).size,71);
   for(const m of series)assert.equal(new URL(m.url).protocol,'https:');
 });
 test('obstruction raises temperature at constant load',()=>{
@@ -16,9 +16,9 @@ test('quotes include labor and allow negative margin',()=>{
   assert.equal(quote(-1,2,45,150),null);
 });
 import {devices,category,sequence,assess,compatible} from '../src/core/directory.js';
-test('directory covers 80 devices with correct form factors',()=>{
-  assert.equal(devices.length,80);
-  assert.deepEqual(['laptop','tablet','mini','phone','console','desktop'].map(k=>devices.filter(m=>category(m)===k).length),[31,3,3,22,11,10]);
+test('directory covers 84 devices with correct form factors',()=>{
+  assert.equal(devices.length,84);
+  assert.deepEqual(['laptop','tablet','mini','phone','console','desktop'].map(k=>devices.filter(m=>category(m)===k).length),[32,3,3,24,12,10]);
   for(const model of devices)for(const item of compatible(model)){
     assert.equal(item.status,'official');
     assert.ok(item.models.includes(model.id));

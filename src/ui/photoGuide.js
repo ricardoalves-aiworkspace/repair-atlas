@@ -1,3 +1,4 @@
+import {album} from './repairAlbum.js';
 import {helpButton} from './assistantPanel.js';
 import {savedCopy,downloadButton} from './offline.js';
 import {h,clear} from './dom.js';
@@ -107,7 +108,7 @@ export async function openGuide(model,id){
      image.src=copy?images[0].standard:images[0].large||images[0].standard;
    }
    const lines=step.lines.map(line=>h('p',{class:['red','icon_caution','icon_note'].includes(line.bullet)?'guideScope':''},plain(line.text_rendered)||line.text_raw));
-   clear(page,gallery,preview,h('div',{class:'stepCopy'},h('b',null,i+1,' / ',steps.length,' · ',caption(step)),lines,
+   clear(page,gallery,preview,h('div',{class:'stepCopy'},album(model,'guide-'+id,step.stepid,caption(step)),h('b',null,i+1,' / ',steps.length,' · ',caption(step)),lines,
      next.disabled&&h('p',{class:'guideScope'},plain(guide.conclusion_rendered))));
    const focus=photoSteps[step.stepid];
    caption3d.textContent=(focus?'3D · ':s('Objetivo · ','Goal · ','Objectif · '))+partLabel(focus||route.kind);

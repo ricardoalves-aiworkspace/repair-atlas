@@ -1,3 +1,4 @@
+import {album} from './ui/repairAlbum.js';
 import {layers,helpButton} from './ui/assistantPanel.js';
 import {myDevices} from './ui/myDevices.js';
 import {issueSearch} from './core/deviceGuides.js';
@@ -728,7 +729,7 @@ function renderStepbar() {
   const goal=!app.auto&&['guided','teardown'].includes(app.procKind)&&goalPicker(app.sim,
     app.procKind==='guided'?app.proc.spec.remove[0]:'',id=>id?startGuided(id):startTeardown());
   if (cur.done) {
-    const more = [nativeBench.button,help,goal,inspection(app.sim,true),!app.auto&&narrator.step(t(`proc.done.${app.procKind}`))];
+    const more = [nativeBench.button,album(app.model,app.sim.state.variant,null),help,goal,inspection(app.sim,true),!app.auto&&narrator.step(t(`proc.done.${app.procKind}`))];
     if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
     clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
     return;
@@ -738,7 +739,7 @@ function renderStepbar() {
       prog&&estimate(prog.total-prog.done,prog.total),app.photo,
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
-      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),nativeBench.button,!app.auto&&help,!app.auto&&photoGuide(app.model,simulatorGoals(app.model,app.sim),startGuided),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
+      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),nativeBench.button,!app.auto&&album(app.model,app.sim.state.variant,cur.step.id,stepText(cur.step)),!app.auto&&help,!app.auto&&photoGuide(app.model,simulatorGoals(app.model,app.sim),startGuided),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
       !app.auto&&cameraButton(()=>{app.scene.withLayers(app.scene.drawScene);return $('view');}),
       !app.auto&&['connector','latch'].includes(app.sim.part(cur.step.id)?.kind)&&btn(say('Ampliar encaixe','Zoom into socket','Agrandir la prise'),()=>openPreview(cur.step.id,false)),
       !app.auto&&narrator.step(stepText(cur.step),stepCare(app.sim,cur.step)?.textContent),
@@ -1023,7 +1024,7 @@ function textProcedure(model,variant){
     const next=()=>{if(!done&&procedure.advance().ok)persistText();};
     voice.commands(next,()=>{if(sim.undoStack.length&&sim.log.at(-1)?.type!=='prepareAssembly'&&sim.undo().ok)persistText();});
     const prog=done?null:procedure.progress();
-    clear(root,helpButton(model,sim),photoGuide(model,simulatorGoals(model,sim),id=>{goal=id;reverse=false;persistText();}),photo,prog&&estimate(prog.total-prog.done,prog.total),h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
+    clear(root,album(model,sim.state.variant,step?.id,label),helpButton(model,sim),photoGuide(model,simulatorGoals(model,sim),id=>{goal=id;reverse=false;persistText();}),photo,prog&&estimate(prog.total-prog.done,prog.total),h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
       !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),voice.step(label,stepCare(sim,step)?.textContent),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
