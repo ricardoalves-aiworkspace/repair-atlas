@@ -838,3 +838,13 @@ body.benchOpen .step-main b{font-size:18px}
 .plugDemo.press.apart b{transform:translateY(-44px)}
 .plugDemo.slide.apart b{transform:translateX(-65px)}
 .albumBtn{border-color:var(--accent)}
+
+.epsonGuide { margin:auto; width:min(94vw,620px); max-height:90dvh; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:0 18px 20px; overflow:auto; overscroll-behavior:contain; }
+.epsonGuide::backdrop { background:#06121bd9 }
+.epsonGuide header { position:sticky; top:0; background:var(--panel); display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); margin-bottom:16px }
+.epsonGuide :is(.choice,label) { width:100%; display:flex; align-items:flex-start; text-align:left; gap:10px; padding:14px; margin:10px 0; line-height:1.5; background:var(--panel2); border:1px solid var(--line); border-radius:10px; cursor:pointer }
+.epsonGuide .choice { flex-direction:column; gap:4px; color:var(--text) }
+.epsonGuide :is(.choice:hover,label:has(:checked)) { border-color:var(--accent) }
+.epsonGuide input { width:21px; height:21px; flex:none; accent-color:var(--accent) }
+.epsonGuide progress { width:100%; accent-color:var(--accent) }
+.epsonGuide a { display:block; margin-top:20px; color:var(--text); text-decoration:underline }

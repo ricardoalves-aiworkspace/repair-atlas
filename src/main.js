@@ -1,3 +1,4 @@
+import {matchesEpson,openEpson} from './ui/epson.js';
 import {album} from './ui/repairAlbum.js';
 import {layers,helpButton} from './ui/assistantPanel.js';
 import {myDevices} from './ui/myDevices.js';
@@ -1137,8 +1138,8 @@ function showCatalog() {
   const difficulty=h('select',{'aria-label':say('Dificuldade','Difficulty','Difficulté'),onchange:refresh},
     [say('Todos os níveis','All levels','Tous niveaux'),say('1 · Básico','1 · Basic','1 · Simple'),say('2 · Médio','2 · Medium','2 · Moyen'),say('3 · Avançado','3 · Advanced','3 · Avancé')].map((x,i)=>h('option',{value:i},x)));
   const matches=m=>(!selectedType||selectedType===category(m))&&(!+difficulty.value||+difficulty.value===level(m));
-  for(const [id,name] of Object.entries({'':t('home.all'),desktop:'Desktops',phone:'Smartphones',console:'Consoles',laptop:'Notebooks',tablet:'Tablets',mini:'Mini PCs'})){
-    const count=devices.filter(m=>!id||category(m)===id).length;
+  for(const [id,name] of Object.entries({'':t('home.all'),desktop:'Desktops',phone:'Smartphones',console:'Consoles',laptop:'Notebooks',tablet:'Tablets',mini:'Mini PCs',printer:say('Impressoras','Printers','Imprimantes')})){
+    const count=devices.filter(m=>!id||category(m)===id).length+Number(!id||id==='printer');
     categories.append(h('button',{class:'btn',value:id,onclick:()=>{selectedType=id;brand='';refresh();}},name,' · ',count));
   }
   categories.append(difficulty);
@@ -1173,7 +1174,18 @@ function showCatalog() {
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
         h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
     });
-    message.textContent=all.length?all.length+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
+    const printer=matchesEpson(query)&&(!selectedType||selectedType==='printer')&&(!brand||brand==='Epson')&&!photoOnly&&+difficulty.value<=1&&(!onlyFavorites||prefs.favorites.includes('epson-l3250'));
+    if(printer){
+      const id='epson-l3250';
+      const favorite=prefs.favorites.includes(id);
+      studyHits.unshift(h('article',{class:'moduleCard'},
+        h('button',{class:'choice seriesCard',onclick:openEpson},h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('b',null,'Epson EcoTank L3250',' →'),h('small',null,say('Manual interativo','Interactive manual','Manuel interactif'),' · PT-BR')),
+        h('button',{class:'star','aria-label':favText+' · Epson L3250','aria-pressed':String(favorite),onclick:()=>{
+          prefs.favorites=favorite?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
+        }},favorite?'★':'☆')));
+    }
+    const total=all.length+Number(printer);
+    message.textContent=total===1?say('1 guia disponível','1 guide available','1 guide disponible'):total?total+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
     clear(studyRow,studyHits);
     studyRow.hidden=!studyHits.length;
     clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
@@ -1188,15 +1200,15 @@ function showCatalog() {
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
         h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))))));
   }
-  for (const value of ['', ...new Set([...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
+  for (const value of ['', ...new Set(['Epson',...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
   const training=trainingMenu();
   const intro=h('section',{class:'finder'},
-    h('small',null,'REPAIR ATLAS · ',devices.length,' ',say('aparelhos','devices','appareils')),
+    h('small',null,'REPAIR ATLAS · ',devices.length+1,' ',say('aparelhos','devices','appareils')),
     h('h1',{id:'catalogTitle'},say('O que você quer reparar?','Which device do you want to take apart?','Quel appareil voulez-vous démonter ?')),
     h('p',null,say('Encontre seu aparelho ou descreva o problema para iniciar uma verificação guiada.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
-    search,h('div',{class:'examples'},['Meu PS5 está esquentando','iPhone 15 não carrega','ThinkPad T480'].map(term=>btn(term,()=>{reset.click();query=search.value=term;refresh();}))),modelHelp());
+    search,h('div',{class:'examples'},['Meu PS5 está esquentando','iPhone 15 não carrega','ThinkPad T480','Epson L3250'].map(term=>btn(term,()=>{reset.click();query=search.value=term;refresh();}))),modelHelp());
   search.placeholder=say('Modelo, código ou sintoma…','Model, code or symptom…','Modèle, code ou symptôme…');
   const reset=btn(say('Limpar filtros','Clear filters','Effacer les filtres'),()=>{
     search.value=query=brand=selectedType='';difficulty.value='0';photoOnly=false;onlyFavorites=false;refresh();search.focus();
