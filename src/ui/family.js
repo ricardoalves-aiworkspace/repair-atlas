@@ -1,3 +1,7 @@
+import {familyTools} from './familyTools.js';
+import {symptomGuide} from './symptomGuide.js';
+import {openGuide} from './photoGuide.js';
+import {simulatorGoals,partLabel,routesFor} from '../core/repairs.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
 import {familyLink} from './familyLink.js';
@@ -35,7 +39,14 @@ export async function assist3D(model,describe,variant,offer){
     h('option',{value:-1},'Escolha uma peça'),names.map((name,i)=>h('option',{value:i},name)));
   let view,position=0,selected=-1,ready=false;
   const link=familyLink(dialog,familyRoute(model)+(variant?':'+variant:''),offer,value=>{
-    if(!Array.isArray(value)||value.length!==2||!value.every(Number.isInteger))return false;
+    if(!Array.isArray(value)||!value.every(Number.isInteger))return false;
+    if(value.length===4){
+      if(value[0]!==-2||value[1]!==0)return false;
+      diagnosis.open=true;
+      return triage.follow(value[2],value[3]);
+    }
+    if(value.length!==2)return false;
+    diagnosis.open=false;
     const [p,i]=value;
     if(p<0||p>steps.length||i< -1||i>=names.length)return false;
     draw(p,i,false);
@@ -45,7 +56,27 @@ export async function assist3D(model,describe,variant,offer){
   const next=btn('Avançar →',()=>draw(position+1));
   next.classList.add('primary');
   const jump=h('input',{type:'range',min:0,max:steps.length,value:0,'aria-label':'Etapa da simulação',onchange:()=>draw(Number(jump.value))});
-  root.append(link.panel,h('small',null,sim?'Simulação independente · '+(sim.variant?.code||model.name):'Modelo ilustrativo por família. Confira a revisão antes de abrir o aparelho real.'),
+  const goals=simulatorGoals(model,sim);
+  const options=Object.keys(goals).map(kind=>({kind,label:partLabel(kind)+' · 3D'}));
+  const photos=routesFor(model);
+  for(const {kind} of photos)if(goals[kind]==null)options.push({kind,label:partLabel(kind)+' · Fotos neste aparelho'});
+  const diagnosis=h('details',{class:'familyBoard'},h('summary',null,'Diagnóstico por sintoma'));
+  const triage=symptomGuide(model,options,kind=>{
+    const target=goals[kind];
+    if(target==null)return openGuide(model,photos.find(route=>route.kind===kind).id);
+    const step=steps.findIndex(s=>s.id===target&&s.kind==='out');
+    diagnosis.open=false;
+    draw(step<0?position:step,index(target));
+    stage.scrollIntoView({block:'center'});
+  },null,(check,answer)=>link.publish([-2,0,check,answer]));
+  diagnosis.append(h('small',null,model.name,' · ',model.code||sim?.variant?.code||model.brand),triage);
+  const tools=familyTools(dialog,link,()=>{
+    if(!ready)return;
+    if(!sim)return view.snapshot();
+    view.withLayers(view.drawScene);
+    return canvas;
+  },()=>model.name+'. '+(diagnosis.open?triage.innerText:info.innerText));
+  root.append(link.panel,tools,diagnosis,h('small',null,sim?'Simulação independente · '+(sim.variant?.code||model.name):'Modelo ilustrativo por família. Confira a revisão antes de abrir o aparelho real.'),
     stage,h('small',null,'Arraste para girar. Toque para apontar uma peça. Avançar executa a etapa virtual.'),
     select,info,jump,h('div',{class:'rowline'},back,btn('Ver etapa',()=>draw(position)),next));
   function point(i){

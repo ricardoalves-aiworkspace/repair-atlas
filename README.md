@@ -14,7 +14,12 @@ No catálogo, escolha **Assistência 3D** no cartão do aparelho. Gire o modelo 
 
 Para orientar outra pessoa, abra **Assistência familiar → Criar link de assistência**. Envie o link em privado e mantenha a aba aberta. A outra pessoa tem cinco minutos para aceitar. Ambas podem indicar peças e mudar a etapa. O ângulo da câmera é individual. Na Epson L3250, a sessão acompanha as perguntas do diagnóstico e os pontos do modelo, como o painel e a tampa. As marcações das listas do manual ficam no navegador local.
 
-A sessão remota exige internet. O navegador cifra as mudanças com AES-GCM e envia os eventos pelo serviço externo ntfy.sh, que pode ver dados de conexão, como IP e horário. A chave fica no fragmento do convite. Qualquer pessoa com o link pode ler os eventos durante a sessão. Use **Encerrar** ao terminar. Se a conexão cair, crie outro link. Fotos, arquivos, notas e histórico de reparo ficam fora da sessão.
+A sessão remota exige internet. O navegador cifra as mudanças com AES-GCM e envia os eventos pelo serviço externo ntfy.sh, que pode ver dados de conexão, como IP e horário. A chave fica no fragmento do convite. Qualquer pessoa com o link pode ler os eventos durante a sessão. Use **Encerrar** ao terminar. Se a conexão cair, crie outro link. O álbum, as notas e o histórico de reparo ficam fora da sessão.
+
+- **Ponteiro, setas e fotos** permite congelar a vista 3D ou escolher uma foto JPG, PNG ou WebP de até 16 MB. Confira a prévia e toque em **Compartilhar imagem** para enviar uma cópia reduzida e criptografada. Evite mostrar dados pessoais. Quem tiver o convite pode guardar uma captura. A imagem não é adicionada ao álbum.
+- **Apontar** destaca um toque durante cinco segundos. **Desenhar seta** marca o trajeto do dedo sobre a imagem fixa. Os dois participantes podem desfazer setas ou fechar a imagem.
+- **Diagnóstico por sintoma** sincroniza a pergunta e a resposta. Conforme o modelo e a verificação, o resultado oferece a peça em 3D ou um guia fotográfico local. Na L3250, use as perguntas do próprio diagnóstico.
+- **Modo fácil** aumenta a letra e os controles. **Ouvir orientação** usa a síntese de fala disponível no navegador. A voz pode depender do sistema ou de um serviço de rede.
 
 ## Caderno de manutenção
 

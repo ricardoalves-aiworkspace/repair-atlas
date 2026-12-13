@@ -877,3 +877,16 @@ body.benchOpen .step-main b{font-size:18px}
 .familyDialog .studioContent { display:block; min-width:0 }
 .familyDialog .rowline { display:flex; gap:6px; flex-wrap:wrap }
 .familyInfo strong { color:var(--accent) }
+
+.familyBoard { margin:7px 0; border:1px solid var(--line); background:var(--panel2); padding:10px; border-radius:12px; min-width:0; overflow-wrap:anywhere }
+.familyBoard summary { cursor:pointer; font-weight:650; color:var(--text) }
+.familyBoard canvas { display:block; width:100%; height:auto; touch-action:none; border-radius:8px; cursor:crosshair }
+.familyBoard small { display:block; margin:8px 0 }
+.familyBar { display:flex; gap:6px; flex-wrap:wrap; margin:7px 0 }
+.familyBar .btn { flex:1 1 auto; min-height:40px; white-space:normal }
+.familyBar .btn[aria-pressed=true] { color:var(--accent-ink); background:var(--accent) }
+.familyEasy :is(.btn,.choice,summary,select,.familyInfo,p,label,small,.symptomGuide b) { font-size:18px!important; line-height:1.5!important; white-space:normal; overflow-wrap:anywhere }
+.familyEasy :is(.btn,.choice,summary,select) { min-height:52px; padding:12px; width:100%; max-width:100% }
+.familyEasy :is(.rowline,.symptomChoices,.symptomActions) { display:grid; grid-template-columns:minmax(0,1fr); gap:8px }
+.familyEasy header .btn { width:auto }
+.familyEasy .familyBar .btn { flex-basis:100% }

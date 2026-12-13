@@ -96,7 +96,7 @@ export function matchingGuide(check,answer,options){
   return null;
 }
 
-export function symptomGuide(model,options,onChoose,issue){
+export function symptomGuide(model,options,onChoose,issue,onChange){
   const root=h('section',{class:'symptomGuide'});
   const checks=checksFor(model);
   const warning=s('Se houver inchaço, cheiro de queimado, líquido ou calor extremo, interrompa o uso. Não carregue nem abra o aparelho. Procure assistência.','If swollen, wet, extremely hot or smelling burnt, stop use. Do not charge or open the device. Seek service.','En cas de gonflement, liquide, forte chaleur ou odeur de brûlé, arrêtez toute utilisation. Ne chargez pas et n’ouvrez pas l’appareil. Consultez un technicien.');
@@ -104,13 +104,19 @@ export function symptomGuide(model,options,onChoose,issue){
   const heading=title=>h('h3',{tabIndex:-1},title);
   const reset=()=>button(s('← Outro sintoma','← Other symptom','← Autre symptôme'),()=>start(true));
   function focus(){root.querySelector('h3').focus();}
+  let remote=false;
+  function notify(index,answer){
+    if(!remote)onChange?.(index,answer);
+  }
   function start(moveFocus=false){
+    if(moveFocus)notify(-1,0);
     clear(root,heading(s('O que acontece com o aparelho?','What happens to your device?','Quel est le problème ?')),
       h('p',{class:'symptomCaution'},warning),
       h('div',{class:'symptomChoices'},checks.map(check=>button(check.title,()=>ask(check)))));
     if(moveFocus)focus();
   }
   function ask(check){
+    notify(checks.indexOf(check),0);
     clear(root,reset(),heading(check.title),h('p',{class:'symptomCaution'},warning),h('p',null,check.check),h('b',null,check.question),
       h('div',{class:'symptomActions'},
         button(s('Sim','Yes','Oui'),()=>result(check,'yes')),
@@ -119,6 +125,7 @@ export function symptomGuide(model,options,onChoose,issue){
     focus();
   }
   function result(check,answer){
+    notify(checks.indexOf(check),['','yes','no','unknown'].indexOf(answer));
     const guide=matchingGuide(check,answer,options);
     const unknown=answer==='unknown';
     const positive=answer==='yes';
@@ -136,5 +143,15 @@ export function symptomGuide(model,options,onChoose,issue){
   }
   const initial=checks.find(c=>c.kinds.includes(issue));
   if(initial){start();ask(initial);}else start();
+  root.follow=(index,answer)=>{
+    if(index< -1||index>=checks.length||answer<0||answer>3)return false;
+    remote=true;
+    try{
+      if(index===-1)start();
+      else if(!answer)ask(checks[index]);
+      else result(checks[index],['','yes','no','unknown'][answer]);
+    }finally{remote=false;}
+    return true;
+  };
   return root;
 }

@@ -14,7 +14,7 @@ export function printer3D(dialog,onPoint){
     names.map((name,i)=>h('option',{value:i},name)));
   const panel=h('details',{class:'printer3d'},h('summary',null,'Explorar impressora em 3D'),canvas,
     h('small',null,'Modelo ilustrativo · Arraste para girar ou toque em uma peça.'),picker,caption);
-  let render,cleanup,selected=7,lidOpen=false;
+  let snapshot,render,cleanup,selected=7,lidOpen=false;
   function pick(i){onPoint(i,i===8?!lidOpen:lidOpen);}
   function update(id,part,open){
     selected=part??targets[id]??7;
@@ -74,6 +74,7 @@ export function printer3D(dialog,onPoint){
       if(hit?.object===strip)pick(keys.reduce((a,k,i)=>Math.abs(hit.uv.x-k)<Math.abs(hit.uv.x-keys[a])?i:a,0));
       else if(hit?.object.userData.id!=null)pick(hit.object.userData.id);
     };
+    snapshot=()=>{draw();return canvas;};
     function draw(){renderer.render(scene,camera);}
     function fit(close){
       const w=canvas.clientWidth,b=canvas.clientHeight;if(!w||!b)return;
@@ -112,5 +113,5 @@ export function printer3D(dialog,onPoint){
     render();
   };
   dialog.addEventListener('close',()=>cleanup?.(),{once:true});
-  return {panel,update};
+  return {panel,update,snapshot:()=>panel.open&&snapshot?.()};
 }

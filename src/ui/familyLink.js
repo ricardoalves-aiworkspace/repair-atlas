@@ -9,11 +9,12 @@ export function familyLink(dialog,route,offer,receive){
   let timer,state,clock=0,stamp='',joined=false;
   const button=(title,onclick)=>h('button',{class:'btn',onclick},title);
   function stop(note=''){
+    panel.dispatchEvent(new Event('sessionend'));
     clearTimeout(timer);
     attempt++;relay?.close();relay=null;joined=false;
     label.textContent='Assistência familiar · conectar';
     if(note)panel.open=true;
-    clear(box,h('p',null,note||'Só a etapa e a peça selecionada são compartilhadas. Sem câmera ou controle remoto.'),
+    clear(box,h('p',null,note||'A etapa e a peça são sincronizadas. Imagens só são enviadas com sua confirmação. Sem controle remoto.'),
       h('small',null,'Por link · ntfy.sh transmite etapas criptografadas e vê dados de conexão, como o IP. Quem possuir o link pode participar. Compartilhe em privado.'),
         button(offer?'Aceitar convite por link':'Criar link de assistência',startRelay));
   }
@@ -27,6 +28,7 @@ export function familyLink(dialog,route,offer,receive){
     try{
       const session=await familyRelay(route,offer,{
         error,
+        board:data=>panel.dispatchEvent(new CustomEvent('board',{detail:data})),
         read:()=>[clock,state],
         apply:packet=>{
           if(!Array.isArray(packet)||!Number.isSafeInteger(packet[0]))return;
@@ -58,7 +60,10 @@ export function familyLink(dialog,route,offer,receive){
     window.removeEventListener('pagehide',leave);
     stop();
   },{once:true});
-  return {panel,active:()=>!!relay,publish(value){
+  return {panel,connected:()=>joined,board:value=>{
+    if(!joined||!relay)return Promise.reject(Error());
+    return relay.board(value);
+  },active:()=>!!relay,publish(value){
     state=value;
     if(joined){clock++;stamp=offer?'guest':'host';relay?.update();}
   }};

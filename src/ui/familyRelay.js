@@ -17,7 +17,9 @@ export async function familyRelay(route,invite,events){
   const id=hex(bytes(12));
   const aad=new TextEncoder().encode(route);
   let remote,closed=false,seq=0,last=0,timer,ready=false;
+  const seen=new Set();
   async function send(type,state){
+    if(closed&&type!=='bye')throw Error();
     const iv=bytes(12);
     const data=new TextEncoder().encode(JSON.stringify({id,guest,seq:++seq,type,state}));
     const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,data));
@@ -38,19 +40,26 @@ export async function familyRelay(route,invite,events){
       const msg=JSON.parse(event.data).message;
       const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(msg.slice(0,16)),additionalData:aad},key,decode(msg.slice(16)));
       const packet=JSON.parse(new TextDecoder().decode(data));
-      if(closed||packet.guest!==!guest||remote&&remote!==packet.id||packet.seq<=last)return;
+      if(closed||packet.guest!==!guest||remote&&remote!==packet.id||!Number.isSafeInteger(packet.seq)||packet.seq<1||seen.has(packet.seq))return;
       if(!remote){
         if(packet.type!==(guest?'welcome':'hello'))return;
         remote=packet.id;
         if(!guest)emit('welcome',events.read());
         ready=true;events.connected();
       }
+      seen.add(packet.seq);
+      if(packet.type==='board'){events.board(packet.state);return;}
+      if(packet.seq<=last)return;
       last=packet.seq;
       if(packet.type==='bye')return fail();
       if(packet.type==='update'||packet.type==='welcome')events.apply(packet.state);
     }catch{/* Ignore malformed or unauthenticated events. */}
   };
   return {
+    board(value){
+      if(closed||!ready)throw Error();
+      return send('board',value);
+    },
     update(){
       if(!ready||closed)return;
       clearTimeout(timer);

@@ -1,3 +1,4 @@
+import {familyTools} from './familyTools.js';
 import {printer3D} from './epson3d.js';
 import {familyLink} from './familyLink.js';
 import {interrupted,visual,shareStep} from './epsonVisual.js';
@@ -83,7 +84,12 @@ export function openEpson(diagnose=false,offer,expand=false){
     if(id!==current||!body.querySelector('.epShare'))help(id,[...path,current],false);
     if(i!=null){printer.panel.open=true;printer.update(id,i,open);}
   });
-  dialog.querySelector('header').after(link.panel,printer.panel);
+  const tools=familyTools(dialog,link,printer.snapshot,()=>{
+    const step=body.querySelector('h2');
+    return [step?.textContent,step?.nextElementSibling?.textContent,printer.panel.open&&printer.panel.querySelector('[role=status]')?.textContent,
+      ...Array.from(body.querySelectorAll('label,.choice'),b=>b.innerText)].filter(Boolean).join('. ');
+  });
+  dialog.querySelector('header').after(link.panel,tools,printer.panel);
   printer.panel.open=expand;
   const key='atlas.l3250.steps.v1';
   let saved={};
