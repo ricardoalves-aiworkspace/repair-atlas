@@ -8,7 +8,13 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
-Versão atual: **0.58** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+Versão atual: **0.59** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
+
+## Encontrar e seguir um guia
+
+Use o nome ou o código na tela inicial. Nos 11 simuladores detalhados a primeira etapa abre automaticamente. Use **Executar passo** ou **Montar desde o início**. Nos estudos por módulos e por família, escolha **Desmontar** ou **Montar**. A sequência de retorno leva em conta o que já foi retirado. O progresso fica neste navegador.
+
+Os 75 aparelhos têm guia interativo. Os 11 simuladores com regras por modelo e os dois estudos (Raspberry Pi 5 e Framework Laptop 13 DIY) têm sequências próprias. Os outros 62 compartilham etapas e geometria por família. Esses estudos ilustrativos não indicam pontos exatos de abertura, fixação ou remoção de adesivos. Confira o manual de serviço da revisão antes de trabalhar no aparelho real.
 
 ## Inspeção e retomada
 

@@ -158,6 +158,34 @@ export function seriesScene(canvas,item){
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   let frame;
   return {
+    fit:resize,
+    guide(spread,removed,target,reverse){
+      cancelAnimationFrame(frame);
+      const start=performance.now();
+      const moves=groups.map((g,i)=>{
+        const out=removed.includes(i),ghost=out&&target===i&&reverse;
+        const height=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread;
+        const initial=g.visible?g.position.y:height+4;
+        const end=ghost?height+1:out?height+5:height;
+        const show=!out||ghost;
+        const visible=g.visible;
+        g.children.forEach(mesh=>{
+          const material=mesh.material;
+          material.emissive.set(i===target?0x00766a:0);
+          material.transparent=ghost;material.opacity=ghost?.55:1;material.depthWrite=!ghost;
+        });
+        return k=>{
+          g.visible=show||(visible&&k<1);
+          g.position.y=initial+(end-initial)*k;
+        };
+      });
+      function tick(now){
+        const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/400);
+        moves.forEach(move=>move(k*k*(3-2*k)));draw();
+        if(k<1)frame=requestAnimationFrame(tick);
+      }
+      tick(start);
+    },
     assemble(state,spread,animate){
       cancelAnimationFrame(frame);
       const names=['chassis','board','disk','cooler','panel','ram','psu','gpu','posts','cpu','paste','atx','eps','fan','front','sata','power','pci','pci2','monitor','ac'];

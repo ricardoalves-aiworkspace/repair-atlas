@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {devices} from '../src/core/directory.js';
+import {findDevices,guideKey,guideOrder,guideState,advanceGuide,prepareAssembly} from '../src/core/deviceGuides.js';
+import {Sim} from '../src/core/sim.js';
+import {Procedure} from '../src/core/guide.js';
+import {ITEMS} from '../src/data/items.js';
+
+test('catalog lookup and separate saves cover every device',()=>{
+  assert.equal(findDevices('').length,75);
+  assert.equal(new Set(devices.map(guideKey)).size,75);
+  for(const m of devices){
+    for(const term of [m.name,m.code?.replaceAll('-','')].filter(Boolean)){
+      assert.ok(findDevices(term).some(row=>row.model===m),term);
+    }
+  }
+});
+for(const m of devices)test('guided teardown and assembly · '+m.name,()=>{
+  if(m.id){
+    for(const variant of m.variants){
+      const sim=new Sim(m,ITEMS);
+      sim.reset(variant.id);
+      const initial=structuredClone(sim.state.out);
+      const down=new Procedure(sim,{remove:m.parts.filter(p=>sim.isRemovable(p.id)).map(p=>p.id)});
+      down.runAll();
+      assert.ok(down.current().done&&sim.isFullyTornDown(),variant.id);
+      const up=new Procedure(sim,{assemble:true,boot:true});
+      up.runAll();
+      assert.ok(up.current().done&&sim.isFullyAssembled(),variant.id);
+      assert.deepEqual(sim.state.out,initial);
+    }
+  }else{
+    const order=guideOrder(m);
+    assert.ok(order.length>=4);
+    assert.equal(new Set(order).size,order.length);
+    let state=guideState(order);
+    for(const id of order){
+      assert.equal(state.target,id);
+      state=advanceGuide(order,state);
+      const restore=guideState(order,JSON.parse(JSON.stringify(state)));
+      assert.deepEqual(restore,state);
+      assert.equal(guideState(order,{...state,reverse:true}).target,id);
+    }
+    assert.ok(state.done);
+    state=guideState(order,{...state,reverse:true});
+    for(const id of [...order].reverse()){
+      assert.equal(state.target,id);state=advanceGuide(order,state);
+    }
+    assert.ok(state.done&&!state.removed.length);
+  }
+});
+test('direct assembly starts dismantled and can be undone',()=>{
+  for(const m of devices.filter(m=>m.id)){
+    const sim=new Sim(m,ITEMS);
+    const original=structuredClone(sim.state);
+    assert.ok(prepareAssembly(sim));
+    assert.ok(sim.isFullyTornDown());
+    sim.undo();
+    assert.deepEqual(sim.state,original);
+  }
+});

@@ -47,7 +47,7 @@ export const STR = {
   'ux.help': ["Como usar", "How to use", "Mode d’emploi"],
   'ux.menu': ["Menu", "Menu", "Menu"],
   'app.tagline': ['Simulador virtual de hardware', 'Virtual hardware simulator', 'Simulateur matériel virtuel'],
-  'app.version': ['Repair Atlas 0.58 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.58 · open source (MIT) · educational simulation', 'Repair Atlas 0.58 · open source (MIT) · simulation éducative'],
+  'app.version': ['Repair Atlas 0.59 · código aberto (MIT) · simulação educacional', 'Repair Atlas 0.59 · open source (MIT) · educational simulation', 'Repair Atlas 0.59 · open source (MIT) · simulation éducative'],
   'ui.close': ['Fechar', 'Close', 'Fermer'],
   'pwa.updated': ['Nova versão do Repair Atlas disponível.', 'A new version of Repair Atlas is available.', 'Une nouvelle version de Repair Atlas est disponible.'],
   'pwa.reload': ['Recarregar', 'Reload', 'Recharger'],
@@ -209,6 +209,7 @@ export const STR = {
   'log.applyPaste': ['Pasta térmica nova aplicada', 'Fresh thermal paste applied', 'Pâte thermique neuve appliquée'],
   'log.cleanFan': ['Ventiladores e aletas limpos', 'Fans and fins cleaned', 'Ventilateurs et ailettes nettoyés'],
   'log.wear': ['Estado de uso simulado: poeira acumulada nos ventiladores', 'Simulated wear: dust built up in the fans', 'Usure simulée : poussière accumulée dans les ventilateurs'],
+  'log.prepareAssembly': ['Preparação da bancada para montagem','Prepared the workbench for reassembly','Préparation du remontage'],
   'log.scenario': ['Cenário de diagnóstico carregado: {name}', 'Diagnostic scenario loaded: {name}', 'Scénario de diagnostic chargé : {name}'],
 
   'why.powerOn': ['O equipamento está ligado. Desligue antes de mexer em qualquer peça interna.', 'The machine is powered on. Shut it down before touching any internal part.', 'La machine est allumée. Éteignez-la avant de toucher une pièce interne.'],

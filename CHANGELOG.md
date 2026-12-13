@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.59 — 2026-12-13
+
+- Busca por modelo e código como entrada principal. Desmontagem e montagem nos 75 aparelhos, com indicação do nível de detalhe, retomada local e alternativa textual.
+
 ## 0.58 — 2026-12-13
 
 - Inspeção com raio-X e lupa, cabo flexível, ações por aparelho, missão de RAM de notebook, retomada local e revisão dos erros.

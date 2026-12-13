@@ -1,3 +1,5 @@
+import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuides.js';
+import {deviceGuide,guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
 import {benchmark} from './ui/benchmark.js';
 import {pcTitle,pcBuilder} from './ui/pc.js';
 import seriesThumbs from './data/seriesThumbs.js';
@@ -21,7 +23,7 @@ import { readProgress, saveProgress, score } from './core/progress.js';
 import { Sim } from './core/sim.js';
 import { Procedure, stepTarget } from './core/guide.js';
 import { AtlasScene, PartPreview } from './engine/scene.js';
-import { MODELS, getModel, searchCatalog } from './data/catalog.js';
+import { MODELS, getModel } from './data/catalog.js';
 import { ITEMS, itemsForSlot } from './data/items.js';
 import { t, tl, setLang, getLang, onLang, LANGS } from './i18n/index.js';
 import { drawScreen, SCREEN_W, SCREEN_H } from './ui/screen.js';
@@ -67,10 +69,10 @@ function stateKey(id) {
   return out ? 'removed' : 'installed';
 }
 
-function stepText(step) {
+function stepText(step,sim=app.sim) {
   if (!step) return '';
   if (step.kind === 'sys') return t(`step.${step.op}`);
-  if (step.kind === 'out' || step.kind === 'in') return t(`step.${step.kind}.${verbKind(app.sim.part(step.id))}`, { part: partName(step.id) });
+  if (step.kind === 'out' || step.kind === 'in') return t(`step.${step.kind}.${verbKind(sim.part(step.id))}`, { part: tl(sim.part(step.id).name) });
   if (step.kind === 'fit') return t('step.fit', { item: tl(ITEMS[step.item].name), part: partName(step.part) });
   if (step.kind === 'act') return t(`step.act.${step.action}`);
   return t('step.blocked', { reason: whyInfo(step.check).text });
@@ -207,6 +209,9 @@ function onSimChange(ev) {
 // ---------- procedures ----------
 function startProc(kind, spec, title) {
   tour(-1);
+  if(kind==='teardown'||kind==='reassemble'){
+    try{localStorage.setItem(guideKey(app.model)+':'+app.sim.state.variant,kind);}catch{}
+  }
   if (app.scene.layer !== 'normal') showLayer('normal');
   if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
   app.rack=false;app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
@@ -499,8 +504,9 @@ function renderHeader() {
 function renderSearch() {
   const box = $('results'); const q = $('q').value.trim();
   if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
-  const hits = searchCatalog(q);
-  clear(box, hits.length ? hits.map(({ model, variant }) => h('button', { class: 'result', onmousedown: e => e.preventDefault(), onclick: () => { $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id, model.status === 'modeled' ? variant?.id : null); } },
+  const hits = findDevices(q);
+  clear(box, hits.length ? hits.map(({ model, variant }) => !model.id?h('button',{class:'result',onmousedown:e=>e.preventDefault(),onclick:()=>{$('q').blur();box.hidden=true;deviceGuide(model);}},
+    model.brand?seriesName(model):model.name):h('button', { class: 'result', onmousedown: e => e.preventDefault(), onclick: () => { $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id,variant?.id).then(openProcedure); } },
     h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${vname(variant)}` : '', h('small', null, ` ${model.year}`)),
     badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
   box.hidden = false;
@@ -675,6 +681,12 @@ function renderToolbar() {
       !FRAMED && btn('GLB', exportGLB, { title: t('tool.export') }));
 }
 
+const assembleLabel=()=>say('Montar desde o início','Build from scratch','Remonter depuis le début');
+function assembleDirect(){
+  if(!app.sim.isFullyAssembled()||app.auto)return;
+  if(!prepareAssembly(app.sim)){toast(t('home.error'),'warn');return;}
+  startReassembly();
+}
 function renderStepbar() {
   const el = $('stepbar');
   if (!app.proc || !modeled()) { el.hidden = true; clear(el); return; }
@@ -692,6 +704,7 @@ function renderStepbar() {
     h('div', { class: 'step-actions' },
       btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
+      app.procKind==='teardown'&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
       btn(t('proc.stop'), () => stopProc())));
 }
 
@@ -932,6 +945,49 @@ function renderAll() {
 }
 
 let brand = '', query = '', onlyFavorites=false;
+function textProcedure(model,variant){
+  const root=modal(model.manufacturer+' '+model.name);
+  const sim=new Sim(model,ITEMS),record=readProgress(model,ITEMS);
+  if(record&&(!variant||record.state.variant===variant.id))sim.state=record.state;
+  else if(variant)sim.reset(variant.id);
+  const ids=model.parts.filter(p=>sim.isRemovable(p.id)).map(p=>p.id);
+  const key=guideKey(model)+':'+sim.state.variant;
+  let reverse=sim.isFullyTornDown();
+  try{reverse=reverse||(!sim.isFullyAssembled()&&localStorage.getItem(key)==='reassemble');}catch{}
+  function draw(){
+    const procedure=new Procedure(sim,reverse?{assemble:true,boot:true}:{remove:ids});
+    const {done,step}=procedure.current();
+    const label=done?t(reverse?'proc.done.reassemble':'proc.done.teardown'):
+      step.kind==='blocked'?t('home.error'):stepText(step,sim);
+    const persistText=()=>{
+      saveProgress(sim,record?.challenge||{hint:false,errors:0,best:{}},ids.filter(id=>sim.exists(id)));
+      try{localStorage.setItem(key,reverse?'reassemble':'teardown');}catch{}
+      draw();
+    };
+    clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
+      h('h3',null,label),h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
+      !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
+      btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
+        if(!reverse&&sim.isFullyAssembled()&&!prepareAssembly(sim))return;
+        reverse=!reverse;persistText();
+      }));
+  }
+  draw();
+}
+function openProcedure(){
+  if(!modeled())return;
+  setMode('teardown',false);
+  let reverse=false;
+  try{reverse=localStorage.getItem(guideKey(app.model)+':'+app.sim.state.variant)==='reassemble';}catch{}
+  if(app.sim.isFullyTornDown()||(reverse&&!app.sim.isFullyAssembled()))startReassembly();
+  else startTeardown();
+}
+function trainingMenu(){
+  const training=campus(playSound);
+  const hero=training.querySelector('.campusHero');
+  training.append(h('details',{class:'catalogLabs'},h('summary',null,say('Treinamento e desafio do dia','Training and daily challenge','Formation et défi du jour')),hero));
+  return training;
+}
 function showCatalog() {
   app.auto = false;
   if(app.scene?.lens)magnify();
@@ -944,11 +1000,11 @@ function showCatalog() {
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
-    onkeydown:e => { if (e.key === 'Enter') (cards.querySelector('.device')||studyRow.querySelector('button'))?.click(); } });
+    onkeydown:e => { if (e.key === 'Enter') {e.preventDefault(); (cards.querySelector('.device')||studyRow.querySelector('.seriesCard'))?.click();} } });
   const filters = h('div', { class:'chips' });
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
-  const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),favorites,btn(compareTitle(),compare));
+  const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),btn(compareTitle(),compare));
   const studyRow=h('section',{class:'studyRow'});
   const cards = h('div', { class:'devices' });
   const layout=btn('',()=>{
@@ -963,7 +1019,11 @@ function showCatalog() {
   const message = h('p', { role:'status' });
   const catalog = $('catalog');
   const records = new Map(MODELS.map(m => [m,readProgress(m,ITEMS)]));
-  const recent = MODELS.filter(m => records.get(m)).sort((a,b) => records.get(b).time-records.get(a).time).slice(0,3);
+  for(const m of [...extras,...series]){
+    const p=guideProgress(m);
+    if(p?.count)records.set(m,{time:p.time||0,done:p.count,total:guideOrder(m).length});
+  }
+  const recent = devices.filter(m => records.get(m)).sort((a,b) => records.get(b).time-records.get(a).time).slice(0,3);
   const dashboard = h('section', { class:'recent' },
     h('h3', null, t('lab.recent')), h('small', null, t('lab.local')),
     h('div', null, recent.map(model => {
@@ -974,6 +1034,7 @@ function showCatalog() {
     })));
   async function open(model, variant) {
     if (catalog.inert) return;
+    if(!model.id){deviceGuide(model);return;}
     catalog.inert = true;
     message.textContent = t('home.loading');
     try {
@@ -987,11 +1048,12 @@ function showCatalog() {
       }
       window.scrollTo(0, 0);
       document.querySelector('.backCatalog').focus();
-      if (!prefs.toured && modeled()) tour(0);
+      openProcedure();
     } catch (err) {
       console.error(err);
       document.body.classList.add('home');
-      message.textContent = t('home.error');
+      message.textContent = '';
+      textProcedure(model,variant);
     } finally { catalog.inert = false; }
   }
   let selectedType='';
@@ -1019,17 +1081,21 @@ function showCatalog() {
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.value === brand));
     favorites.setAttribute('aria-pressed',String(onlyFavorites));
     dashboard.hidden = !recent.length || !!selectedType || !!+difficulty.value || !!brand || !!query || onlyFavorites;
-    const hits = searchCatalog(query).filter(({model}) => matches(model)&&(!brand || model.manufacturer === brand) && (!onlyFavorites || prefs.favorites.includes(model.id)));
-    const studyHits=['Raspberry Pi 5','Framework Laptop 13 DIY Intel'].flatMap((name,index)=>
-      matches(extras[index])&&!onlyFavorites&&(!brand||name.startsWith(brand))&&query.toLowerCase().trim().split(/\s+/).every(q=>name.toLowerCase().includes(q))?
-        [h('button',{class:'choice',onclick:()=>studies(index)},h('small',null,studiesTitle()),h('b',null,name,' →'))]:[]);
-    for(const [idx,m] of series.entries()){
-      if(!matches(m)||onlyFavorites||brand&&brand!==m.brand||!query.toLowerCase().trim().split(/\s+/).every(q=>(seriesName(m)+' '+category(m)).toLowerCase().includes(q)))continue;
-      studyHits.push(h('button',{class:'choice seriesCard',onclick:()=>inspectSeries(m)},
-        h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
-        h('small',null,m.brand,' · ',m.size==='—'?'':m.size+'″ · ',studiesTitle()),h('b',null,m.name,' →'),h('small',null,m.code,' · ',level(m),'/3')));
-    }
-    message.textContent = hits.length||studyHits.length ? '' : t('catalog.none');
+    catalog.classList.toggle('filtered',!!query.trim());
+    const all=findDevices(query).filter(({model})=>matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
+    const hits=all.filter(({model})=>model.id);
+    const studyHits=all.filter(({model})=>!model.id).map(({model:m})=>{
+      const idx=series.indexOf(m),progress=guideProgress(m);
+      const id=guideKey(m);
+      const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
+        prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
+      }},prefs.favorites.includes(id)?'★':'☆');
+      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>deviceGuide(m)},
+        idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
+        h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
+        h('b',null,m.name,' →'),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
+    });
+    message.textContent=all.length?all.length+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
     clear(studyRow,studyHits);
     studyRow.hidden=!studyHits.length;
     clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
@@ -1042,12 +1108,22 @@ function showCatalog() {
       h('small', null, model.manufacturer, ' · ', model.year),
       h('strong', null, model.name),
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
-        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : t('status.modeled'), ' →'))))));
+        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))))));
   }
   for (const value of ['', ...new Set([...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
   }
-  clear(catalog, campus(playSound), h('div',{class:'catalogHead'},h('h1', { id:'catalogTitle' }, t('home.title')),shortcuts), search, categories, filters, message, dashboard, cards, studyRow);
+  const training=trainingMenu();
+  const intro=h('section',{class:'finder'},
+    h('small',null,'REPAIR ATLAS · ',devices.length,' ',say('aparelhos','devices','appareils')),
+    h('h1',{id:'catalogTitle'},say('Qual aparelho você quer desmontar?','Which device do you want to take apart?','Quel appareil voulez-vous démonter ?')),
+    h('p',null,say('Busque o modelo ou o código da etiqueta. Abra o guia para desmontar e montar em 3D.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
+    search);
+  const reset=btn(say('Limpar filtros','Clear filters','Effacer les filtres'),()=>{
+    search.value=query=brand=selectedType='';difficulty.value='0';onlyFavorites=false;refresh();search.focus();
+  });
+  const functions=h('details',{class:'catalogTools'},h('summary',null,say('Mais ferramentas','More tools','Autres outils')),shortcuts);
+  clear(catalog,intro,categories,filters,h('div',{class:'catalogHead'},message,favorites,reset,functions),training,dashboard,cards,studyRow);
   refresh();
   window.scrollTo(0,0);
 }
@@ -1077,7 +1153,7 @@ async function init() {
   $('q').addEventListener('input', renderSearch);
   $('q').addEventListener('focus', renderSearch);
   $('q').addEventListener('blur', () => setTimeout(() => { $('results').hidden = true; }, 120));
-  $('variant').addEventListener('change', (e) => { stopProc(false); app.sim.reset(e.target.value); });
+  $('variant').addEventListener('change', (e) => { stopProc(false); app.sim.reset(e.target.value); if(app.mode==='teardown')openProcedure(); });
   $('preview').addEventListener('close', closePreview);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
@@ -1095,7 +1171,7 @@ async function init() {
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); run(app.sim.redo()); }
   });
   document.addEventListener('atlas-results',()=>{
-    if(document.body.classList.contains('home'))document.querySelector('.campus')?.replaceWith(campus(playSound));
+    if(document.body.classList.contains('home'))document.querySelector('.campus')?.replaceWith(trainingMenu());
   });
   onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
   showCatalog();
