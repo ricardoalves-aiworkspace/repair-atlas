@@ -4,7 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {createRenderer,addStudio} from './scene.js';
 
-export function seriesScene(canvas,item){
+export function seriesScene(canvas,item,pick){
   const renderer=createRenderer(canvas),scene=new T.Scene();
   renderer.shadowMap.enabled=false;addStudio(scene,renderer);
   const camera=new T.PerspectiveCamera(35,1,.05,130),orbit=new OrbitControls(camera,canvas);
@@ -202,6 +202,17 @@ export function seriesScene(canvas,item){
   };
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  if(pick){
+    let start;
+    canvas.onpointerdown=e=>{start=[e.clientX,e.clientY];};
+    canvas.onpointerup=e=>{
+      if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)return;
+      const r=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+      ray.setFromCamera({x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height},camera);
+      const hit=ray.intersectObjects(groups.filter(g=>g.visible),true).find(h=>h.object.visible);
+      if(hit)pick(groups.indexOf(hit.object.parent));
+    };
+  }
   let frame,lastTarget,manual=false;
   orbit.addEventListener("start",()=>{manual=true;});
   return {
@@ -296,7 +307,7 @@ export function seriesScene(canvas,item){
       draw();
     },
     close(){
-      cancelAnimationFrame(frame);observer.disconnect();orbit.dispose();scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
+      canvas.onpointerdown=canvas.onpointerup=null;cancelAnimationFrame(frame);observer.disconnect();orbit.dispose();scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
       scene.environment.dispose();renderer.dispose();renderer.forceContextLoss();
     }
   };

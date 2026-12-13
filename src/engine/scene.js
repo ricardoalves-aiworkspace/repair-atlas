@@ -77,7 +77,7 @@ export class AtlasScene {
     this.queue = Promise.resolve();
     this.buildBench();
     this.bindPointer();
-    new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
+    this.resizeObserver=new ResizeObserver(() => this.resize()); this.resizeObserver.observe(canvas.parentElement);
     this.resize();
     const loop = (now) => { this.frame(now); this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);

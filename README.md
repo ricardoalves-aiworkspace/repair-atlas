@@ -8,6 +8,14 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
+## Assistência 3D em família
+
+No catálogo, escolha **Assistência 3D** no cartão do aparelho. Gire o modelo e toque numa peça para apontá-la. Quando ela tiver uma etapa própria, use **Ver retirada** ou **Ver remontagem**. Os modelos por família são ilustrativos. Confira a revisão real e o manual do fabricante antes de intervir. A simulação tem seu próprio progresso temporário.
+
+Para orientar outra pessoa, abra **Assistência familiar → Criar link de assistência**. Envie o link em privado e mantenha a aba aberta. A outra pessoa tem cinco minutos para aceitar. Ambas podem indicar peças e mudar a etapa. O ângulo da câmera é individual. Na Epson L3250, a sessão acompanha as perguntas do diagnóstico e os pontos do modelo, como o painel e a tampa. As marcações das listas do manual ficam no navegador local.
+
+A sessão remota exige internet. O navegador cifra as mudanças com AES-GCM e envia os eventos pelo serviço externo ntfy.sh, que pode ver dados de conexão, como IP e horário. A chave fica no fragmento do convite. Qualquer pessoa com o link pode ler os eventos durante a sessão. Use **Encerrar** ao terminar. Se a conexão cair, crie outro link. Fotos, arquivos, notas e histórico de reparo ficam fora da sessão.
+
 ## Caderno de manutenção
 
 No guia do aparelho, abra **Fotos da bancada** e escolha **Novo serviço** para separar as fotos e notas de cada reparo do mesmo modelo. O progresso do simulador continua compartilhado. Arraste sobre uma foto para marcar uma peça com uma seta ou um círculo. Pause o cronômetro ao interromper o trabalho. Informe o custo das peças e o valor por hora para estimar o total.

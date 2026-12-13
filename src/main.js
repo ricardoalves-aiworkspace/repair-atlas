@@ -1,3 +1,4 @@
+import {assist3D,openInvite} from './ui/family.js';
 import {matchesEpson,openEpson} from './ui/epson.js';
 import {album} from './ui/repairAlbum.js';
 import {layers,helpButton} from './ui/assistantPanel.js';
@@ -1080,6 +1081,7 @@ function showCatalog() {
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
   const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),btn(compareTitle(),compare));
+  const familyButton=(m,v)=>h('button',{class:'btn familyButton',onclick:()=>m?assist3D(m,stepText,v?.id):openEpson('stopped',null,true)},say('Assistência 3D','3D assistance','Assistance 3D'));
   const studyRow=h('section',{class:'studyRow'});
   const cards = h('div', { class:'devices' });
   const layout=btn('',()=>{
@@ -1172,7 +1174,7 @@ function showCatalog() {
       return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>kind?photoGuide(m,simulatorGoals(m),target=>deviceGuide(m,prefs.auto,target),kind).click():deviceGuide(m,prefs.auto)},
         idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
-        h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
+        h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star,familyButton(m));
     });
     const printer=matchesEpson(query)&&(!selectedType||selectedType==='printer')&&(!brand||brand==='Epson')&&!photoOnly&&+difficulty.value<=1&&(!onlyFavorites||prefs.favorites.includes('epson-l3250'));
     if(printer){
@@ -1182,7 +1184,7 @@ function showCatalog() {
         h('button',{class:'choice seriesCard',onclick:openEpson},h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('b',null,'Epson EcoTank L3250',' →'),h('small',null,say('Manual interativo','Interactive manual','Manuel interactif'),' · PT-BR')),
         h('button',{class:'star','aria-label':favText+' · Epson L3250','aria-pressed':String(favorite),onclick:()=>{
           prefs.favorites=favorite?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
-        }},favorite?'★':'☆')));
+        }},favorite?'★':'☆'),familyButton()));
     }
     const total=all.length+Number(printer);
     message.textContent=total===1?say('1 guia disponível','1 guide available','1 guide disponible'):total?total+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
@@ -1198,7 +1200,7 @@ function showCatalog() {
       h('small', null, model.manufacturer, ' · ', model.year),
       h('strong', null, model.name),
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
-        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))))));
+        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))),familyButton(model,variant))));
   }
   for (const value of ['', ...new Set(['Epson',...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
@@ -1266,6 +1268,8 @@ async function init() {
   });
   onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
   showCatalog();
+  if(location.hash.startsWith('#assistir/'))openInvite(location.hash,stepText);
+  if(location.hash.startsWith('#l3250-3d'))openEpson('stopped',location.hash.split('~')[1],true);
   if(location.hash==="#l3250-ajuda")openEpson(true);
   if(/^#l3250-parou(\/|$)/.test(location.hash))openEpson(location.hash.split('/')[1]||'stopped');
   document.body.classList.add('ready');

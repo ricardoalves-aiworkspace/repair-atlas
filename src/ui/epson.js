@@ -1,3 +1,5 @@
+import {printer3D} from './epson3d.js';
+import {familyLink} from './familyLink.js';
 import {interrupted,visual,shareStep} from './epsonVisual.js';
 import {figures} from './epsonFigures.js';
 import {h,clear} from './dom.js';
@@ -64,15 +66,31 @@ export function matchesEpson(query) {
   return !q || ['epsonecotankl3250','impressoraepsonl3250','multifuncional','impressoral3250'].some(term=>term.includes(q)) || /l3250(?![0-9])/.test(q);
 }
 
-export function openEpson(diagnose=false){
+export function openEpson(diagnose=false,offer,expand=false){
   const body=h('div');
   const dialog=h('dialog',{class:'epsonGuide',lang:'pt-BR','aria-label':'Manual Epson EcoTank L3250',onclose:()=>dialog.remove()},
     h('header',null,h('strong',null,'Epson EcoTank L3250'),h('button',{class:'btn',onclick:()=>dialog.close()},'Fechar')),body,
     h('a',{href:'https://files.support.epson.com/docid/cpd6/cpd60187.pdf',target:'_blank',rel:'noopener'},'Manual oficial da Epson · PDF ↗'));
+  let current='start',path=[];
+  const printer=printer3D(dialog,(i,open)=>{
+    printer.update(current,i,open);
+    link.publish([current,i,open]);
+  });
+  const link=familyLink(dialog,'l3250-3d',offer,value=>{
+    if(!Array.isArray(value)||typeof value[0]!=='string'||!Object.hasOwn(printHelp,value[0]))return false;
+    const [id,i,open]=value;
+    if(i!=null&&(!Number.isInteger(i)||i<0||i>11||typeof open!=='boolean'))return false;
+    if(id!==current||!body.querySelector('.epShare'))help(id,[...path,current],false);
+    if(i!=null){printer.panel.open=true;printer.update(id,i,open);}
+  });
+  dialog.querySelector('header').after(link.panel,printer.panel);
+  printer.panel.open=expand;
   const key='atlas.l3250.steps.v1';
   let saved={};
   try { saved=JSON.parse(localStorage.getItem(key))||{}; } catch {}
   function menu(){
+    printer.panel.hidden=true;
+    link.panel.hidden=!link.active();
     clear(body,h('h2',null,'O que você quer fazer?'),h('p',null,'Guia de uso e manutenção • Português'),
       h('button',{class:'btn primary',onclick:()=>help('start')},'Não consigo imprimir →'),
       h('button',{class:'choice epEntry',onclick:()=>help('stopped')},'Imprime poucas linhas e para →'),
@@ -82,7 +100,11 @@ export function openEpson(diagnose=false){
       }));
     dialog.scrollTop=0;
   }
-  function help(id,history=[]){
+  function help(id,history=[],publish=true){
+    current=id;path=history.slice(-100);
+    link.panel.hidden=printer.panel.hidden=false;
+    printer.update(id);
+    if(publish)link.publish([id]);
     const [title,description,answers,task]=printHelp[id];
     const heading=h('h2',{tabIndex:-1},title);
     clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,visual(id),

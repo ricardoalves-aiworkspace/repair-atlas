@@ -25,7 +25,7 @@ export const detailedLabel=()=>s('Guia do modelo','Model guide','Guide du modèl
 export function guideProgress(m){
   try{return JSON.parse(localStorage.getItem(guideKey(m)));}catch{return null;}
 }
-function labels(m){
+export function labels(m){
   if(extras.includes(m))return studyParts(m===extras[0]);
   const phone=['phone','tablet'].includes(m.type),tower=m.type==='desktop';
   const battery=phone||['handheld','laptop','gaming'].includes(m.type);
@@ -35,7 +35,7 @@ function labels(m){
     tower?s('Painel lateral','Side panel','Panneau latéral'):s('Tampa','Cover','Capot'),
     'RAM',s('Fonte fechada','Sealed power supply','Bloc d’alimentation fermé'),'GPU'];
 }
-function instruction(m,id,reverse){
+export function instruction(m,id,reverse){
   const pi=m===extras[0],fw=m===extras[1];
   const cable=pi?id===9:fw&&[6,7,10,11,12,13,14].includes(id);
   const screws=fw&&[5,9,15,17,23,24].includes(id);

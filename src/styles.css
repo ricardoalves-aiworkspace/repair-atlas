@@ -863,3 +863,17 @@ body.benchOpen .step-main b{font-size:18px}
 .epsonGuide .epEntry { border-color:var(--accent); font-weight:bold }
 .epsonGuide .choice:has(.epPattern) { flex-direction:row; align-items:center; font-weight:bold }
 .epsonGuide h2[tabindex="-1"] { margin:12px 0; outline:none }
+
+.moduleCard:has(.familyButton),.tile:has(.familyButton) { display:flex; flex-direction:column; gap:5px }
+.moduleCard .seriesCard,.tile:has(.familyButton) .device { flex:1; height:auto }
+.familyButton { width:100%; justify-content:center; color:var(--accent); min-height:38px }
+.familyLink,.printer3d { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); margin:6px 0; line-height:1.45 }
+.familyLink summary,.printer3d summary { cursor:pointer; font-weight:650; color:var(--accent) }
+.familyLink textarea,.familyLink small,.printer3d small,.printer3d select,.familyDialog select,.familyDialog input[type=range] { display:block; width:100%; max-width:100%; margin:8px 0 }
+.familyLink textarea { height:54px; font:12px monospace; overflow-wrap:anywhere }
+.familyStage,.printer3d canvas { height:clamp(220px,36dvh,430px); width:100%; overflow:hidden; border-radius:12px; margin:8px 0; touch-action:none }
+.familyStage canvas { display:block; width:100%; height:100%; touch-action:none }
+.familyInfo { display:grid; gap:5px; padding:12px; border-left:4px solid var(--accent); background:var(--panel2); line-height:1.4 }
+.familyDialog .studioContent { display:block; min-width:0 }
+.familyDialog .rowline { display:flex; gap:6px; flex-wrap:wrap }
+.familyInfo strong { color:var(--accent) }
