@@ -848,3 +848,18 @@ body.benchOpen .step-main b{font-size:18px}
 .epsonGuide input { width:21px; height:21px; flex:none; accent-color:var(--accent) }
 .epsonGuide progress { width:100%; accent-color:var(--accent) }
 .epsonGuide a { display:block; margin-top:20px; color:var(--text); text-decoration:underline }
+
+.epPic,.epPath { margin:12px 0; border-radius:12px; background:#fff; color:#112c36; padding:12px; line-height:1.4 }
+.epPic div { position:relative }
+.epPic img { display:block; width:100%; max-height:190px; object-fit:contain }
+.epPic i { position:absolute; top:52%; transform:translate(-50%,-50%); width:11%; aspect-ratio:1; border:3px solid #d43c0e; background:#ff8e1829; border-radius:50% }
+.epPic figcaption { margin-top:10px; text-align:center }
+.epPic small { display:block; color:#536573 }
+.epPath div { display:flex; align-items:center; gap:10px; margin-top:6px; background:#edf5f8; padding:7px; border-radius:6px }
+.epPath b { border-radius:50%; background:#006963; color:white; width:24px; text-align:center }
+.epPattern { width:145px; max-width:100%; background:white; border-radius:5px }
+.epShare { margin-top:16px; border-top:1px solid var(--line); padding-top:12px }
+.epShare input { width:100% }
+.epsonGuide .epEntry { border-color:var(--accent); font-weight:bold }
+.epsonGuide .choice:has(.epPattern) { flex-direction:row; align-items:center; font-weight:bold }
+.epsonGuide h2[tabindex="-1"] { margin:12px 0; outline:none }

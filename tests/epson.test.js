@@ -20,3 +20,11 @@ test('L3250 troubleshooting answers lead to valid, reachable screens',()=>{
   }
   assert.equal(seen.size,Object.keys(printHelp).length);
 });
+
+test('partial print separates a standalone copy failure from PC and ink issues',()=>{
+  const next=id=>printHelp[id][2].map(pair=>pair[1]);
+  assert.deepEqual(next('colour'),['connection','jets','localError','stopped']);
+  assert.deepEqual(next('patterns'),['align','clean','severe']);
+  assert.deepEqual(next('pads'),[]);
+  assert.ok(next('stopped').includes('os'));
+});

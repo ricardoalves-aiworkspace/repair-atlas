@@ -1,3 +1,5 @@
+import {interrupted,visual,shareStep} from './epsonVisual.js';
+import {figures} from './epsonFigures.js';
 import {h,clear} from './dom.js';
 
 const tasks = [
@@ -73,6 +75,7 @@ export function openEpson(diagnose=false){
   function menu(){
     clear(body,h('h2',null,'O que você quer fazer?'),h('p',null,'Guia de uso e manutenção • Português'),
       h('button',{class:'btn primary',onclick:()=>help('start')},'Não consigo imprimir →'),
+      h('button',{class:'choice epEntry',onclick:()=>help('stopped')},'Imprime poucas linhas e para →'),
       tasks.map(([title,desc,steps],i)=>{
         const count=steps.filter((_,j)=>saved[i+'-'+j]).length;
         return h('button',{class:'choice',onclick:()=>show(i)},h('b',null,title,' →'),h('span',null,desc),count&&h('small',null,count,' de ',steps.length,' etapas')||null);
@@ -82,12 +85,12 @@ export function openEpson(diagnose=false){
   function help(id,history=[]){
     const [title,description,answers,task]=printHelp[id];
     const heading=h('h2',{tabIndex:-1},title);
-    clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,
+    clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,visual(id),
       h('p',{style:'font-size:16px;line-height:1.6'},description),
       task!=null&&h('button',{class:'btn primary',onclick:()=>show(task,()=>help(id,history))},'Abrir guia · ',tasks[task][0]),
-      answers.map(([label,next])=>h('button',{class:'choice',onclick:()=>help(next,[...history,id])},label)),
+      answers.map(([label,next],index)=>h('button',{class:'choice',onclick:()=>help(next,[...history,id])},id==='patterns'&&h('img',{class:'epPattern',alt:'',src:figures[['clear','gaps','blank'][index]][1]}),label)),
       history.length>0&&h('button',{class:'btn',onclick:()=>help(history.at(-1),history.slice(0,-1))},'← Voltar'),
-      id!=='start'&&h('button',{class:'btn',onclick:()=>help('start')},'Recomeçar'));
+      id!=='start'&&h('button',{class:'btn',onclick:()=>help('start')},'Recomeçar'),shareStep(id));
     heading.focus();
     dialog.scrollTop=0;
   }
@@ -95,7 +98,7 @@ export function openEpson(diagnose=false){
     const [title,desc,steps]=tasks[i];
     const status=h('p',{role:'status'});
     const bar=h('progress',{max:steps.length,'aria-label':'Etapas marcadas'});
-    const back=h('button',{class:'btn',onclick:returnToHelp||(()=>{menu();body.querySelectorAll('.choice')[i].focus();})},returnToHelp?'← Voltar ao diagnóstico':'← Todas as tarefas');
+    const back=h('button',{class:'btn',onclick:returnToHelp||(()=>{menu();body.querySelectorAll('.choice:not(.epEntry)')[i].focus();})},returnToHelp?'← Voltar ao diagnóstico':'← Todas as tarefas');
     function update(){
       bar.value=steps.filter((_,j)=>saved[i+'-'+j]).length;
       status.textContent=bar.value+' de '+steps.length+' etapas marcadas';
@@ -113,13 +116,15 @@ export function openEpson(diagnose=false){
   menu();
   document.body.append(dialog);
   dialog.showModal();
-  if(diagnose===true)help("start");
+  if(typeof diagnose==='string'&&Object.hasOwn(printHelp,diagnose))help(diagnose);
+  else if(diagnose===true)help("start");
 }
 
 // Each answer points to another question. Optional fourth field opens a manual task.
 export const printHelp = {
+  ...interrupted,
   start:['Não consigo imprimir','Olhe o painel da L3250. Se acabou de ligar, espere a impressora terminar de iniciar. O que você vê?',[
-    ['Está ligada, sem aviso de erro','copy'],['Nenhuma luz acende','power'],['Luz do papel acesa ou piscando','paper'],['Luz da tinta ou várias luzes piscando','alerts']]],
+    ['Imprime poucas linhas e para','stopped'],['Está ligada, sem aviso de erro','copy'],['Nenhuma luz acende','power'],['Luz do papel acesa ou piscando','paper'],['Luz da tinta ou várias luzes piscando','alerts']]],
   power:['A impressora liga?','Com as mãos secas, confira se o cabo está bem encaixado nas duas pontas. Teste uma tomada que funciona e aperte Ligar uma vez. Se houver cheiro de queimado ou cabo danificado, interrompa o uso.',[
     ['Ligou sem erros','copy'],['Apareceu um aviso','start'],['Continua apagada ou há dano','service']]],
   paper:['Como está a luz do papel?','Procure o símbolo de uma folha. Se a luz da gota também piscar, escolha a última opção.',[

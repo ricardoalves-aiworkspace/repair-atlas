@@ -1267,6 +1267,7 @@ async function init() {
   onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
   showCatalog();
   if(location.hash==="#l3250-ajuda")openEpson(true);
+  if(/^#l3250-parou(\/|$)/.test(location.hash))openEpson(location.hash.split('/')[1]||'stopped');
   document.body.classList.add('ready');
 }
 
