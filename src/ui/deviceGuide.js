@@ -52,7 +52,7 @@ function instruction(m,id,reverse){
   else hint=reverse?s('Confira o alinhamento com o encaixe antes de confirmar a reposição.','Check alignment before confirming the refit.','Vérifiez l’alignement avant de confirmer.'):s('Confira fixadores e conexões. Separe o módulo e guarde suas peças juntas.','Check connections and fasteners. Keep the parts together.','Vérifiez les fixations et les connexions. Gardez les pièces ensemble.');
   return {verb,hint};
 }
-export function deviceGuide(m,follow=true){
+export function deviceGuide(m,follow=true,initial=null){
   const study=extras.indexOf(m),family=study<0,names=labels(m),full=guideOrder(m),saved=guideProgress(m);
   let order=goalOrder(full,saved?.goal,saved?.count);
   const root=modal(family?title(m):m.name),dialog=root.closest('dialog');
@@ -137,4 +137,8 @@ export function deviceGuide(m,follow=true){
     paint();
   }
   draw();
+  if(initial!==null&&full.includes(initial)){
+    picker.value=String(initial===full.at(-1)?-1:full.indexOf(initial));
+    picker.dispatchEvent(new Event('change'));
+  }
 }

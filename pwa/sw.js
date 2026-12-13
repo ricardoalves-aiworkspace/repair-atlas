@@ -20,6 +20,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if(req.destination==="image" && new URL(req.url).origin==="https://guide-images.cdn.ifixit.com"){event.respondWith(caches.match(req).then(hit=>hit||fetch(req)));return;}
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     // the app is a single page: any navigation inside the scope gets it, from the cache first

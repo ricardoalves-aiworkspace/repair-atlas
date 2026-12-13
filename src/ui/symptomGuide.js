@@ -96,7 +96,7 @@ export function matchingGuide(check,answer,options){
   return null;
 }
 
-export function symptomGuide(model,options,onChoose){
+export function symptomGuide(model,options,onChoose,issue){
   const root=h('section',{class:'symptomGuide'});
   const checks=checksFor(model);
   const warning=s('Se houver inchaço, cheiro de queimado, líquido ou calor extremo, interrompa o uso. Não carregue nem abra o aparelho. Procure assistência.','If swollen, wet, extremely hot or smelling burnt, stop use. Do not charge or open the device. Seek service.','En cas de gonflement, liquide, forte chaleur ou odeur de brûlé, arrêtez toute utilisation. Ne chargez pas et n’ouvrez pas l’appareil. Consultez un technicien.');
@@ -111,7 +111,7 @@ export function symptomGuide(model,options,onChoose){
     if(moveFocus)focus();
   }
   function ask(check){
-    clear(root,reset(),heading(check.title),h('p',null,check.check),h('b',null,check.question),
+    clear(root,reset(),heading(check.title),h('p',{class:'symptomCaution'},warning),h('p',null,check.check),h('b',null,check.question),
       h('div',{class:'symptomActions'},
         button(s('Sim','Yes','Oui'),()=>result(check,'yes')),
         button(s('Não','No','Non'),()=>result(check,'no')),
@@ -134,6 +134,7 @@ export function symptomGuide(model,options,onChoose){
       guide&&button(s('Ver guia','View guide','Voir le guide')+' · '+guide.label+' →',()=>onChoose(guide.kind),true));
     focus();
   }
-  start();
+  const initial=checks.find(c=>c.kinds.includes(issue));
+  if(initial){start();ask(initial);}else start();
   return root;
 }

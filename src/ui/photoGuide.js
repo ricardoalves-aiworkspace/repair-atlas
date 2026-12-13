@@ -1,3 +1,4 @@
+import {savedCopy,downloadButton} from './offline.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
 import {say as s} from '../core/training.js';
@@ -13,7 +14,7 @@ const btn=(label,onclick)=>h('button',{class:'btn',onclick},label);
 const link=(href,label)=>h('a',{href,target:'_blank',rel:'noopener noreferrer'},label);
 const plain=html=>new DOMParser().parseFromString(html||'','text/html').body.textContent.trim();
 
-export function photoGuide(model,goals={},simulate=()=>{}){
+export function photoGuide(model,goals={},simulate=()=>{},issue=null){
  const options=optionsFor(model,goals),count=routesFor(model).length;
  const launch=btn(count?s('Reparos com fotos','Photo repairs','Réparations photo')+' · '+count:s('Investigar sintomas','Check symptoms','Examiner les symptômes'),()=>{
    const root=modal(model.name),dlg=root.closest('dialog');
@@ -28,7 +29,7 @@ export function photoGuide(model,goals={},simulate=()=>{}){
      repairs.setAttribute('aria-pressed',String(!triage));
      symptoms.setAttribute('aria-pressed',String(triage));
      if(triage){
-       clear(body,symptomGuide(model,options,kind=>choose(options.find(o=>o.kind===kind))));
+       clear(body,symptomGuide(model,options,kind=>choose(options.find(o=>o.kind===kind)),issue));
        return;
      }
      clear(body,h('p',null,s('Escolha o componente. Os guias do iFixit precisam de internet.','Pick a part. iFixit guides require internet.','Choisissez une pièce. Les guides iFixit nécessitent Internet.')),
@@ -39,13 +40,13 @@ export function photoGuide(model,goals={},simulate=()=>{}){
        })));
    }
    root.append(h('h3',null,s('Como quer começar?','Where to start?','Par où commencer ?')),h('div',{class:'rowline'},repairs,symptoms),body);
-   draw(!count);
+   draw(!!issue||!count);
  });
  launch.classList.add('repairLaunch');
  return launch;
 }
 
-async function openGuide(model,id){
+export async function openGuide(model,id){
  const root=modal(model.name+' · iFixit'),dialog=root.closest('dialog');
  dialog.classList.add('photoBench');
  benchMode(dialog);
@@ -54,11 +55,14 @@ async function openGuide(model,id){
  const original=link('https://www.ifixit.com/Guide/-/'+id,s('Original no iFixit ↗','Original on iFixit ↗','Original sur iFixit ↗'));
  root.append(s('Carregando fotos e instruções…','Loading photos and steps…','Chargement des photos…'),' ',original);
  const timer=setTimeout(()=>controller.abort(),18000);
- let guide;
+ const copy=await savedCopy(id);
+ let guide=copy;
  try{
+   if(!copy){
    const response=await fetch('https://www.ifixit.com/api/2.0/guides/'+id+'?langid='+getLang(),{signal:controller.signal,credentials:'omit'});
    if(!response.ok)throw Error();
    guide=await response.json();
+   }
    if(guide.guideid!==id||!guide.steps?.length)throw Error();
  }catch{
    clear(root,s('Guia online indisponível. Confira sua conexão ou abra a fonte.','Online guide unavailable. Check connection or open source.','Guide indisponible. Vérifiez la connexion ou ouvrez la source.'),' ',original);
@@ -81,7 +85,10 @@ async function openGuide(model,id){
  const prev=btn('← '+s('Anterior','Previous','Précédente'),()=>draw(index-1));
  const next=btn(s('Próxima','Next','Suivante')+' →',()=>draw(index+1));
  const intro=h('details',{open:index===0},h('summary',null,s('Antes de começar','Before you begin','Avant de commencer')),h('p',null,plain(guide.introduction_rendered)));
- clear(root,h('h3',null,guide.title),h('small',null,guide.author.username,' · ',original,' · ',link('https://creativecommons.org/licenses/by-nc-sa/3.0/','CC BY-NC-SA 3.0')),
+ const supplies=h('details',{class:'supplies'},h('summary',null,s('Ferramentas e peças','Tools and parts','Outils et pièces')),
+   [guide.tools,guide.parts].map((items,i)=>h('section',null,h('h4',null,i?s('Peças','Parts','Pièces'):s('Ferramentas','Tools','Outils')),
+     items?.length?items.map(item=>h('label',null,h('input',{type:'checkbox'}),' ',item.quantity||1,' × ',item.text,' ',item.notes||'')):s('Confira no original','See source','Voir la source'))));
+ clear(root,h('h3',null,guide.title),supplies,downloadButton(guide,!!copy,dialog),h('small',null,guide.author.username,' · ',original,' · ',link('https://creativecommons.org/licenses/by-nc-sa/3.0/','CC BY-NC-SA 3.0')),
    h('p',null,s('Confira a revisão e os avisos no original. O 3D acompanha a peça quando identificada.','Verify revision and warnings in the original. 3D follows identified parts.','Vérifiez la révision et les consignes sur la source. La 3D suit les pièces identifiées.')),intro,
    h('div',{class:'photoNav'},prev,select,next),page);
  function draw(i){
@@ -95,8 +102,8 @@ async function openGuide(model,id){
    if(images.length){
      frame.append(image);
      image.onerror=()=>image.alt=s('Foto indisponível. Abra o original.','Missing photo. Open original.','Photo indisponible. Consultez la source.');
-     gallery.append(frame,h('div',{class:'rowline'},images.map((m,j)=>btn(String(j+1),()=>{image.src=m.large||m.standard;frame.scrollTo(0,0);})),h('label',null,'Zoom ',zoom)));
-     image.src=images[0].large||images[0].standard;
+     gallery.append(frame,h('div',{class:'rowline'},images.map((m,j)=>btn(String(j+1),()=>{image.src=copy?m.standard:m.large||m.standard;frame.scrollTo(0,0);})),h('label',null,'Zoom ',zoom)));
+     image.src=copy?images[0].standard:images[0].large||images[0].standard;
    }
    const lines=step.lines.map(line=>h('p',{class:['red','icon_caution','icon_note'].includes(line.bullet)?'guideScope':''},plain(line.text_rendered)||line.text_raw));
    clear(page,gallery,preview,h('div',{class:'stepCopy'},h('b',null,i+1,' / ',steps.length,' · ',caption(step)),lines,

@@ -86,3 +86,11 @@ test('model labels accept prefixes and preserve ambiguous editions',()=>{
   }
   assert.ok(findDevices('B13V').length>1);
 });
+
+test('problem search keeps the model and distinguishes console editions',async()=>{
+  const {issueSearch}=await import('../src/core/deviceGuides.js');
+  const heat=issueSearch('Meu PS5 está esquentando');
+  assert.equal(heat.kind,'fan');
+  assert.deepEqual(heat.hits.map(x=>x.model.name),['PlayStation 5','PlayStation 5 Pro']);
+  assert.equal(issueSearch('iPhone 15 não carrega').kind,'charging');
+});

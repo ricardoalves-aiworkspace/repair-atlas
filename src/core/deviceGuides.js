@@ -57,3 +57,19 @@ export function goalOrder(full,goal,count=0){
   const end=full.indexOf(goal)+1;
   return end && end>=count ? full.slice(0,end) : full;
 }
+
+export function issueSearch(query){
+ const terms=query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const rules=[
+   ['fan',/esquentando|aquecendo|superaquece|muito quente|overheating|ventoinha|barulho|surchauffe/],
+   ['charging',/nao carrega|sem carga|not charging|ne charge pas/],
+   ['battery',/bateria|battery|batterie/],['screen',/tela|screen|ecran/],
+   ['speaker',/sem som|no sound|alto falante/],['power',/nao liga|won.t turn on/],
+   ['storage',/ssd|disco cheio/]
+ ];
+ for(const [kind,re] of rules)if(re.test(terms)){
+   const model=terms.replace(re,' ').replace(/\b(meu|minha|esta|o|a|do|da|de|com|problema|trocar|troca|quebrada|trincada|fraca|descarregando|rapido|my|is|the|mon|du|no|na)\b/g,' ').replace(/[?!,]/g,' ').trim();
+   return {kind,hits:findDevices(model)};
+ }
+ return {hits:findDevices(query)};
+}

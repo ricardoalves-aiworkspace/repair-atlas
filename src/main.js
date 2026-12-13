@@ -1,3 +1,5 @@
+import {myDevices} from './ui/myDevices.js';
+import {issueSearch} from './core/deviceGuides.js';
 import {benchMode} from './ui/benchMode.js';
 import {photoGuide} from './ui/photoGuide.js';
 import {simulatorGoals,routesFor} from './core/repairs.js';
@@ -1068,6 +1070,7 @@ function showCatalog() {
       }} } });
   let photoOnly=false;
   const photoFilter=btn(say('Com fotos','With photos','Avec photos'),()=>{photoOnly=!photoOnly;refresh();});
+  const mine=btn(say("Meus aparelhos","My devices","Mes appareils"),()=>myDevices(prefs.favorites,open));
   const filters = h('div', { class:'chips' });
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
@@ -1116,6 +1119,8 @@ function showCatalog() {
       window.scrollTo(0, 0);
       document.querySelector('.backCatalog').focus();
       openProcedure();
+      const issue=issueSearch(query).kind;
+      if(issue)photoGuide(model,simulatorGoals(model,app.sim),startGuided,issue).click();
     } catch (err) {
       console.error(err);
       document.body.classList.add('home');
@@ -1150,7 +1155,8 @@ function showCatalog() {
     dashboard.hidden = !recent.length || !!selectedType || !!+difficulty.value || !!brand || !!query || onlyFavorites;
     catalog.classList.toggle('filtered',!!query.trim());
     photoFilter.setAttribute("aria-pressed",String(photoOnly));
-    const all=findDevices(query).filter(({model})=>(!photoOnly||routesFor(model).length)&&matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
+    const {hits:found,kind}=issueSearch(query);
+    const all=found.filter(({model})=>(!photoOnly||routesFor(model).length)&&matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
     const hits=all.filter(({model})=>model.id);
     const studyHits=all.filter(({model})=>!model.id).map(({model:m})=>{
       const idx=series.indexOf(m),progress=guideProgress(m);
@@ -1158,7 +1164,7 @@ function showCatalog() {
       const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
       }},prefs.favorites.includes(id)?'★':'☆');
-      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>deviceGuide(m,prefs.auto)},
+      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>kind?photoGuide(m,simulatorGoals(m),target=>deviceGuide(m,prefs.auto,target),kind).click():deviceGuide(m,prefs.auto)},
         idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
         h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);
@@ -1184,14 +1190,15 @@ function showCatalog() {
   const training=trainingMenu();
   const intro=h('section',{class:'finder'},
     h('small',null,'REPAIR ATLAS · ',devices.length,' ',say('aparelhos','devices','appareils')),
-    h('h1',{id:'catalogTitle'},say('Qual aparelho você quer desmontar?','Which device do you want to take apart?','Quel appareil voulez-vous démonter ?')),
-    h('p',null,say('Busque o modelo ou o código da etiqueta. Abra o guia para desmontar e montar em 3D.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
-    search,modelHelp());
+    h('h1',{id:'catalogTitle'},say('O que você quer reparar?','Which device do you want to take apart?','Quel appareil voulez-vous démonter ?')),
+    h('p',null,say('Encontre seu aparelho ou descreva o problema para iniciar uma verificação guiada.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
+    search,h('div',{class:'examples'},['Meu PS5 está esquentando','iPhone 15 não carrega','ThinkPad T480'].map(term=>btn(term,()=>{reset.click();query=search.value=term;refresh();}))),modelHelp());
+  search.placeholder=say('Modelo, código ou sintoma…','Model, code or symptom…','Modèle, code ou symptôme…');
   const reset=btn(say('Limpar filtros','Clear filters','Effacer les filtres'),()=>{
     search.value=query=brand=selectedType='';difficulty.value='0';photoOnly=false;onlyFavorites=false;refresh();search.focus();
   });
   const functions=h('details',{class:'catalogTools'},h('summary',null,say('Mais ferramentas','More tools','Autres outils')),shortcuts);
-  clear(catalog,intro,categories,filters,h('div',{class:'catalogHead'},message,photoFilter,favorites,reset,functions),training,dashboard,cards,studyRow);
+  clear(catalog,intro,categories,h('details',{class:'brandDrawer'},h('summary',null,say('Filtrar por fabricante','Filter by brand','Filtrer par marque')),filters),h('div',{class:'catalogHead'},message,mine,photoFilter,favorites,reset,functions),training,dashboard,cards,studyRow);
   refresh();
   window.scrollTo(0,0);
 }
