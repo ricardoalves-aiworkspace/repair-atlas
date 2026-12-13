@@ -347,6 +347,7 @@ export class AtlasScene {
       const pose = c.pose || this.devicePose(part);
       const p0 = obj.position.clone(); const q0 = obj.quaternion.clone();
       if (detailed) this.lastMotion = { type: 'pose', part, from: { pos: p0, quat: q0 }, to: pose };
+      if(detailed&&INPLACE_KINDS.has(part.kind))this.focusPart(part.id,.96);
       await this.animatePose(obj,part,{pos:p0,quat:q0},pose,detailed);
       obj.userData.poseKey = pose.key;
       return;
@@ -379,13 +380,14 @@ export class AtlasScene {
   animatePose(obj,part,from,to,detailed){
     const cable=part.kind==='connector'&&detailed;
     const delta=new THREE.Vector3();
-    return this.tweens.run(cable?790:detailed?420:300,k=>{
-      const t=cable?smooth(Math.min(1,k*1.2)):k;
+    const latch=part.kind==='latch'&&detailed;
+    return this.tweens.run(cable?940:latch?810:detailed?420:300,k=>{
+      const t=cable||latch?smooth(THREE.MathUtils.clamp((k-.15)/.75,0,1)):k;
       obj.position.lerpVectors(from.pos,to.pos,t);
-      obj.quaternion.slerpQuaternions(from.quat,to.quat,k);
-      if(cable)obj.position.y+=Math.sin(k*Math.PI)*.65;
+      obj.quaternion.slerpQuaternions(from.quat,to.quat,t);
+      if(cable)obj.position.y+=Math.sin(t*Math.PI)*.65;
       delta.subVectors(from.pos,obj.position).applyQuaternion(obj.quaternion.clone().invert());
-      obj.userData.flex?.(k,delta);
+      obj.userData.flex?.(t,delta);
     });
   }
 
@@ -415,7 +417,7 @@ export class AtlasScene {
     const frameQ = frame.getWorldQuaternion(new THREE.Quaternion());
     if (detailed) {
       this.lastMotion = { type: 'install', part };
-      this.focusPart(part.id, 0.9);
+      if(this.autoFocus)this.framePart(obj, .97, frame.localToWorld(pose.pos.clone()));
       await this.flyTo(obj, frame.localToWorld(pre.clone()), frameQ.clone().multiply(pose.quat), 760);
       frame.attach(obj); obj.position.copy(pre); obj.quaternion.copy(pose.quat);
       if(clear.turns)await this.turnFastener(obj,pose.pos,pre,pose.quat,clear.turns,true);
@@ -599,12 +601,16 @@ export class AtlasScene {
   focusVisible(id, strength) {
     if (!this.autoFocus && strength < 1) return;
     const obj = id === '@charger' ? this.charger : this.objs.get(id); if (!obj || !obj.visible) return;
+    this.framePart(obj,strength);
+  }
+
+  framePart(obj,strength,destination){
     const box = new THREE.Box3().setFromObject(obj); if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const target = this.controls.target.clone().lerp(sphere.center, strength);
+    const target = this.controls.target.clone().lerp(destination??sphere.center, strength);
     const dir = this.camera.position.clone().sub(this.controls.target);
     const want = THREE.MathUtils.clamp(sphere.radius * 5.2 + 150, 230, 1100);
-    const len = strength >= 1 ? want : Math.min(dir.length(), Math.max(want, 420));
+    const len = strength >= 1 ? want : Math.max(want, 265);
     if (dir.y / dir.length() < 0.35) dir.y = dir.length() * 0.6;
     this.moveCamera(target.clone().add(dir.setLength(len)), target, 520);
   }

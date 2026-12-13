@@ -1,3 +1,4 @@
+import {trayData} from '../src/ui/tray.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {devices} from '../src/core/directory.js';
@@ -23,9 +24,11 @@ for(const m of devices)test('guided teardown and assembly · '+m.name,()=>{
       const initial=structuredClone(sim.state.out);
       const down=new Procedure(sim,{remove:m.parts.filter(p=>sim.isRemovable(p.id)).map(p=>p.id)});
       down.runAll();
+      assert.deepEqual(trayData(sim).filter(p=>p.out).map(p=>p.name),m.parts.filter(p=>sim.exists(p.id)&&sim.isOut(p.id)).map(p=>p.name.pt));
       assert.ok(down.current().done&&sim.isFullyTornDown(),variant.id);
       const up=new Procedure(sim,{assemble:true,boot:true});
       up.runAll();
+      assert.equal(trayData(sim).filter(p=>p.out).length,0);
       assert.ok(up.current().done&&sim.isFullyAssembled(),variant.id);
       assert.deepEqual(sim.state.out,initial);
     }

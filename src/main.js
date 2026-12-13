@@ -1,3 +1,4 @@
+import {inspection} from './ui/tray.js';
 import {mapButton,stepCare} from './ui/fasteners.js';
 import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuides.js';
 import {deviceGuide,guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
@@ -506,7 +507,7 @@ function renderSearch() {
   const box = $('results'); const q = $('q').value.trim();
   if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
   const hits = findDevices(q);
-  clear(box, hits.length ? hits.map(({ model, variant }) => !model.id?h('button',{class:'result',onmousedown:e=>e.preventDefault(),onclick:()=>{$('q').blur();box.hidden=true;deviceGuide(model);}},
+  clear(box, hits.length ? hits.map(({ model, variant }) => !model.id?h('button',{class:'result',onmousedown:e=>e.preventDefault(),onclick:()=>{$('q').blur();box.hidden=true;deviceGuide(model,prefs.auto);}},
     model.brand?seriesName(model):model.name):h('button', { class: 'result', onmousedown: e => e.preventDefault(), onclick: () => { $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id,variant?.id).then(openProcedure); } },
     h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${vname(variant)}` : '', h('small', null, ` ${model.year}`)),
     badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
@@ -704,7 +705,7 @@ function renderStepbar() {
   const goal=!app.auto&&['guided','teardown'].includes(app.procKind)&&goalPicker(app.sim,
     app.procKind==='guided'?app.proc.spec.remove[0]:'',id=>id?startGuided(id):startTeardown());
   if (cur.done) {
-    const more = [goal];
+    const more = [goal,inspection(app.sim,true)];
     if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
     clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
     return;
@@ -713,7 +714,7 @@ function renderStepbar() {
     h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),stepCare(app.sim,cur.step),
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
-      goal,!app.auto&&mapButton(app.sim,cur.step),btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
+      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
       ['teardown','guided'].includes(app.procKind)&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
       btn(t('proc.stop'), () => stopProc())));
@@ -986,7 +987,7 @@ function textProcedure(model,variant){
       draw();
     };
     clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
-      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
+      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
         if(!reverse&&sim.isFullyAssembled()&&!prepareAssembly(sim))return;
@@ -1059,7 +1060,7 @@ function showCatalog() {
     })));
   async function open(model, variant) {
     if (catalog.inert) return;
-    if(!model.id){deviceGuide(model);return;}
+    if(!model.id){deviceGuide(model,prefs.auto);return;}
     catalog.inert = true;
     message.textContent = t('home.loading');
     try {
@@ -1115,7 +1116,7 @@ function showCatalog() {
       const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
       }},prefs.favorites.includes(id)?'★':'☆');
-      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>deviceGuide(m)},
+      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>deviceGuide(m,prefs.auto)},
         idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
         h('b',null,m.name,' →'),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star);

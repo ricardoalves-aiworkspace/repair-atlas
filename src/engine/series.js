@@ -156,10 +156,11 @@ export function seriesScene(canvas,item){
   };
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-  let frame;
+  let frame,lastTarget,manual=false;
+  orbit.addEventListener("start",()=>{manual=true;});
   return {
-    fit:resize,
-    guide(spread,removed,target,reverse){
+    fit:()=>{manual=true;resize();},
+    guide(spread,removed,target,reverse,follow=true){
       cancelAnimationFrame(frame);
       const start=performance.now();
       const moves=groups.map((g,i)=>{
@@ -179,6 +180,26 @@ export function seriesScene(canvas,item){
           g.position.y=initial+(end-initial)*k;
         };
       });
+      if(target!==lastTarget)manual=false;
+      const focus=follow&&target!==lastTarget&&groups[target];
+      lastTarget=target;
+      if(focus){
+        const bounds=new T.Box3().setFromObject(focus);
+        if(!bounds.isEmpty()){
+          const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
+          const level=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread;
+          center.y+=level-focus.position.y+(reverse?1:0);
+          const from=orbit.target.clone(),offset=camera.position.clone().sub(from);
+          const distance=Math.max(10,2.1*Math.max(size.x/camera.aspect,size.z,size.y));
+          const end=offset.clone().setLength(distance);
+          moves.push(k=>{
+            if(manual)return;
+            orbit.target.lerpVectors(from,center,k);
+            camera.position.lerpVectors(offset,end,k).add(orbit.target);
+            orbit.update();
+          });
+        }
+      }
       function tick(now){
         const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/400);
         moves.forEach(move=>move(k*k*(3-2*k)));draw();

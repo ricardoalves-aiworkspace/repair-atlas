@@ -1,3 +1,4 @@
+import {trayButton} from './tray.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
 import {say as s} from '../core/training.js';
@@ -45,7 +46,7 @@ function instruction(m,id,reverse){
   else hint=reverse?s('Confira o alinhamento com o encaixe antes de confirmar a reposição.','Check alignment before confirming the refit.','Vérifiez l’alignement avant de confirmer.'):s('Confira fixadores e conexões. Separe o módulo e guarde suas peças juntas.','Check connections and fasteners. Keep the parts together.','Vérifiez les fixations et les connexions. Gardez les pièces ensemble.');
   return {verb,hint};
 }
-export function deviceGuide(m){
+export function deviceGuide(m,follow=true){
   const study=extras.indexOf(m),family=study<0,names=labels(m),full=guideOrder(m),saved=guideProgress(m);
   let order=goalOrder(full,saved?.goal,saved?.count);
   const root=modal(family?title(m):m.name),dialog=root.closest('dialog');
@@ -81,14 +82,16 @@ export function deviceGuide(m){
   try{view=family?seriesScene(canvas,m):studyScene(canvas,study===0,()=>{});}
   catch{canvas.replaceWith(h('p',null,s('3D indisponível. Continue pela lista de etapas.','3D unavailable. Follow the step list.','3D indisponible. Suivez la liste.')));}
   dialog.addEventListener('close',()=>view?.close());
+  let previous=state;
   function change(next){
+    if(next.count!==state.count)previous=state;
     state=next;
     try{localStorage.setItem(guideKey(m),JSON.stringify({goal:order.at(-1),count:state.count,reverse:state.reverse,time:Date.now()}));save.textContent=s('Salvo localmente','Saved locally','Enregistré ici');}
     catch{save.textContent=s('Sem salvamento local','Not saved','Non enregistré');}
     draw();
   }
   function paint(){
-    if(family)view?.guide(slider.value/100,state.removed,state.target,state.reverse);
+    if(family)view?.guide(slider.value/100,state.removed,state.target,state.reverse,follow);
     else view?.update(state.target??(study===0?12:0),0,false,state.count);
   }
   function draw(){
@@ -101,11 +104,16 @@ export function deviceGuide(m){
     const {verb,hint}=instruction(m,target,reverse);
     const back=button(s('Voltar uma etapa','Back one step','Étape précédente'),()=>change(guideState(order,{count:state.count+(reverse?1:-1),reverse})));
     back.disabled=!progress;
+    const tray=full.map(id=>({
+      name:names[id],out:state.removed.includes(id),was:previous.removed.includes(id),
+      kind:study===1&&[5,9,15,17,23,24].includes(id)?'screw':
+        (study===0&&id===9)||(study===1&&[6,7,10,11,12,13,14].includes(id))?'connector':'part'
+    }));
     clear(panel,h('progress',{max:order.length,value:progress}),h('small',null,progress,' / ',order.length,' · ',s('Concluídas','Completed','Terminées')),
       h('h3',{'aria-live':'polite'},done?(reverse?s('Montagem concluída','Reassembly complete','Remontage terminé'):partial?s('Peça retirada','Part removed','Pièce retirée')+' · '+names[order.at(-1)]:s('Desmontagem concluída','Disassembly complete','Démontage terminé')):verb+' · '+names[target]),
       !progress&&h('p',null,s('Comece com o aparelho desligado e sem cabos externos.','Power off and unplug external cables first.','Éteignez et débranchez les câbles externes.')),
       h('p',null,done?(reverse?s('Verifique se não sobraram peças ou cabos soltos antes do teste.','Check for leftover parts and loose cables before testing.','Vérifiez pièces et câbles avant le test.'):s('Agora siga a ordem de retorno.','Now follow the return sequence.','Suivez maintenant le remontage.')):hint),
-      h('div',{class:'rowline'},done?button(direction[reverse?0:1],()=>tabs[reverse?0:1].click(),true):button(verb+' →',()=>change(advanceGuide(order,state)),true),back));
+      h('div',{class:'rowline'},done?button(direction[reverse?0:1],()=>tabs[reverse?0:1].click(),true):button(verb+' →',()=>change(advanceGuide(order,state)),true),back,trayButton(tray,done&&reverse)));
     clear(steps,(reverse?[...order].reverse():order).map((id,i)=>h('li',{class:i<progress?'finished':i===progress?'active':''},i<progress?'✓ ':i+1+' · ',names[id])));
     steps.scrollTop=Math.max(0,(steps.querySelector('.active')?.offsetTop??steps.scrollHeight)-42);
     paint();
