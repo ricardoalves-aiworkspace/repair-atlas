@@ -174,7 +174,7 @@ export class AtlasScene {
     this.tweens.flush();
     await this.queue;
     if (this.device) { this.scene.remove(this.device); this.scene.remove(this.charger); this.world.clear(); }
-    this.layer = 'normal'; this.spacing = 32; this.model = model; this.sim = sim; this.objs.clear(); this.hover = null; this.guideIds.clear(); this.lastMotion = null;
+    this.layer = 'normal'; this.layerFactors={}; this.spacing = 32; this.model = model; this.sim = sim; this.objs.clear(); this.hover = null; this.guideIds.clear(); this.lastMotion = null;
     await this.prepareAssets(model);
     const ch = model.geometry.chassis;
     this.contact.scale.set(ch.w*1.13,ch.d*1.18,1);
@@ -661,7 +661,7 @@ export class AtlasScene {
           const level = shell ? 4 : p.id === board ? 1 : p.kind === 'screw' ? 3.4 :
             ({memory:2.5,storage:2.35,cooling:2.9,power:1.65,wireless:2.2})[p.group] ?? 2;
           restore.push([obj, obj.position.y]);
-          obj.position.y += (bottom === (obj.parent === this.frames.service) ? 1 : -1) * level * this.spacing;
+          obj.position.y += (bottom === (obj.parent === this.frames.service) ? 1 : -1) * level * this.spacing*(this.layerFactors?.[p.group]??100)/100;
         } else if (shell) {
           restore.push([obj, obj.position.y]);
           if (this.layer === 'xray' && draw === this.drawScene && p.id === cover) {

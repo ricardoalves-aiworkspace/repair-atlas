@@ -1,3 +1,4 @@
+import {layers,helpButton} from './assistantPanel.js';
 import {benchMode} from './benchMode.js';
 import {simulatorGoals} from '../core/repairs.js';
 import {cameraButton} from './benchVision.js';
@@ -62,6 +63,7 @@ export function deviceGuide(m,follow=true,initial=null){
   const canvas=h('canvas',{class:'practice3d','aria-label':m.name});
   const panel=h('section',{class:'guidePanel'}),steps=h('ol',{class:'guideSteps'}),save=h('small',{role:'status'});
   const slider=h('input',{type:'range',min:0,max:100,value:42,oninput:()=>paint()});
+  const levels={};
   let state=guideState(order,saved),view;
   const direction=[s('Desmontar','Disassemble','Démonter'),s('Montar','Reassemble','Remonter')];
   const tabs=direction.map((name,i)=>button(name,()=>{
@@ -87,7 +89,7 @@ export function deviceGuide(m,follow=true,initial=null){
     family?s('Simulação ilustrativa. Abertura, fixadores e módulos podem diferir do aparelho real. Consulte o manual da revisão antes de intervir.','Illustrative simulation. Opening, fasteners and modules may differ. Check the exact service manual.','Simulation indicative. Vérifiez le manuel de la révision avant intervention.'):
     s('Sequência didática simplificada. Confira a revisão e as instruções oficiais.','Simplified sequence. Check revision and official instructions.','Séquence simplifiée. Vérifiez la révision et les instructions officielles.'),
     ' ',h('a',{href:source,target:'_blank',rel:'noopener noreferrer'},s('Fabricante ↗','Manufacturer ↗','Fabricant ↗'))),
-    h('div',{class:'guideLayout'},h('section',null,canvas,
+    h('div',{class:'guideLayout'},h('section',null,canvas,layers(full.map(id=>[id,names[id]]),levels,paint),helpButton(m),
       h('div',{class:'rowline'},family&&h('label',null,s('Separação','Spread','Écart'),slider),button(s('Centralizar','Center','Centrer'),()=>view?.fit()),save)),
       h('section',null,reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
     h('div',{class:'rowline'},button(s('Explorar e praticar','Explore and practice','Explorer et pratiquer'),()=>{dialog.close();if(family)inspectSeries(m);else studies(study);}),
@@ -107,8 +109,8 @@ export function deviceGuide(m,follow=true,initial=null){
     draw();
   }
   function paint(){
-    if(family)view?.guide(slider.value/100,state.removed,state.target,state.reverse,follow);
-    else view?.update(state.target??(study===0?12:0),0,false,state.count,state.reverse,state.done);
+    if(family)view?.guide(slider.value/100,state.removed,state.target,state.reverse,follow,levels);
+    else view?.update(state.target??(study===0?12:0),0,false,state.count,state.reverse,state.done,levels);
   }
   function draw(){
     const {progress,reverse,target,done}=state;

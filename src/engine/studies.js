@@ -146,7 +146,7 @@ export function studyScene(canvas,pi,pick){
   return {
     snapshot(){draw();return canvas;},
     fit,
-    update(selected,amount,solo,step=null,reverse=false,done=false){
+    update(selected,amount,solo,step=null,reverse=false,done=false,levels={}){
       const order=sequence(pi);
       const removed=new Set(order.slice(0,step??0));
       const training=step!==null;
@@ -168,7 +168,7 @@ export function studyScene(canvas,pi,pick){
         const level=pi?[0,1,1,1,1.6,1,1,-1,3.4,1.3,2.1,1,0,1.4][id]:
           [0,2.6,1,1,.6,-.5,1.4,.7,1,1.55,.6,.6,.7,.7,1.4,1.6,1,.85,.4,.4,.5,.5,.2,.8,.85][id];
         const lift=!pi&&id===1&&removed.has(5)?1.6:0;
-        const target=new T.Vector3(x,y+(solo?0:training?lift:level*amount),z);
+        const target=new T.Vector3(x,y+(solo?0:training?lift+((levels[group]??100)-100)*.03:level*amount),z);
         if(captive&&removed.has(5))target.y-=.12;
         if(out&&!solo){
           if(pi&&id===7)target.x-=12;

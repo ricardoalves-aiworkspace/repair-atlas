@@ -1,3 +1,4 @@
+import {helpButton} from './assistantPanel.js';
 import {savedCopy,downloadButton} from './offline.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
@@ -88,7 +89,7 @@ export async function openGuide(model,id){
  const supplies=h('details',{class:'supplies'},h('summary',null,s('Ferramentas e peças','Tools and parts','Outils et pièces')),
    [guide.tools,guide.parts].map((items,i)=>h('section',null,h('h4',null,i?s('Peças','Parts','Pièces'):s('Ferramentas','Tools','Outils')),
      items?.length?items.map(item=>h('label',null,h('input',{type:'checkbox'}),' ',item.quantity||1,' × ',item.text,' ',item.notes||'')):s('Confira no original','See source','Voir la source'))));
- clear(root,h('h3',null,guide.title),supplies,downloadButton(guide,!!copy,dialog),h('small',null,guide.author.username,' · ',original,' · ',link('https://creativecommons.org/licenses/by-nc-sa/3.0/','CC BY-NC-SA 3.0')),
+ clear(root,h('h3',null,guide.title),helpButton(model),supplies,downloadButton(guide,!!copy,dialog),h('small',null,guide.author.username,' · ',original,' · ',link('https://creativecommons.org/licenses/by-nc-sa/3.0/','CC BY-NC-SA 3.0')),
    h('p',null,s('Confira a revisão e os avisos no original. O 3D acompanha a peça quando identificada.','Verify revision and warnings in the original. 3D follows identified parts.','Vérifiez la révision et les consignes sur la source. La 3D suit les pièces identifiées.')),intro,
    h('div',{class:'photoNav'},prev,select,next),page);
  function draw(i){

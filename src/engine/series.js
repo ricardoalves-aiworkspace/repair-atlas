@@ -179,12 +179,12 @@ export function seriesScene(canvas,item){
   return {
     snapshot(){draw();return canvas;},
     fit:()=>{manual=true;resize();},
-    guide(spread,removed,target,reverse,follow=true){
+    guide(spread,removed,target,reverse,follow=true,levels={}){
       cancelAnimationFrame(frame);
       const start=performance.now();
       const moves=groups.map((g,i)=>{
         const out=removed.includes(i),ghost=out&&target===i&&reverse;
-        const height=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread;
+        const height=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread*(levels[i]??100)/100;
         const initial=g.visible?g.position.y:height+4;
         const end=ghost?height+1:out?height+5:height;
         const show=!out||ghost;
@@ -206,7 +206,7 @@ export function seriesScene(canvas,item){
         const bounds=new T.Box3().setFromObject(focus);
         if(!bounds.isEmpty()){
           const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
-          const level=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread;
+          const level=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread*(levels[target]??100)/100;
           center.y+=level-focus.position.y+(reverse?1:0);
           const from=orbit.target.clone(),offset=camera.position.clone().sub(from);
           const distance=Math.max(10,2.1*Math.max(size.x/camera.aspect,size.z,size.y));
@@ -222,7 +222,7 @@ export function seriesScene(canvas,item){
       arrow(null);
       if(groups[target]){
         const center=new T.Box3().setFromObject(groups[target]).getCenter(new T.Vector3());
-        center.y+=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread-groups[target].position.y;
+        center.y+=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread*(levels[target]??100)/100-groups[target].position.y;
         moves.push(k=>arrow(center,new T.Vector3(0,1,0),1.6,reverse,k));
       }
       function tick(now){
