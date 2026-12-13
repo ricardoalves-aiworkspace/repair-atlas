@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {devices} from '../src/core/directory.js';
-import {findDevices,guideKey,guideOrder,guideState,advanceGuide,prepareAssembly} from '../src/core/deviceGuides.js';
+import {goalOrder,findDevices,guideKey,guideOrder,guideState,advanceGuide,prepareAssembly} from '../src/core/deviceGuides.js';
 import {Sim} from '../src/core/sim.js';
 import {Procedure} from '../src/core/guide.js';
 import {ITEMS} from '../src/data/items.js';
@@ -57,5 +57,23 @@ test('direct assembly starts dismantled and can be undone',()=>{
     assert.ok(sim.isFullyTornDown());
     sim.undo();
     assert.deepEqual(sim.state,original);
+  }
+});
+
+test('each illustrated goal stops at the chosen layer and returns only removed parts',()=>{
+  for(const m of devices.filter(m=>!m.id)){
+    const full=guideOrder(m);
+    full.forEach((id,i)=>{
+      const route=goalOrder(full,id);
+      assert.deepEqual(route,full.slice(0,i+1));
+      assert.deepEqual(goalOrder(full,id,i+2),full);
+      let state=guideState(route,{count:i});
+      state=advanceGuide(route,state);
+      assert.equal(state.done,true);
+      state=guideState(route,{count:state.count,reverse:true});
+      assert.equal(state.target,id);
+      for(let j=0;j<=i;j++)state=advanceGuide(route,state);
+      assert.deepEqual(state.removed,[]);
+    });
   }
 });

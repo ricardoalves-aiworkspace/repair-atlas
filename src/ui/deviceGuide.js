@@ -3,7 +3,7 @@ import {modal} from './workshop.js';
 import {say as s} from '../core/training.js';
 import {extras} from '../core/directory.js';
 import {studyParts} from '../core/disassembly.js';
-import {guideKey,guideOrder,guideState,advanceGuide} from '../core/deviceGuides.js';
+import {goalOrder,guideKey,guideOrder,guideState,advanceGuide} from '../core/deviceGuides.js';
 import {seriesScene} from '../engine/series.js';
 import {studyScene} from '../engine/studies.js';
 import {studies} from './studies.js';
@@ -46,19 +46,26 @@ function instruction(m,id,reverse){
   return {verb,hint};
 }
 export function deviceGuide(m){
-  const study=extras.indexOf(m),family=study<0,names=labels(m),order=guideOrder(m);
+  const study=extras.indexOf(m),family=study<0,names=labels(m),full=guideOrder(m),saved=guideProgress(m);
+  let order=goalOrder(full,saved?.goal,saved?.count);
   const root=modal(family?title(m):m.name),dialog=root.closest('dialog');
   dialog.classList.add('deviceGuide');
   const canvas=h('canvas',{class:'practice3d','aria-label':m.name});
   const panel=h('section',{class:'guidePanel'}),steps=h('ol',{class:'guideSteps'}),save=h('small',{role:'status'});
   const slider=h('input',{type:'range',min:0,max:100,value:42,oninput:()=>paint()});
-  let state=guideState(order,guideProgress(m)),view;
+  let state=guideState(order,saved),view;
   const direction=[s('Desmontar','Disassemble','Démonter'),s('Montar','Reassemble','Remonter')];
   const tabs=direction.map((name,i)=>button(name,()=>{
     if(state.reverse===!!i)return;
     const count=i&&state.count===0?order.length:state.count;
     change(guideState(order,{count,reverse:!!i}));
   }));
+  const picker=h('select',{style:'max-width:100%;width:100%',onchange:()=>{
+    order=goalOrder(full,full[Number(picker.value)],state.count);
+    change(guideState(order,{count:state.count,reverse:false}));
+  }},h('option',{value:'-1'},s('Desmontagem completa','Full teardown','Démontage complet')),
+    full.slice(0,-1).map((id,i)=>h('option',{value:String(i)},names[id]+' · '+(i+1)+'/'+full.length)));
+  const goalBox=h('label',null,s('Até qual peça desmontar?','Stop at which part?','Démonter jusqu’à quelle pièce ?'),picker);
   const source=family?m.url:study===0?'https://www.raspberrypi.com/products/raspberry-pi-5-case/':'https://guides.frame.work/Guide/Mainboard+Replacement+for+Framework+Laptop+13/79';
   root.append(h('div',{class:'guideScope'},h('b',null,family?familyLabel():studyLabel()),' · ',
     family?s('Simulação ilustrativa. Abertura, fixadores e módulos podem diferir do aparelho real. Consulte o manual da revisão antes de intervir.','Illustrative simulation. Opening, fasteners and modules may differ. Check the exact service manual.','Simulation indicative. Vérifiez le manuel de la révision avant intervention.'):
@@ -66,7 +73,7 @@ export function deviceGuide(m){
     ' ',h('a',{href:source,target:'_blank',rel:'noopener noreferrer'},s('Fabricante ↗','Manufacturer ↗','Fabricant ↗'))),
     h('div',{class:'guideLayout'},h('section',null,canvas,
       h('div',{class:'rowline'},family&&h('label',null,s('Separação','Spread','Écart'),slider),button(s('Centralizar','Center','Centrer'),()=>view?.fit()),save)),
-      h('section',null,h('div',{class:'rowline'},tabs),panel,steps)),
+      h('section',null,goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
     h('div',{class:'rowline'},button(s('Explorar e praticar','Explore and practice','Explorer et pratiquer'),()=>{dialog.close();if(family)inspectSeries(m);else studies(study);}),
     button(s('Reiniciar guia','Restart guide','Recommencer'),()=>{
       if(confirm(s('Voltar ao aparelho montado?','Reset to assembled?','Revenir à l’appareil assemblé ?')))change(guideState(order));
@@ -76,7 +83,7 @@ export function deviceGuide(m){
   dialog.addEventListener('close',()=>view?.close());
   function change(next){
     state=next;
-    try{localStorage.setItem(guideKey(m),JSON.stringify({count:state.count,reverse:state.reverse,time:Date.now()}));save.textContent=s('Salvo localmente','Saved locally','Enregistré ici');}
+    try{localStorage.setItem(guideKey(m),JSON.stringify({goal:order.at(-1),count:state.count,reverse:state.reverse,time:Date.now()}));save.textContent=s('Salvo localmente','Saved locally','Enregistré ici');}
     catch{save.textContent=s('Sem salvamento local','Not saved','Non enregistré');}
     draw();
   }
@@ -86,12 +93,16 @@ export function deviceGuide(m){
   }
   function draw(){
     const {progress,reverse,target,done}=state;
+    const partial=order.length<full.length;
+    picker.value=String(partial?order.length-1:-1);
+    goalBox.hidden=reverse;
+    Array.from(picker.options).forEach((opt,i)=>opt.disabled=i>0&&i<state.count);
     tabs.forEach((b,i)=>{b.classList.toggle('primary',reverse===!!i);b.setAttribute('aria-pressed',String(reverse===!!i));});
     const {verb,hint}=instruction(m,target,reverse);
     const back=button(s('Voltar uma etapa','Back one step','Étape précédente'),()=>change(guideState(order,{count:state.count+(reverse?1:-1),reverse})));
     back.disabled=!progress;
     clear(panel,h('progress',{max:order.length,value:progress}),h('small',null,progress,' / ',order.length,' · ',s('Concluídas','Completed','Terminées')),
-      h('h3',{'aria-live':'polite'},done?(reverse?s('Montagem concluída','Reassembly complete','Remontage terminé'):s('Desmontagem concluída','Disassembly complete','Démontage terminé')):verb+' · '+names[target]),
+      h('h3',{'aria-live':'polite'},done?(reverse?s('Montagem concluída','Reassembly complete','Remontage terminé'):partial?s('Peça retirada','Part removed','Pièce retirée')+' · '+names[order.at(-1)]:s('Desmontagem concluída','Disassembly complete','Démontage terminé')):verb+' · '+names[target]),
       !progress&&h('p',null,s('Comece com o aparelho desligado e sem cabos externos.','Power off and unplug external cables first.','Éteignez et débranchez les câbles externes.')),
       h('p',null,done?(reverse?s('Verifique se não sobraram peças ou cabos soltos antes do teste.','Check for leftover parts and loose cables before testing.','Vérifiez pièces et câbles avant le test.'):s('Agora siga a ordem de retorno.','Now follow the return sequence.','Suivez maintenant le remontage.')):hint),
       h('div',{class:'rowline'},done?button(direction[reverse?0:1],()=>tabs[reverse?0:1].click(),true):button(verb+' →',()=>change(advanceGuide(order,state)),true),back));

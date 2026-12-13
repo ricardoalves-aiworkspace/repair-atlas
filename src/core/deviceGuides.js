@@ -47,3 +47,10 @@ export function prepareAssembly(sim){
   sim.commit({type:'prepareAssembly'},()=>{sim.state=copy.state;});
   return true;
 }
+
+// Simplified scenes represent a fixed stack, so only stop at a layer that
+// hasn't already been passed. Never silently reinstall removed modules.
+export function goalOrder(full,goal,count=0){
+  const end=full.indexOf(goal)+1;
+  return end && end>=count ? full.slice(0,end) : full;
+}

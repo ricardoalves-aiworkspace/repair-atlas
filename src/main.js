@@ -209,8 +209,8 @@ function onSimChange(ev) {
 // ---------- procedures ----------
 function startProc(kind, spec, title) {
   tour(-1);
-  if(kind==='teardown'||kind==='reassemble'){
-    try{localStorage.setItem(guideKey(app.model)+':'+app.sim.state.variant,kind);}catch{}
+  if(['teardown','reassemble','guided'].includes(kind)){
+    try{localStorage.setItem(guideKey(app.model)+':'+app.sim.state.variant,kind==='guided'?'goal:'+spec.remove[0]:kind);}catch{}
   }
   if (app.scene.layer !== 'normal') showLayer('normal');
   if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
@@ -687,13 +687,23 @@ function assembleDirect(){
   if(!prepareAssembly(app.sim)){toast(t('home.error'),'warn');return;}
   startReassembly();
 }
+function goalPicker(sim,current,choose){
+  const label=say('Até qual peça desmontar?','Stop at which part?','Démonter jusqu’à quelle pièce ?');
+  const options=sim.model.parts.filter(p=>sim.exists(p.id)&&sim.isRemovable(p.id)&&
+    !['screw','connector','latch'].includes(p.kind)&&(!sim.isOut(p.id)||current===p.id));
+  return h('select',{'aria-label':label,title:label,style:'max-width:min(240px,75vw)',onchange:e=>choose(e.target.value)},
+    h('option',{value:''},current?t('mode.teardown'):label),
+    options.map(p=>h('option',{value:p.id,selected:current===p.id},tl(p.name))));
+}
 function renderStepbar() {
   const el = $('stepbar');
   if (!app.proc || !modeled()) { el.hidden = true; clear(el); return; }
   const cur = app.proc.current(); const prog = cur.done ? null : app.proc.progress();
   el.hidden = false;
+  const goal=!app.auto&&['guided','teardown'].includes(app.procKind)&&goalPicker(app.sim,
+    app.procKind==='guided'?app.proc.spec.remove[0]:'',id=>id?startGuided(id):startTeardown());
   if (cur.done) {
-    const more = [];
+    const more = [goal];
     if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
     clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
     return;
@@ -702,9 +712,9 @@ function renderStepbar() {
     h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
-      btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
+      goal,btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
-      app.procKind==='teardown'&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
+      ['teardown','guided'].includes(app.procKind)&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
       btn(t('proc.stop'), () => stopProc())));
 }
 
@@ -945,6 +955,16 @@ function renderAll() {
 }
 
 let brand = '', query = '', onlyFavorites=false;
+function savedGoal(sim,key){
+  try{
+    const value=localStorage.getItem(key);
+    if(value?.startsWith('goal:')){
+      const id=value.slice(5);
+      if(sim.part(id)&&sim.exists(id)&&sim.isRemovable(id))return id;
+    }
+  }catch{}
+  return '';
+}
 function textProcedure(model,variant){
   const root=modal(model.manufacturer+' '+model.name);
   const sim=new Sim(model,ITEMS),record=readProgress(model,ITEMS);
@@ -952,20 +972,20 @@ function textProcedure(model,variant){
   else if(variant)sim.reset(variant.id);
   const ids=model.parts.filter(p=>sim.isRemovable(p.id)).map(p=>p.id);
   const key=guideKey(model)+':'+sim.state.variant;
-  let reverse=sim.isFullyTornDown();
+  let goal=savedGoal(sim,key),reverse=sim.isFullyTornDown();
   try{reverse=reverse||(!sim.isFullyAssembled()&&localStorage.getItem(key)==='reassemble');}catch{}
   function draw(){
-    const procedure=new Procedure(sim,reverse?{assemble:true,boot:true}:{remove:ids});
+    const procedure=new Procedure(sim,reverse?{assemble:true,boot:true}:{remove:goal?[goal]:ids});
     const {done,step}=procedure.current();
-    const label=done?t(reverse?'proc.done.reassemble':'proc.done.teardown'):
+    const label=done?t(reverse?'proc.done.reassemble':goal?'proc.done.guided':'proc.done.teardown'):
       step.kind==='blocked'?t('home.error'):stepText(step,sim);
     const persistText=()=>{
       saveProgress(sim,record?.challenge||{hint:false,errors:0,best:{}},ids.filter(id=>sim.exists(id)));
-      try{localStorage.setItem(key,reverse?'reassemble':'teardown');}catch{}
+      try{localStorage.setItem(key,reverse?'reassemble':goal?'goal:'+goal:'teardown');}catch{}
       draw();
     };
     clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
-      h('h3',null,label),h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
+      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
         if(!reverse&&sim.isFullyAssembled()&&!prepareAssembly(sim))return;
@@ -980,7 +1000,11 @@ function openProcedure(){
   let reverse=false;
   try{reverse=localStorage.getItem(guideKey(app.model)+':'+app.sim.state.variant)==='reassemble';}catch{}
   if(app.sim.isFullyTornDown()||(reverse&&!app.sim.isFullyAssembled()))startReassembly();
-  else startTeardown();
+  else {
+    const goal=savedGoal(app.sim,guideKey(app.model)+':'+app.sim.state.variant);
+    if(goal)startGuided(goal);
+    else startTeardown();
+  }
 }
 function trainingMenu(){
   const training=campus(playSound);
