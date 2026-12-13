@@ -1266,6 +1266,7 @@ async function init() {
   });
   onLang(() => document.body.classList.contains('home') ? showCatalog() : renderAll());
   showCatalog();
+  if(location.hash==="#l3250-ajuda")openEpson(true);
   document.body.classList.add('ready');
 }
 

@@ -62,7 +62,7 @@ export function matchesEpson(query) {
   return !q || ['epsonecotankl3250','impressoraepsonl3250','multifuncional','impressoral3250'].some(term=>term.includes(q)) || /l3250(?![0-9])/.test(q);
 }
 
-export function openEpson(){
+export function openEpson(diagnose=false){
   const body=h('div');
   const dialog=h('dialog',{class:'epsonGuide',lang:'pt-BR','aria-label':'Manual Epson EcoTank L3250',onclose:()=>dialog.remove()},
     h('header',null,h('strong',null,'Epson EcoTank L3250'),h('button',{class:'btn',onclick:()=>dialog.close()},'Fechar')),body,
@@ -72,17 +72,30 @@ export function openEpson(){
   try { saved=JSON.parse(localStorage.getItem(key))||{}; } catch {}
   function menu(){
     clear(body,h('h2',null,'O que você quer fazer?'),h('p',null,'Guia de uso e manutenção • Português'),
+      h('button',{class:'btn primary',onclick:()=>help('start')},'Não consigo imprimir →'),
       tasks.map(([title,desc,steps],i)=>{
         const count=steps.filter((_,j)=>saved[i+'-'+j]).length;
         return h('button',{class:'choice',onclick:()=>show(i)},h('b',null,title,' →'),h('span',null,desc),count&&h('small',null,count,' de ',steps.length,' etapas')||null);
       }));
     dialog.scrollTop=0;
   }
-  function show(i){
+  function help(id,history=[]){
+    const [title,description,answers,task]=printHelp[id];
+    const heading=h('h2',{tabIndex:-1},title);
+    clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,
+      h('p',{style:'font-size:16px;line-height:1.6'},description),
+      task!=null&&h('button',{class:'btn primary',onclick:()=>show(task,()=>help(id,history))},'Abrir guia · ',tasks[task][0]),
+      answers.map(([label,next])=>h('button',{class:'choice',onclick:()=>help(next,[...history,id])},label)),
+      history.length>0&&h('button',{class:'btn',onclick:()=>help(history.at(-1),history.slice(0,-1))},'← Voltar'),
+      id!=='start'&&h('button',{class:'btn',onclick:()=>help('start')},'Recomeçar'));
+    heading.focus();
+    dialog.scrollTop=0;
+  }
+  function show(i,returnToHelp){
     const [title,desc,steps]=tasks[i];
     const status=h('p',{role:'status'});
     const bar=h('progress',{max:steps.length,'aria-label':'Etapas marcadas'});
-    const back=h('button',{class:'btn',onclick:()=>{menu();body.querySelectorAll('button')[i].focus();}},'← Todas as tarefas');
+    const back=h('button',{class:'btn',onclick:returnToHelp||(()=>{menu();body.querySelectorAll('.choice')[i].focus();})},returnToHelp?'← Voltar ao diagnóstico':'← Todas as tarefas');
     function update(){
       bar.value=steps.filter((_,j)=>saved[i+'-'+j]).length;
       status.textContent=bar.value+' de '+steps.length+' etapas marcadas';
@@ -92,7 +105,7 @@ export function openEpson(){
       steps.map((step,j)=>{
         const id=i+'-'+j;
         return h('label',null,h('input',{type:'checkbox',checked:!!saved[id],onchange:e=>{saved[id]=e.target.checked;update();}}),h('span',null,h('b',null,j+1,'. '),step));
-      }),h('button',{class:'btn',onclick:()=>{steps.forEach((_,j)=>delete saved[i+'-'+j]);show(i);}},'Desmarcar etapas'));
+      }),h('button',{class:'btn',onclick:()=>{steps.forEach((_,j)=>delete saved[i+'-'+j]);show(i,returnToHelp);}},'Desmarcar etapas'));
     update();
     back.focus();
     dialog.scrollTop=0;
@@ -100,4 +113,47 @@ export function openEpson(){
   menu();
   document.body.append(dialog);
   dialog.showModal();
+  if(diagnose===true)help("start");
 }
+
+// Each answer points to another question. Optional fourth field opens a manual task.
+export const printHelp = {
+  start:['Não consigo imprimir','Olhe o painel da L3250. Se acabou de ligar, espere a impressora terminar de iniciar. O que você vê?',[
+    ['Está ligada, sem aviso de erro','copy'],['Nenhuma luz acende','power'],['Luz do papel acesa ou piscando','paper'],['Luz da tinta ou várias luzes piscando','alerts']]],
+  power:['A impressora liga?','Com as mãos secas, confira se o cabo está bem encaixado nas duas pontas. Teste uma tomada que funciona e aperte Ligar uma vez. Se houver cheiro de queimado ou cabo danificado, interrompa o uso.',[
+    ['Ligou sem erros','copy'],['Apareceu um aviso','start'],['Continua apagada ou há dano','service']]],
+  paper:['Como está a luz do papel?','Procure o símbolo de uma folha. Se a luz da gota também piscar, escolha a última opção.',[
+    ['Fica acesa','feed'],['Pisca sozinha','jam'],['A gota também pisca','alerts']]],
+  feed:['Recoloque o papel','Retire as folhas da entrada traseira. Coloque algumas folhas A4 lisas no centro e encoste as guias sem apertar. Aperte uma vez o botão de cópia em preto e branco. Aguarde a fila anterior terminar.',[
+    ['O aviso sumiu','copy'],['Agora pisca','jam'],['Ainda não puxa papel','service']]],
+  jam:['Pode haver papel preso','Cancele a impressão. Abra o passo a passo abaixo antes de mexer no interior. Não force o papel nem pressione botões com a mão dentro da impressora.',[
+    ['Retirei o papel e o aviso sumiu','copy'],['Não consegui retirar ou o erro voltou','service']],6],
+  alerts:['Confira o aviso de erro','Se a gota e o papel piscam juntos ou alternadamente, pode haver um aviso das almofadas de tinta. Não zere o contador. Se só a gota acender na primeira instalação, confira se a carga inicial terminou. Consulte a mensagem no Epson Smart Panel.',[
+    ['O aviso sumiu','copy'],['O aviso continua','service']],7],
+  copy:['Vamos testar uma cópia?','Sem usar o celular ou computador, coloque papel A4 atrás. Ponha um documento com texto virado para baixo no vidro, feche a tampa e aperte uma vez Cópia em preto e branco. Como saiu a folha?',[
+    ['A cópia saiu boa','device'],['Saiu em branco ou com falhas','ink'],['Não puxou papel','feed'],['Apareceu uma luz de erro','start'],['Nada aconteceu','service']]],
+  ink:['Confira a tinta e os jatos','Veja se o texto estava virado para o vidro e se a tinta está acima da linha inferior. Se estiver baixa, reponha antes de testar. Com tinta suficiente, abra o teste de jatos abaixo. Evite limpezas seguidas.',[
+    ['Preciso repor tinta','refill'],['Agora a cópia está boa','device'],['Segui o guia e continua falhando','service']],5],
+  refill:['Reponha a tinta','Use o guia abaixo para identificar cada cor. Feche os tanques antes de testar novamente.',[['Já abasteci','copy']],4],
+  device:['De onde você quer imprimir?','A cópia funcionou. Agora vamos testar o caminho entre o aparelho e a impressora.',[
+    ['Celular ou tablet','phone'],['Computador pelo Wi-Fi','wifi'],['Computador por cabo USB','usb']]],
+  phone:['O celular encontra a L3250?','Conecte o celular ao Wi-Fi da casa, na mesma rede da impressora. Abra o Epson Smart Panel, permita acesso à rede local e toque em + se precisar adicionar a L3250. Tente imprimir uma foto pelo aplicativo.',[
+    ['A foto imprimiu','file'],['Não encontra a impressora','network'],['Encontra, mas não imprime','retry']]],
+  wifi:['Confira a rede do computador','Confirme que o computador e a L3250 estão na mesma rede doméstica. Evite a rede de visitantes. A luz Wi-Fi da impressora está acesa e fixa?',[
+    ['Sim','queue'],['Não ou não sei','network']]],
+  network:['Reconecte a L3250','Se mudou o roteador ou a senha, configure a impressora novamente pelo Epson Smart Panel na rede de 2,4 GHz. Use o guia abaixo. Depois, tente imprimir uma página.',[
+    ['Imprimiu','done'],['O computador encontra, mas não imprime','queue'],['Ainda não imprime','retry']],1],
+  usb:['Confira o cabo USB','Encaixe o cabo diretamente no computador, sem adaptador múltiplo. Experimente outra porta USB. No menu Imprimir, selecione a L3250 conectada por USB.',[
+    ['Imprimiu','done'],['Ainda não imprime','queue']]],
+  queue:['Confira a fila de impressão','No Windows, abra Configurações → Impressoras e scanners → Epson L3250 → Abrir fila. No Mac, abra Ajustes do Sistema → Impressoras e Scanners → L3250 → Fila. Retome se estiver pausada e cancele apenas os seus trabalhos travados. Tente imprimir uma página de texto.',[
+    ['A página saiu','file'],['A L3250 não aparece','driver'],['A página não saiu','retry']]],
+  driver:['Instale a impressora','Procure a EcoTank L3250 no suporte oficial da Epson. Instale o software do seu sistema e selecione Wi-Fi ou USB conforme a conexão usada. Teste uma página.',[
+    ['Imprimiu','done'],['Ainda não imprime','service']]],
+  retry:['Reinicie e teste uma vez','Se não há carga de tinta ou limpeza em andamento, desligue pelo botão e espere a luz apagar. Ligue novamente. Reabra o aplicativo, selecione a L3250 e tente imprimir só uma página.',[
+    ['Imprimiu','done'],['No computador, preciso instalar a L3250','driver'],['Continua sem imprimir','service']]],
+  file:['Teste o documento original','O teste funcionou. Abra o arquivo original, confirme na prévia se há conteúdo e escolha Epson L3250 em vez de Salvar como PDF. Imprima apenas a primeira página. Se só esse arquivo falhar, abra uma cópia em PDF em outro aplicativo.',[
+    ['Funcionou','done'],['Só esse arquivo falha','document'],['Nenhum arquivo imprime agora','retry']]],
+  document:['O problema parece estar no arquivo','Peça outra cópia do documento e confirme se ele permite impressão. Como o teste funcionou, evite gastar tinta com limpeza do cabeçote.',[]],
+  done:['Impressão confirmada','Antes de enviar o restante, confira se não há cópias repetidas aguardando na fila.',[]],
+  service:['Vamos pedir ajuda','Anote quais luzes estão acesas ou piscando, se a cópia funcionou e a mensagem de erro. Mostre essas informações ao suporte da Epson. Não envie senhas nem abra a carcaça.',[]]
+};
