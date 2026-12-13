@@ -10,6 +10,10 @@ funciona sem internet depois da primeira visita).
 
 ## Assistência 3D em família
 
+A assistência ocupa a tela toda. Em **Usar aparelho**, pressione **Ligar** ou toque na tecla de energia no próprio modelo. **Localizar botão** aproxima a câmera. Teste as cores da tela, o cabo de alimentação e a reinicialização. Use **Desmontar e montar** para entrar no guia de peças. A bancada de uso representa o aparelho montado e é independente da desmontagem. A carcaça, a posição das teclas e os acessórios são ilustrativos por categoria. Confira os controles da sua revisão antes de agir no equipamento real.
+
+Na [Epson L3250](https://ricardoalves-aiworkspace.github.io/repair-atlas/#l3250-3d), use **Ampliar painel** e toque no botão de energia. Para praticar, escolha **Simular interrupção**, toque em **Cópia colorida** e depois em **Cancelar**. Desative a falha para repetir a cópia virtual completa. A interrupção é um exercício. Ela não identifica nem corrige a causa de um erro na impressora real. Todos os comandos operam apenas a simulação.
+
 No catálogo, escolha **Assistência 3D** no cartão do aparelho. Gire o modelo e toque numa peça para apontá-la. Quando ela tiver uma etapa própria, use **Ver retirada** ou **Ver remontagem**. Os modelos por família são ilustrativos. Confira a revisão real e o manual do fabricante antes de intervir. A simulação tem seu próprio progresso temporário.
 
 Para orientar outra pessoa, abra **Assistência familiar → Criar link de assistência**. Envie o link em privado e mantenha a aba aberta. A outra pessoa tem cinco minutos para aceitar. Ambas podem indicar peças e mudar a etapa. O ângulo da câmera é individual. Na Epson L3250, a sessão acompanha as perguntas do diagnóstico e os pontos do modelo, como o painel e a tampa. As marcações das listas do manual ficam no navegador local.

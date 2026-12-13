@@ -1,3 +1,4 @@
+import {validHardware} from '../core/hardware.js';
 import {familyTools} from './familyTools.js';
 import {printer3D} from './epson3d.js';
 import {familyLink} from './familyLink.js';
@@ -69,7 +70,7 @@ export function matchesEpson(query) {
 
 export function openEpson(diagnose=false,offer,expand=false){
   const body=h('div');
-  const dialog=h('dialog',{class:'epsonGuide',lang:'pt-BR','aria-label':'Manual Epson EcoTank L3250',onclose:()=>dialog.remove()},
+  const dialog=h('dialog',{class:'epsonGuide hwDialog',lang:'pt-BR','aria-label':'Manual Epson EcoTank L3250',onclose:()=>dialog.remove()},
     h('header',null,h('strong',null,'Epson EcoTank L3250'),h('button',{class:'btn',onclick:()=>dialog.close()},'Fechar')),body,
     h('a',{href:'https://files.support.epson.com/docid/cpd6/cpd60187.pdf',target:'_blank',rel:'noopener'},'Manual oficial da Epson · PDF ↗'));
   let current='start',path=[];
@@ -80,23 +81,26 @@ export function openEpson(diagnose=false,offer,expand=false){
   const link=familyLink(dialog,'l3250-3d',offer,value=>{
     if(!Array.isArray(value)||typeof value[0]!=='string'||!Object.hasOwn(printHelp,value[0]))return false;
     const [id,i,open]=value;
-    if(i!=null&&(!Number.isInteger(i)||i<0||i>11||typeof open!=='boolean'))return false;
+    if(i!=null&&(!Number.isInteger(i)||i<0||i>13||!validHardware(open)))return false;
+    if(open!=null&&!validHardware(open))return false;
     if(id!==current||!body.querySelector('.epShare'))help(id,[...path,current],false);
-    if(i!=null){printer.panel.open=true;printer.update(id,i,open);}
+    printer.update(id,i,open);
   });
   const tools=familyTools(dialog,link,printer.snapshot,()=>{
     const step=body.querySelector('h2');
-    return [step?.textContent,step?.nextElementSibling?.textContent,printer.panel.open&&printer.panel.querySelector('[role=status]')?.textContent,
+    return [step?.textContent,body.querySelector('p')?.textContent,printer.panel.querySelector('[role=status]')?.textContent,
       ...Array.from(body.querySelectorAll('label,.choice'),b=>b.innerText)].filter(Boolean).join('. ');
   });
-  dialog.querySelector('header').after(link.panel,tools,printer.panel);
-  printer.panel.open=expand;
+  const rail=h('aside',{class:'hwRail'},link.panel,tools,printer.options,body,dialog.querySelector('a'));
+  const stage=h('section',{class:'hwStage'},h('small',null,'EPSON L3250 · SIMULAÇÃO 3D'),printer.panel);
+  dialog.append(h('div',{class:'hwLayout'},stage,rail));
+  dialog.querySelector('header').firstChild.textContent='Epson EcoTank L3250 · Assistência 3D';
   const key='atlas.l3250.steps.v1';
   let saved={};
   try { saved=JSON.parse(localStorage.getItem(key))||{}; } catch {}
   function menu(){
-    printer.panel.hidden=true;
-    link.panel.hidden=!link.active();
+    printer.panel.hidden=false;
+    link.panel.hidden=false;
     clear(body,h('h2',null,'O que você quer fazer?'),h('p',null,'Guia de uso e manutenção • Português'),
       h('button',{class:'btn primary',onclick:()=>help('start')},'Não consigo imprimir →'),
       h('button',{class:'choice epEntry',onclick:()=>help('stopped')},'Imprime poucas linhas e para →'),
@@ -104,23 +108,23 @@ export function openEpson(diagnose=false,offer,expand=false){
         const count=steps.filter((_,j)=>saved[i+'-'+j]).length;
         return h('button',{class:'choice',onclick:()=>show(i)},h('b',null,title,' →'),h('span',null,desc),count&&h('small',null,count,' de ',steps.length,' etapas')||null);
       }));
-    dialog.scrollTop=0;
+    rail.scrollTop=0;
   }
   function help(id,history=[],publish=true){
     current=id;path=history.slice(-100);
     link.panel.hidden=printer.panel.hidden=false;
     printer.update(id);
-    if(publish)link.publish([id]);
+    if(publish)link.publish([id,null,printer.state()]);
     const [title,description,answers,task]=printHelp[id];
     const heading=h('h2',{tabIndex:-1},title);
-    clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,visual(id),
+    clear(body,h('button',{class:'btn',onclick:menu},'← Manual da L3250'),heading,!['power','radio','network','copy','colour','clean','ready','jets','stopped','start','paper','alerts','pads'].includes(id)&&visual(id),
       h('p',{style:'font-size:16px;line-height:1.6'},description),
       task!=null&&h('button',{class:'btn primary',onclick:()=>show(task,()=>help(id,history))},'Abrir guia · ',tasks[task][0]),
       answers.map(([label,next],index)=>h('button',{class:'choice',onclick:()=>help(next,[...history,id])},id==='patterns'&&h('img',{class:'epPattern',alt:'',src:figures[['clear','gaps','blank'][index]][1]}),label)),
       history.length>0&&h('button',{class:'btn',onclick:()=>help(history.at(-1),history.slice(0,-1))},'← Voltar'),
       id!=='start'&&h('button',{class:'btn',onclick:()=>help('start')},'Recomeçar'),shareStep(id));
-    heading.focus();
-    dialog.scrollTop=0;
+    heading.focus({preventScroll:true});
+    rail.scrollTop=history.length?body.offsetTop-rail.offsetTop:0;
   }
   function show(i,returnToHelp){
     const [title,desc,steps]=tasks[i];
@@ -139,11 +143,12 @@ export function openEpson(diagnose=false,offer,expand=false){
       }),h('button',{class:'btn',onclick:()=>{steps.forEach((_,j)=>delete saved[i+'-'+j]);show(i,returnToHelp);}},'Desmarcar etapas'));
     update();
     back.focus();
-    dialog.scrollTop=0;
+    rail.scrollTop=0;
   }
   menu();
   document.body.append(dialog);
   dialog.showModal();
+  printer.update('start');printer.start();
   if(typeof diagnose==='string'&&Object.hasOwn(printHelp,diagnose))help(diagnose);
   else if(diagnose===true)help("start");
 }

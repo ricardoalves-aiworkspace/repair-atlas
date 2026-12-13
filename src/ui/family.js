@@ -1,3 +1,5 @@
+import {hardware} from './hardware.js';
+import {validHardware} from '../core/hardware.js';
 import {familyTools} from './familyTools.js';
 import {symptomGuide} from './symptomGuide.js';
 import {openGuide} from './photoGuide.js';
@@ -23,7 +25,7 @@ export function openInvite(hash,describe){
 export async function assist3D(model,describe,variant,offer){
   const root=modal(model.name+' · Assistência 3D');
   const dialog=root.closest('dialog');
-  dialog.classList.add('familyDialog');
+  dialog.classList.add('familyDialog','hwDialog');
   const {steps,sim,end}=familyPlan(model,variant);
   const study=extras.indexOf(model);
   const names=sim?model.parts.map(p=>tl(p.name)):labels(model);
@@ -38,8 +40,14 @@ export async function assist3D(model,describe,variant,offer){
   const select=h('select',{'aria-label':'Apontar peça',onchange:()=>point(Number(select.value))},
     h('option',{value:-1},'Escolha uma peça'),names.map((name,i)=>h('option',{value:i},name)));
   let view,position=0,selected=-1,ready=false;
+  let assembled=true,loaded=false;
+  const unit=hardware(model,dialog,state=>link.publish([-3,state]));
   const link=familyLink(dialog,familyRoute(model)+(variant?':'+variant:''),offer,value=>{
-    if(!Array.isArray(value)||!value.every(Number.isInteger))return false;
+    if(!Array.isArray(value))return false;
+    if(value[0]===-3&&validHardware(value[1])){
+      mode(true,false);unit.update(value[1]);return;
+    }
+    if(!value.every(Number.isInteger))return false;
     if(value.length===4){
       if(value[0]!==-2||value[1]!==0)return false;
       diagnosis.open=true;
@@ -49,7 +57,7 @@ export async function assist3D(model,describe,variant,offer){
     diagnosis.open=false;
     const [p,i]=value;
     if(p<0||p>steps.length||i< -1||i>=names.length)return false;
-    draw(p,i,false);
+    mode(false,false);draw(p,i,false);
   });
   const btn=(text,onclick)=>h('button',{class:'btn',onclick},text);
   const back=btn('← Voltar',()=>draw(position-1));
@@ -66,19 +74,34 @@ export async function assist3D(model,describe,variant,offer){
     if(target==null)return openGuide(model,photos.find(route=>route.kind===kind).id);
     const step=steps.findIndex(s=>s.id===target&&s.kind==='out');
     diagnosis.open=false;
-    draw(step<0?position:step,index(target));
+    mode(false,false);draw(step<0?position:step,index(target));
     stage.scrollIntoView({block:'center'});
   },null,(check,answer)=>link.publish([-2,0,check,answer]));
   diagnosis.append(h('small',null,model.name,' · ',model.code||sim?.variant?.code||model.brand),triage);
   const tools=familyTools(dialog,link,()=>{
+    if(assembled)return unit.snapshot();
     if(!ready)return;
     if(!sim)return view.snapshot();
     view.withLayers(view.drawScene);
     return canvas;
-  },()=>model.name+'. '+(diagnosis.open?triage.innerText:info.innerText));
-  root.append(link.panel,tools,diagnosis,h('small',null,sim?'Simulação independente · '+(sim.variant?.code||model.name):'Modelo ilustrativo por família. Confira a revisão antes de abrir o aparelho real.'),
-    stage,h('small',null,'Arraste para girar. Toque para apontar uma peça. Avançar executa a etapa virtual.'),
-    select,info,jump,h('div',{class:'rowline'},back,btn('Ver etapa',()=>draw(position)),next));
+  },()=>model.name+'. '+(diagnosis.open?triage.innerText:assembled?unit.status.innerText:info.innerText));
+  const use=btn('Usar aparelho',()=>mode(true));
+  const dismantle=btn('Desmontar e montar',()=>mode(false));
+  const controls=h('div',{class:'hwSteps'},select,info,jump,h('div',{class:'rowline'},back,btn('Ver etapa',()=>draw(position)),next));
+  const rail=h('aside',{class:'hwRail'},link.panel,tools,diagnosis,controls,
+    h('small',null,'Simulação ilustrativa · ',sim?sim.variant?.code||model.name:'Modelo por família','. Confira a revisão no aparelho real.'));
+  root.classList.add('hwLayout');
+  root.append(h('section',{class:'hwStage'},h('div',{class:'hwTabs'},use,dismantle),unit.panel,stage,
+    h('small',null,'Arraste para girar · Toque nas peças · A simulação não controla seu aparelho real')),rail);
+  function mode(external,publish=true){
+    assembled=external;
+    unit.panel.hidden=!external;
+    stage.hidden=controls.hidden=external;
+    use.setAttribute('aria-pressed',String(external));
+    dismantle.setAttribute('aria-pressed',String(!external));
+    if(!external&&!loaded){loaded=true;load();}
+    if(publish)link.publish(external?[-3,unit.state()]:[position,selected]);
+  }
   function point(i){
     if(Number.isInteger(i)&&i>=0&&i<names.length)draw(position,i);
   }
@@ -121,7 +144,10 @@ export async function assist3D(model,describe,variant,offer){
       view.scene.environment?.dispose();view.renderer.dispose();view.renderer.forceContextLoss();
     }else view?.close();
   });
-  draw(0);
+  draw(0,-1,false);
+  mode(true);
+  unit.start();
+  async function load(){
   try{
     if(sim){
       view=new AtlasScene(canvas,{onPick:hit=>point(index(hit.id))});
@@ -131,6 +157,7 @@ export async function assist3D(model,describe,variant,offer){
     if(dialog.open)draw(position,selected,false);
   }catch(error){
     console.warn(error);ready=false;
-    stage.replaceWith(h('p',null,'3D indisponível neste navegador. Use o seletor de peças e as etapas.'));
+    stage.replaceChildren(h('p',null,'3D indisponível neste navegador. Use o seletor de peças e as etapas.'));
   }
+}
 }
