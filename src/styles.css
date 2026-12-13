@@ -748,3 +748,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .voiceControls{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px}
 .voiceControls button[aria-pressed=true]{background:#116958;color:white}
 .voiceControls [hidden],.voiceControls small:empty{display:none}
+.guideEstimate{display:block;margin:6px 0;font-weight:600}
+.guideEstimate span{font-weight:400}
+.guidePhoto{margin:6px 0 12px;max-width:100%}
+.guidePhoto summary{cursor:pointer;font-weight:650}
+.guidePhoto img{display:block;width:100%;object-fit:contain;max-height:30vh;margin:8px auto}
+.guidePhoto label,.guidePhoto input{display:block;max-width:100%;font-size:13px;margin-top:6px}

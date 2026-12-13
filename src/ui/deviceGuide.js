@@ -1,3 +1,4 @@
+import {reference,estimate} from './guideExtras.js';
 import {guideVoice} from './guideVoice.js';
 import {trayButton} from './tray.js';
 import {h,clear} from './dom.js';
@@ -76,7 +77,7 @@ export function deviceGuide(m,follow=true){
     ' ',h('a',{href:source,target:'_blank',rel:'noopener noreferrer'},s('Fabricante ↗','Manufacturer ↗','Fabricant ↗'))),
     h('div',{class:'guideLayout'},h('section',null,canvas,
       h('div',{class:'rowline'},family&&h('label',null,s('Separação','Spread','Écart'),slider),button(s('Centralizar','Center','Centrer'),()=>view?.fit()),save)),
-      h('section',null,goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
+      h('section',null,reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
     h('div',{class:'rowline'},button(s('Explorar e praticar','Explore and practice','Explorer et pratiquer'),()=>{dialog.close();if(family)inspectSeries(m);else studies(study);}),
     button(s('Reiniciar guia','Restart guide','Recommencer'),()=>{
       if(confirm(s('Voltar ao aparelho montado?','Reset to assembled?','Revenir à l’appareil assemblé ?')))change(guideState(order));
@@ -94,7 +95,7 @@ export function deviceGuide(m,follow=true){
   }
   function paint(){
     if(family)view?.guide(slider.value/100,state.removed,state.target,state.reverse,follow);
-    else view?.update(state.target??(study===0?12:0),0,false,state.count);
+    else view?.update(state.target??(study===0?12:0),0,false,state.count,state.reverse,state.done);
   }
   function draw(){
     const {progress,reverse,target,done}=state;
@@ -111,7 +112,8 @@ export function deviceGuide(m,follow=true){
       kind:study===1&&[5,9,15,17,23,24].includes(id)?'screw':
         (study===0&&id===9)||(study===1&&[6,7,10,11,12,13,14].includes(id))?'connector':'part'
     }));
-    clear(panel,h('progress',{max:order.length,value:progress}),h('small',null,progress,' / ',order.length,' · ',s('Concluídas','Completed','Terminées')),
+    voice.commands(()=>{if(!done)change(advanceGuide(order,state));},()=>back.click());
+    clear(panel,!done&&estimate(order.length-progress,order.length),h('progress',{max:order.length,value:progress}),h('small',null,progress,' / ',order.length,' · ',s('Concluídas','Completed','Terminées')),
       h('h3',{'aria-live':'polite'},done?(reverse?s('Montagem concluída','Reassembly complete','Remontage terminé'):partial?s('Peça retirada','Part removed','Pièce retirée')+' · '+names[order.at(-1)]:s('Desmontagem concluída','Disassembly complete','Démontage terminé')):verb+' · '+names[target]),
       !progress&&h('p',null,s('Comece com o aparelho desligado e sem cabos externos.','Power off and unplug external cables first.','Éteignez et débranchez les câbles externes.')),
       h('p',null,done?(reverse?s('Verifique se não sobraram peças ou cabos soltos antes do teste.','Check for leftover parts and loose cables before testing.','Vérifiez pièces et câbles avant le test.'):s('Agora siga a ordem de retorno.','Now follow the return sequence.','Suivez maintenant le remontage.')):hint),

@@ -1,3 +1,4 @@
+import {guideArrow} from './guideArrow.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -12,6 +13,15 @@ export function seriesScene(canvas,item){
   const tower=item.type==='desktop';
   const w=tower?9:handheld?9:tablet?6.4:phone?4.4:compact?8:10,d=tower?10:handheld?5:phone?9:compact?8:6.6;
   const dark=0x182434,steel=0xb9c5d0,gold=0xd38938;
+  const arrow=guideArrow(scene);
+  // Nominal case width and height (mm), finish and rear lens layout.
+  const profile={
+    'SM-S911B':[70.9,146.3,0x777f68,'line'],'SM-S921B':[70.6,147,0x686481,'line'],
+    'SM-S928B':[79,162.3,0x98958d,'line'],A2403:[71.5,146.7,0x345373,'pair'],
+    A2633:[71.5,146.7,0x8cabc3,'diagonal'],A2882:[71.5,146.7,0xc3bddc,'diagonal'],
+    A3090:[71.6,147.6,0xb3cdd3,'diagonal'],A3287:[71.6,147.6,0x627bea,'pair'],
+    A2638:[71.5,146.7,0x899db1,'triple'],A2890:[71.5,147.5,0x675b74,'triple'],A3106:[76.7,159.9,0x938e82,'triple']
+  }[item.code];
   const groups=Array.from({length:item.builder?21:tower?8:5},()=>new T.Group());
   scene.add(...groups);
   function box(i,x,y,z,a,b,c,color){
@@ -115,11 +125,19 @@ export function seriesScene(canvas,item){
   box(1,0,.62,phone?-3:-1.86,1.15,.14,1.1,steel);
   box(2,0,.42,phone?1.08:1.71,phone?3.62:7.55,.39,phone?4.55:2.4,dark);
   if(phone){
+    const layout=profile?.[3];
     const cameras=tablet?1:item.name.startsWith('iPhone')&&!item.name.includes('Pro')?2:3;
     for(let i=0;i<cameras;i++){
       const lens=new T.Mesh(new T.CylinderGeometry(.4,.4,.57,32),new T.MeshStandardMaterial({color:dark,metalness:.65}));
-      lens.position.set(-1.38,.77,-3.73+i*.9);groups[3].add(lens);
-      box(3,-1.38,1.06,-3.73+i*.9,.32,.07,.32,0x35518a);
+      const side=layout==='diagonal'&&i===1||layout==='triple'&&i===2;
+      const x=side?-.46:-1.38,z=layout==='triple'&&side?-3.26:-3.73+i*.93;
+      lens.position.set(x,.77,z);groups[3].add(lens);
+      box(3,x,1.06,z,.32,.07,.32,0x35518a);
+      if(profile){
+        const ring=new T.Mesh(new T.CylinderGeometry(.421,.421,.18,32),new T.MeshStandardMaterial({color:steel,metalness:.8}));
+        ring.position.set(x,1.14,z);groups[4].add(ring);
+        const glass=lens.clone();glass.scale.set(.91,.18,.91);glass.position.y=1.23;groups[4].add(glass);
+      }
     }
     box(1,0,.34,3.86,3.8,.24,.75,0x146755);
     box(1,0,.48,4.28,.84,.27,.4,steel);
@@ -142,11 +160,11 @@ export function seriesScene(canvas,item){
     extra.position.set(-.43,.76,-3.62);groups[3].add(extra);
   }
   for(let j=0;j<18;j++)box(1,(j-8.5)*.17,.44,phone?-1.52:-.35,.085,.06,.21,gold);
-  box(4,0,1.02,0,w,.17,d,game?0x253242:0x81919e);
+  box(4,0,1.02,0,w,.17,d,profile?.[2]??(game?0x253242:0x81919e));
   }
   const chip=groups[1].children[1]||groups[1].children[0];
   const ratio=tower||compact||tablet||handheld?1:Number(item.size)/(phone?6.2:15.6);
-  groups.forEach(g=>g.scale.set(ratio,1,ratio));
+  groups.forEach(g=>g.scale.set(profile?profile[0]/71:ratio,1,profile?profile[1]/146:ratio));
   const draw=()=>renderer.render(scene,camera);
   const resize=()=>{
     const a=canvas.clientWidth,b=canvas.clientHeight;if(!a||!b)return;
@@ -200,6 +218,12 @@ export function seriesScene(canvas,item){
           });
         }
       }
+      arrow(null);
+      if(groups[target]){
+        const center=new T.Box3().setFromObject(groups[target]).getCenter(new T.Vector3());
+        center.y+=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread-groups[target].position.y;
+        moves.push(k=>arrow(center,new T.Vector3(0,1,0),1.6,reverse,k));
+      }
       function tick(now){
         const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/400);
         moves.forEach(move=>move(k*k*(3-2*k)));draw();
@@ -208,6 +232,7 @@ export function seriesScene(canvas,item){
       tick(start);
     },
     assemble(state,spread,animate){
+      arrow(null);
       cancelAnimationFrame(frame);
       const names=['chassis','board','disk','cooler','panel','ram','psu','gpu','posts','cpu','paste','atx','eps','fan','front','sata','power','pci','pci2','monitor','ac'];
       const p=state.parts;

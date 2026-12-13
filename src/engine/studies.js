@@ -1,3 +1,4 @@
+import {guideArrow} from './guideArrow.js';
 import {assemblyGroup,sequence} from '../core/disassembly.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -13,6 +14,7 @@ export function studyScene(canvas,pi,pick){
   const controls=new OrbitControls(camera,canvas);
   controls.minDistance=4;controls.maxDistance=48;
   const gray=0xa9b5c0,black=0x202937,green=0x107e59,gold=0xe6ad50;
+  const arrow=guideArrow(scene);
   const parts=[];
   function box(id,x,y,z,w,b,d,color){
     const m=new T.Mesh(new RoundedBoxGeometry(w,b,d,2,Math.min(.05,b/4)),
@@ -143,13 +145,20 @@ export function studyScene(canvas,pi,pick){
   };
   return {
     fit,
-    update(selected,amount,solo,step=null){
+    update(selected,amount,solo,step=null,reverse=false,done=false){
       const order=sequence(pi);
       const removed=new Set(order.slice(0,step??0));
       const training=step!==null;
       const bottom=training&&(pi?step===0:step===1);
       if(underside!==bottom){underside=bottom;fit();}
       const moving=[];
+      arrow(null);
+      const focus=parts.find(m=>m.userData.id===selected);
+      if(training&&focus&&!done){
+        const {x,y,z}=focus.userData;
+        const dir=pi&&selected===7?new T.Vector3(-1,0,0):!pi&&selected===4?new T.Vector3(Math.sign(x),0,0):new T.Vector3(0,bottom?-1:1,0);
+        moving.push(k=>arrow(new T.Vector3(x,y,z),dir,1.6,reverse,k));
+      }
       for(const m of parts){
         const {id,y,x,z,angle}=m.userData;
         const group=assemblyGroup(pi,id);

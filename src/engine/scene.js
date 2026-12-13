@@ -1,3 +1,4 @@
+import {guideArrow} from './guideArrow.js';
 import { ambientPass } from './ambient.js';
 // Repair Atlas — 3D workbench (Three.js). Renders one device model and reconciles the scene with the
 // simulation state: every state change (action, undo, redo, reset, scenario) is animated from the
@@ -55,6 +56,7 @@ export class AtlasScene {
     this.hooks = hooks;
     this.renderer = createRenderer(canvas);
     this.scene = new THREE.Scene();
+    this.arrow=guideArrow(this.scene);
     this.camera = new THREE.PerspectiveCamera(30, 1, 5, 6000);
     this.camera.position.set(190, 430, 640);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -695,6 +697,16 @@ export class AtlasScene {
 
   drawScene = () => {
     const target = this.objectFor(this.guideIds.values().next().value);
+    this.arrow(null);
+    if(this.travel&&this.guideIds.has(this.travel.id)){
+      const part=this.sim.part(this.travel.id);
+      const frame=this.frames[part.frame||'service'];
+      const pose=this.devicePose(part,true);
+      const vector=INPLACE_KINDS.has(part.kind)?V(part.outPose?.pos||[0,0,0]):this.clearance(part).offset;
+      const start=frame.localToWorld(pose.pos.clone());
+      vector.applyQuaternion(pose.quat).applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion()));
+      this.arrow(start,vector,24,this.travel.kind==='in');
+    }
     if (target?.visible) {
       if (!this.outline) {
         this.outline = new THREE.Box3Helper(new THREE.Box3());

@@ -1,3 +1,4 @@
+import {reference,estimate} from './ui/guideExtras.js';
 import {guideVoice} from './ui/guideVoice.js';
 import {modelHelp} from './ui/modelHelp.js';
 import {inspection} from './ui/tray.js';
@@ -159,7 +160,7 @@ async function loadModel(id, variantId = null) {
   tour(-1);
   stopProc(false);
   document.querySelector('.sectionControl')?.remove();
-  app.rack=false;app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
+  app.rack=false;app.photo=null;app.model = model; app.selected = null; app.sub = null; app.typed = ''; app.fwTab = 0;
   document.body.classList.toggle('datasheet', model.status !== 'modeled');
   if (model.status === 'modeled') {
     const sim = new Sim(model, ITEMS);
@@ -218,7 +219,9 @@ function startProc(kind, spec, title) {
   }
   if (app.scene.layer !== 'normal') showLayer('normal');
   if (matchMedia('(max-width:1080px)').matches) document.body.classList.remove('partsOpen');
+  app.photo??=reference(app.model);
   app.rack=false;app.proc = new Procedure(app.sim, spec); app.procKind = kind; app.procTitle = title; app.auto = false;
+  app.proc.floor=app.sim.log.length;
   renderAll();
   const cur = app.proc.current();
   if (!cur.done) app.scene.focusPart(stepTarget(app.sim, cur.step), 1);
@@ -368,6 +371,7 @@ function updateGuide() {
   const cur = app.proc?.current();
   if (cur && !cur.done) { const target = stepTarget(app.sim, cur.step); if (target) ids.push(target); }
   else if (app.selected && !app.proc) ids.push(app.selected);
+  app.scene.travel=cur&&!cur.done&&['in','out'].includes(cur.step.kind)?cur.step:null;
   app.scene.setGuide(ids, cur && !cur.done ? 'guide' : 'select');
 }
 
@@ -700,6 +704,11 @@ function goalPicker(sim,current,choose){
     options.map(p=>h('option',{value:p.id,selected:current===p.id},tl(p.name))));
 }
 const narrator=guideVoice();
+narrator.commands(()=>{if(app.proc&&!app.auto)doStep();},()=>{
+  if(!app.proc||app.auto||app.sim.log.length<=app.proc.floor)return;
+  app.proc.index=0;app.proc.bootTried=false;
+  run(app.sim.undo());
+});
 function renderStepbar() {
   const el = $('stepbar');
   if (!app.proc || !modeled()) { el.hidden = true; clear(el); return; }
@@ -716,6 +725,7 @@ function renderStepbar() {
   }
   clear(el,
     h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),stepCare(app.sim,cur.step),
+      prog&&estimate(prog.total-prog.done,prog.total),app.photo,
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
       btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
@@ -974,7 +984,7 @@ function savedGoal(sim,key){
 }
 function textProcedure(model,variant){
   const root=modal(model.manufacturer+' '+model.name);
-  const voice=guideVoice(root.closest('dialog'));
+  const voice=guideVoice(root.closest('dialog')),photo=reference(model);
   const sim=new Sim(model,ITEMS),record=readProgress(model,ITEMS);
   if(record&&(!variant||record.state.variant===variant.id))sim.state=record.state;
   else if(variant)sim.reset(variant.id);
@@ -992,7 +1002,10 @@ function textProcedure(model,variant){
       try{localStorage.setItem(key,reverse?'reassemble':goal?'goal:'+goal:'teardown');}catch{}
       draw();
     };
-    clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
+    const next=()=>{if(!done&&procedure.advance().ok)persistText();};
+    voice.commands(next,()=>{if(sim.undoStack.length&&sim.log.at(-1)?.type!=='prepareAssembly'&&sim.undo().ok)persistText();});
+    const prog=done?null:procedure.progress();
+    clear(root,photo,prog&&estimate(prog.total-prog.done,prog.total),h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
       !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),voice.step(label,stepCare(sim,step)?.textContent),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
