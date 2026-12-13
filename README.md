@@ -8,6 +8,12 @@ hardware que responde ao que foi montado, desconectado ou trocado.
 **Abrir o app:** https://ricardoalves-aiworkspace.github.io/repair-atlas/ (instalável no computador e no celular;
 funciona sem internet depois da primeira visita).
 
+## Caderno de manutenção
+
+No guia do aparelho, abra **Fotos da bancada** e escolha **Novo serviço** para separar as fotos e notas de cada reparo do mesmo modelo. O progresso do simulador continua compartilhado. Arraste sobre uma foto para marcar uma peça com uma seta ou um círculo. Pause o cronômetro ao interromper o trabalho. Informe o custo das peças e o valor por hora para estimar o total.
+
+Os registros ficam neste navegador. Antes de limpar os dados do site, use **Exportar álbum** em cada serviço para guardar uma cópia em HTML. Você pode consultar a cópia offline, mas ela não restaura os dados editáveis.
+
 Versão atual: **0.59** · Licença: MIT · Idiomas: português (Brasil), inglês e francês.
 
 ## Encontrar e seguir um guia
