@@ -1,8 +1,9 @@
+import {benchHeader} from './benchHeader.js';
 import {hardware} from './hardware.js';
 import {validHardware} from '../core/hardware.js';
 import {familyTools} from './familyTools.js';
 import {symptomGuide} from './symptomGuide.js';
-import {openGuide} from './photoGuide.js';
+import {photoGuide,openGuide} from './photoGuide.js';
 import {simulatorGoals,partLabel,routesFor} from '../core/repairs.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
@@ -12,7 +13,7 @@ import {devices,extras} from '../core/directory.js';
 import {seriesScene} from '../engine/series.js';
 import {studyScene} from '../engine/studies.js';
 import {AtlasScene} from '../engine/scene.js';
-import {labels,instruction} from './deviceGuide.js';
+import {deviceGuide,labels,instruction} from './deviceGuide.js';
 import {tl} from '../i18n/index.js';
 
 export function openInvite(hash,describe){
@@ -22,10 +23,11 @@ export function openInvite(hash,describe){
   if(model)assist3D(model,describe,model.variants?.find(v=>v.id===variant)?.id,offer);
 }
 
-export async function assist3D(model,describe,variant,offer){
+export async function assist3D(model,describe,variant,offer,issue,follow=true){
   const root=modal(model.name+' · Assistência 3D');
   const dialog=root.closest('dialog');
   dialog.classList.add('familyDialog','hwDialog');
+  benchHeader(dialog,model.name);
   const {steps,sim,end}=familyPlan(model,variant);
   const study=extras.indexOf(model);
   const names=sim?model.parts.map(p=>tl(p.name)):labels(model);
@@ -88,10 +90,14 @@ export async function assist3D(model,describe,variant,offer){
   const use=btn('Usar aparelho',()=>mode(true));
   const dismantle=btn('Desmontar e montar',()=>mode(false));
   const controls=h('div',{class:'hwSteps'},select,info,jump,h('div',{class:'rowline'},back,btn('Ver etapa',()=>draw(position)),next));
-  const rail=h('aside',{class:'hwRail'},link.panel,tools,diagnosis,controls,
+  const rail=h('aside',{class:'hwRail'},controls,diagnosis,link.panel,tools,
     h('small',null,'Simulação ilustrativa · ',sim?sim.variant?.code||model.name:'Modelo por família','. Confira a revisão no aparelho real.'));
+  const guide=!sim&&btn(issue?'Ver reparo':'Guia passo a passo',()=>{
+    if(issue)photoGuide(model,goals,target=>deviceGuide(model,follow,target),issue).click();
+    else deviceGuide(model,follow);
+  });
   root.classList.add('hwLayout');
-  root.append(h('section',{class:'hwStage'},h('div',{class:'hwTabs'},use,dismantle),unit.panel,stage,
+  root.append(h('section',{class:'hwStage'},h('div',{class:'hwTabs'},use,dismantle,guide),unit.panel,stage,
     h('small',null,'Arraste para girar · Toque nas peças · A simulação não controla seu aparelho real')),rail);
   function mode(external,publish=true){
     assembled=external;
@@ -99,6 +105,7 @@ export async function assist3D(model,describe,variant,offer){
     stage.hidden=controls.hidden=external;
     use.setAttribute('aria-pressed',String(external));
     dismantle.setAttribute('aria-pressed',String(!external));
+    if(!external)rail.scrollTop=0;
     if(!external&&!loaded){loaded=true;load();}
     if(publish)link.publish(external?[-3,unit.state()]:[position,selected]);
   }

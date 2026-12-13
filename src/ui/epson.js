@@ -1,3 +1,4 @@
+import {benchHeader} from './benchHeader.js';
 import {validHardware} from '../core/hardware.js';
 import {familyTools} from './familyTools.js';
 import {printer3D} from './epson3d.js';
@@ -71,7 +72,7 @@ export function matchesEpson(query) {
 export function openEpson(diagnose=false,offer,expand=false){
   const body=h('div');
   const dialog=h('dialog',{class:'epsonGuide hwDialog',lang:'pt-BR','aria-label':'Manual Epson EcoTank L3250',onclose:()=>dialog.remove()},
-    h('header',null,h('strong',null,'Epson EcoTank L3250'),h('button',{class:'btn',onclick:()=>dialog.close()},'Fechar')),body,
+    h('header'),body,
     h('a',{href:'https://files.support.epson.com/docid/cpd6/cpd60187.pdf',target:'_blank',rel:'noopener'},'Manual oficial da Epson · PDF ↗'));
   let current='start',path=[];
   const printer=printer3D(dialog,(i,open)=>{
@@ -91,14 +92,19 @@ export function openEpson(diagnose=false,offer,expand=false){
     return [step?.textContent,body.querySelector('p')?.textContent,printer.panel.querySelector('[role=status]')?.textContent,
       ...Array.from(body.querySelectorAll('label,.choice'),b=>b.innerText)].filter(Boolean).join('. ');
   });
-  const rail=h('aside',{class:'hwRail'},link.panel,tools,printer.options,body,dialog.querySelector('a'));
+  const rail=h('aside',{class:'hwRail'},body,printer.options,link.panel,tools,dialog.querySelector('a'));
   const stage=h('section',{class:'hwStage'},h('small',null,'EPSON L3250 · SIMULAÇÃO 3D'),printer.panel);
+  stage.prepend(h('div',{class:'hwTabs'},
+    h('button',{class:'btn primary',onclick:()=>help('stopped')},'Imprime e para'),
+    h('button',{class:'btn',onclick:()=>help('start')},'Diagnóstico'),
+    h('button',{class:'btn',onclick:menu},'Guia de uso')));
   dialog.append(h('div',{class:'hwLayout'},stage,rail));
-  dialog.querySelector('header').firstChild.textContent='Epson EcoTank L3250 · Assistência 3D';
+  benchHeader(dialog,'Epson EcoTank L3250');
   const key='atlas.l3250.steps.v1';
   let saved={};
   try { saved=JSON.parse(localStorage.getItem(key))||{}; } catch {}
   function menu(){
+    rail.prepend(printer.options);
     printer.panel.hidden=false;
     link.panel.hidden=false;
     clear(body,h('h2',null,'O que você quer fazer?'),h('p',null,'Guia de uso e manutenção • Português'),
@@ -111,6 +117,7 @@ export function openEpson(diagnose=false,offer,expand=false){
     rail.scrollTop=0;
   }
   function help(id,history=[],publish=true){
+    rail.prepend(body);
     current=id;path=history.slice(-100);
     link.panel.hidden=printer.panel.hidden=false;
     printer.update(id);
@@ -127,6 +134,7 @@ export function openEpson(diagnose=false,offer,expand=false){
     rail.scrollTop=history.length?body.offsetTop-rail.offsetTop:0;
   }
   function show(i,returnToHelp){
+    rail.prepend(body);
     const [title,desc,steps]=tasks[i];
     const status=h('p',{role:'status'});
     const bar=h('progress',{max:steps.length,'aria-label':'Etapas marcadas'});

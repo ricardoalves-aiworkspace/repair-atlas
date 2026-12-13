@@ -14,7 +14,7 @@ import {modelHelp} from './ui/modelHelp.js';
 import {inspection} from './ui/tray.js';
 import {mapButton,stepCare} from './ui/fasteners.js';
 import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuides.js';
-import {deviceGuide,guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
+import {guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
 import {benchmark} from './ui/benchmark.js';
 import {pcTitle,pcBuilder} from './ui/pc.js';
 import seriesThumbs from './data/seriesThumbs.js';
@@ -523,7 +523,7 @@ function renderSearch() {
   const box = $('results'); const q = $('q').value.trim();
   if (document.activeElement !== $('q') && !box.matches(':hover')) { box.hidden = true; return; }
   const hits = findDevices(q);
-  clear(box, hits.length ? hits.map(({ model, variant }) => !model.id?h('button',{class:'result',onmousedown:e=>e.preventDefault(),onclick:()=>{$('q').blur();box.hidden=true;deviceGuide(model,prefs.auto);}},
+  clear(box, hits.length ? hits.map(({ model, variant }) => !model.id?h('button',{class:'result',onmousedown:e=>e.preventDefault(),onclick:()=>{$('q').blur();box.hidden=true;assist3D(model,stepText);}},
     model.brand?seriesName(model):model.name):h('button', { class: 'result', onmousedown: e => e.preventDefault(), onclick: () => { $('q').value = ''; box.hidden = true; $('q').blur(); loadModel(model.id,variant?.id).then(openProcedure); } },
     h('span', null, h('b', null, `${model.manufacturer} ${model.name}`), variant ? ` · ${vname(variant)}` : '', h('small', null, ` ${model.year}`)),
     badge(model.status === 'modeled' ? 'official' : 'conditional', t(`status.${model.status}`)))) : h('div', { class: 'empty' }, t('catalog.none')));
@@ -1111,7 +1111,7 @@ function showCatalog() {
     })));
   async function open(model, variant) {
     if (catalog.inert) return;
-    if(!model.id){deviceGuide(model,prefs.auto);return;}
+    if(!model.id){assist3D(model,stepText);return;}
     catalog.inert = true;
     message.textContent = t('home.loading');
     try {
@@ -1171,7 +1171,7 @@ function showCatalog() {
       const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
       }},prefs.favorites.includes(id)?'★':'☆');
-      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>kind?photoGuide(m,simulatorGoals(m),target=>deviceGuide(m,prefs.auto,target),kind).click():deviceGuide(m,prefs.auto)},
+      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>assist3D(m,stepText,null,null,kind,prefs.auto)},
         idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
         h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star,familyButton(m));
@@ -1181,7 +1181,7 @@ function showCatalog() {
       const id='epson-l3250';
       const favorite=prefs.favorites.includes(id);
       studyHits.unshift(h('article',{class:'moduleCard'},
-        h('button',{class:'choice seriesCard',onclick:openEpson},h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('b',null,'Epson EcoTank L3250',' →'),h('small',null,say('Manual interativo','Interactive manual','Manuel interactif'),' · PT-BR')),
+        h('button',{class:'choice seriesCard',onclick:()=>openEpson()},h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('b',null,'Epson EcoTank L3250',' →'),h('small',null,say('Bancada 3D','3D workbench','Atelier 3D'),' · PT-BR')),
         h('button',{class:'star','aria-label':favText+' · Epson L3250','aria-pressed':String(favorite),onclick:()=>{
           prefs.favorites=favorite?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
         }},favorite?'★':'☆'),familyButton()));

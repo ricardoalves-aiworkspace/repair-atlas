@@ -23,7 +23,11 @@ self.addEventListener('fetch', (event) => {
   if(req.destination==="image" && new URL(req.url).origin==="https://guide-images.cdn.ifixit.com"){event.respondWith(caches.match(req).then(hit=>hit||fetch(req)));return;}
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // the app is a single page: any navigation inside the scope gets it, from the cache first
+    // Explicit release links should open the published build even with an older offline copy.
+    if (new URL(req.url).searchParams.has('v')) {
+      event.respondWith(fetch(req, {cache:'no-cache'}).then(res => res.ok ? res : caches.match('./index.html').then(hit => hit || res)).catch(() => caches.match('./index.html')));
+      return;
+    }
     event.respondWith(caches.match('./index.html').then((hit) => hit || fetch(req)));
     return;
   }
