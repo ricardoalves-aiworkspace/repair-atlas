@@ -730,3 +730,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .guideSteps .finished{color:var(--accent)}
 .deviceGuide .btn{white-space:normal}
 @media(max-width:850px){.guideLayout{grid-template-columns:1fr;gap:6px}.guideLayout .practice3d{height:27vh}.deviceGuide .studioContent{padding:12px}.guideScope{font-size:13px}.campus{margin-bottom:0}.catalogHead{gap:6px}.catalogHead p{width:100%}.guideSteps{max-height:18vh}}
+.step-main .stepCare{display:block;color:inherit;margin:4px 0}
+.boltBoard{position:relative;margin:14px auto;max-width:620px;height:clamp(175px,32vh,310px);background:radial-gradient(#607e9844 1px,transparent 1px) 0 0/16px 16px,#112536;border:2px solid #557389;border-radius:18px}
+.boltBoard button{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;padding:0;border-radius:50%;background:#224962;color:white;border:2px solid #83d9ff;cursor:pointer}
+.boltBoard .loose{border-style:dashed;background:#0c1925}
+.boltList{position:relative;display:grid;gap:5px;max-height:25vh;overflow:auto;padding:4px;margin-bottom:10px}
+.boltList button{background:transparent;border:1px solid #7795a978;color:inherit;text-align:left;border-radius:8px;padding:9px;cursor:pointer}
+.boltList small{display:block;margin-top:4px}
+.boltBoard button[aria-pressed=true],.boltList button[aria-pressed=true]{background:#ffd483;color:#172534;z-index:1}

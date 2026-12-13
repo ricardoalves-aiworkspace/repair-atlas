@@ -1,3 +1,4 @@
+import {mapButton,stepCare} from './ui/fasteners.js';
 import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuides.js';
 import {deviceGuide,guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
 import {benchmark} from './ui/benchmark.js';
@@ -709,10 +710,10 @@ function renderStepbar() {
     return;
   }
   clear(el,
-    h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),
+    h('div', { class: 'step-main' }, h('small', null, `${app.procTitle} · ${t(`phase.${cur.phase}`)}${prog ? ` · ${prog.done}/${prog.total}` : ''}`), h('b', { class: cur.step.kind === 'blocked' ? 'blocked' : '' }, stepText(cur.step)),stepCare(app.sim,cur.step),
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
-      goal,btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
+      goal,!app.auto&&mapButton(app.sim,cur.step),btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
       ['teardown','guided'].includes(app.procKind)&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
       btn(t('proc.stop'), () => stopProc())));
@@ -985,7 +986,7 @@ function textProcedure(model,variant){
       draw();
     };
     clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
-      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
+      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
         if(!reverse&&sim.isFullyAssembled()&&!prepareAssembly(sim))return;
