@@ -16,7 +16,8 @@ export function seriesScene(canvas,item){
   const arrow=guideArrow(scene);
   // Nominal case width and height (mm), finish and rear lens layout.
   const profile={
-    'SM-S911B':[70.9,146.3,0x777f68,'line'],'SM-S921B':[70.6,147,0x686481,'line'],
+    A2221:[75.7,150.9,0x9cc8ac,'pair'],A2215:[71.4,144,0x626d63,'triple'],A3102:[70.6,146.6,0x48566a,'triple'],
+    'SM-S901B':[70.6,146,0x8c9f90,'line'],'SM-S911B':[70.9,146.3,0x777f68,'line'],'SM-S921B':[70.6,147,0x686481,'line'],
     'SM-S928B':[79,162.3,0x98958d,'line'],A2403:[71.5,146.7,0x345373,'pair'],
     A2633:[71.5,146.7,0x8cabc3,'diagonal'],A2882:[71.5,146.7,0xc3bddc,'diagonal'],
     A3090:[71.6,147.6,0xb3cdd3,'diagonal'],A3287:[71.6,147.6,0x627bea,'pair'],
@@ -94,9 +95,25 @@ export function seriesScene(canvas,item){
     const mini=item.type==='mini';
     const xbox=item.brand==='Microsoft',pro=item.name.includes('Pro');
     if(!mini){
+      if(item.name.startsWith('PlayStation 5')){
+        for(const side of [-1,1]){
+          for(let i=0;i<12;i++){
+            const t=(i-5.5)/5.5;
+            box(4,side*(3.68+.34*t*t),2.06+.23*t*t,t*3.74,.66,.22,.73,0xe1e6f1).rotation.x=-.12*t;
+          }
+          box(4,side*3.23,2,0,.05,.04,7.4,0x4f94fe);
+        }
+      }
+      if(item.name==='Xbox Series S'){
+        const vent=new T.Mesh(new T.CylinderGeometry(2.32,2.32,.13,64),new T.MeshStandardMaterial({color:0x11161f}));
+        vent.position.set(-.95,2.06,0);groups[4].add(vent);
+        for(let j=-5;j<=5;j++)for(let k=-5;k<=5;k++)if(j*j+k*k<=29)box(4,-.95+j*.38,2.13,k*.38,.14,.02,.14,0x363e4c);
+      }
+      for(let j=0;j<2;j++)box(0,1.9+j*.8,.35,4.02,.55,.18,.08,0x060911);
+
       for(let i=0;i<(pro?3:2);i++)box(0,-3.8,.38+i*.38,0,.32,.3,7.75,xbox?dark:steel);
       if(item.name.includes('PlayStation'))box(2,-.35,.78,2.39,3.44,.5,1.43,steel);
-      if(xbox)for(let i=0;i<10;i++)box(4,-3+i*.65,2.01,0,.21,.06,5.8,0x236756);
+      if(xbox&&item.name!=='Xbox Series S')for(let i=0;i<10;i++)box(4,-3+i*.65,2.01,0,.21,.06,5.8,0x236756);
     }
     box(1,0,.36,0,7.35,.24,7.35,0x126455);
     for(let i=0;i<14;i++)box(1,-3+i*.45,.59,2.94,.32,.2,.6,dark);
@@ -109,7 +126,7 @@ export function seriesScene(canvas,item){
     }
     box(3,-1,1.21,-.5,1,.5,1,steel);
     for(let i=0;i<15;i++)box(3,-3.22+i*.3,1.15,-3.15,.12,.76,.62,gold);
-    box(4,0,1.85,0,w,.28,d,mini?steel:dark);
+    box(4,0,1.85,0,w,.28,d,mini?steel:item.name==='Xbox Series S'?0xeeeeee:dark);
   }else if(handheld){
     box(1,-1.5,.4,0,4.55,.24,4.32,0x146755);
     box(2,2,.49,0,3,.4,4.21,dark);
@@ -126,6 +143,17 @@ export function seriesScene(canvas,item){
   box(2,0,.42,phone?1.08:1.71,phone?3.62:7.55,.39,phone?4.55:2.4,dark);
   if(phone){
     const layout=profile?.[3];
+    if(profile){
+      for(const side of [-1,1]){
+        box(0,side*2.19,.48,0,.08,.74,8.68,steel);
+        box(0,side*2.245,.47,-1.05,.065,.26,side===1?1.05:.66,dark);
+      }
+      for(let j=-5;j<=5;j++)if(Math.abs(j)>1)box(0,j*.29,.43,4.51,.12,.11,.06,dark);
+      if(item.name.startsWith('iPhone')){
+        const coil=new T.Mesh(new T.TorusGeometry(1.26,.062,8,48),new T.MeshStandardMaterial({color:0xbf7644}));
+        coil.rotation.x=Math.PI/2;coil.position.set(0,.84,.49);groups[4].add(coil);
+      }
+    }
     const cameras=tablet?1:item.name.startsWith('iPhone')&&!item.name.includes('Pro')?2:3;
     for(let i=0;i<cameras;i++){
       const lens=new T.Mesh(new T.CylinderGeometry(.4,.4,.57,32),new T.MeshStandardMaterial({color:dark,metalness:.65}));
