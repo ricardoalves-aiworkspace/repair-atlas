@@ -80,3 +80,9 @@ test('each illustrated goal stops at the chosen layer and returns only removed p
     });
   }
 });
+test('model labels accept prefixes and preserve ambiguous editions',()=>{
+  for(const term of ['Número do modelo: SM-S911B/DS','Model number SM-S911B','Modèle : SM-S911B']){
+    assert.deepEqual(findDevices(term).map(row=>row.model.name),['Galaxy S23']);
+  }
+  assert.ok(findDevices('B13V').length>1);
+});

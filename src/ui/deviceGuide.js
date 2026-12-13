@@ -1,3 +1,4 @@
+import {guideVoice} from './guideVoice.js';
 import {trayButton} from './tray.js';
 import {h,clear} from './dom.js';
 import {modal} from './workshop.js';
@@ -51,6 +52,7 @@ export function deviceGuide(m,follow=true){
   let order=goalOrder(full,saved?.goal,saved?.count);
   const root=modal(family?title(m):m.name),dialog=root.closest('dialog');
   dialog.classList.add('deviceGuide');
+  const voice=guideVoice(dialog);
   const canvas=h('canvas',{class:'practice3d','aria-label':m.name});
   const panel=h('section',{class:'guidePanel'}),steps=h('ol',{class:'guideSteps'}),save=h('small',{role:'status'});
   const slider=h('input',{type:'range',min:0,max:100,value:42,oninput:()=>paint()});
@@ -114,6 +116,7 @@ export function deviceGuide(m,follow=true){
       !progress&&h('p',null,s('Comece com o aparelho desligado e sem cabos externos.','Power off and unplug external cables first.','Éteignez et débranchez les câbles externes.')),
       h('p',null,done?(reverse?s('Verifique se não sobraram peças ou cabos soltos antes do teste.','Check for leftover parts and loose cables before testing.','Vérifiez pièces et câbles avant le test.'):s('Agora siga a ordem de retorno.','Now follow the return sequence.','Suivez maintenant le remontage.')):hint),
       h('div',{class:'rowline'},done?button(direction[reverse?0:1],()=>tabs[reverse?0:1].click(),true):button(verb+' →',()=>change(advanceGuide(order,state)),true),back,trayButton(tray,done&&reverse)));
+    panel.append(voice.step(...Array.from(panel.querySelectorAll("h3,p"),el=>el.textContent))??"");
     clear(steps,(reverse?[...order].reverse():order).map((id,i)=>h('li',{class:i<progress?'finished':i===progress?'active':''},i<progress?'✓ ':i+1+' · ',names[id])));
     steps.scrollTop=Math.max(0,(steps.querySelector('.active')?.offsetTop??steps.scrollHeight)-42);
     paint();

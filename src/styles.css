@@ -742,3 +742,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .trayDelta{background:#18b49c15;border-left:4px solid #19b69d;display:grid;gap:10px;max-height:30vh;overflow:auto}
 .trayGroup summary{font-weight:650;cursor:pointer}
 .trayGroup li{padding:5px 0}
+.modelHelp{margin-top:13px;line-height:1.5}
+.modelHelp summary{cursor:pointer;font-weight:600;color:#b2f4e4}
+.finder .modelHelp p,.modelHelp div{margin:9px 0}
+.voiceControls{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px}
+.voiceControls button[aria-pressed=true]{background:#116958;color:white}
+.voiceControls [hidden],.voiceControls small:empty{display:none}

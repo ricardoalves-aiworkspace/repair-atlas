@@ -1,3 +1,5 @@
+import {guideVoice} from './ui/guideVoice.js';
+import {modelHelp} from './ui/modelHelp.js';
 import {inspection} from './ui/tray.js';
 import {mapButton,stepCare} from './ui/fasteners.js';
 import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuides.js';
@@ -221,7 +223,7 @@ function startProc(kind, spec, title) {
   const cur = app.proc.current();
   if (!cur.done) app.scene.focusPart(stepTarget(app.sim, cur.step), 1);
 }
-function stopProc(render = true) { app.proc = null; app.procKind = null; app.auto = false; if (render) renderAll(); }
+function stopProc(render = true) { narrator.stop(); app.proc = null; app.procKind = null; app.auto = false; if (render) renderAll(); }
 
 function doStep() {
   const cur = app.proc?.current();
@@ -697,15 +699,17 @@ function goalPicker(sim,current,choose){
     h('option',{value:''},current?t('mode.teardown'):label),
     options.map(p=>h('option',{value:p.id,selected:current===p.id},tl(p.name))));
 }
+const narrator=guideVoice();
 function renderStepbar() {
   const el = $('stepbar');
   if (!app.proc || !modeled()) { el.hidden = true; clear(el); return; }
   const cur = app.proc.current(); const prog = cur.done ? null : app.proc.progress();
   el.hidden = false;
+  if(app.auto)narrator.stop();
   const goal=!app.auto&&['guided','teardown'].includes(app.procKind)&&goalPicker(app.sim,
     app.procKind==='guided'?app.proc.spec.remove[0]:'',id=>id?startGuided(id):startTeardown());
   if (cur.done) {
-    const more = [goal,inspection(app.sim,true)];
+    const more = [goal,inspection(app.sim,true),!app.auto&&narrator.step(t(`proc.done.${app.procKind}`))];
     if (app.procKind === 'guided' || app.procKind === 'teardown') more.push(btn(t('proc.reassemble'), startReassembly, { cls: 'primary' }));
     clear(el, h('div', { class: 'step-main' }, h('small', null, app.procTitle), h('b', null, t(`proc.done.${app.procKind}`))), h('div', { class: 'step-actions' }, more, btn(t('proc.close'), () => stopProc())));
     return;
@@ -715,6 +719,7 @@ function renderStepbar() {
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
       btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
+      !app.auto&&narrator.step(stepText(cur.step),stepCare(app.sim,cur.step)?.textContent),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
       ['teardown','guided'].includes(app.procKind)&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
       btn(t('proc.stop'), () => stopProc())));
@@ -969,6 +974,7 @@ function savedGoal(sim,key){
 }
 function textProcedure(model,variant){
   const root=modal(model.manufacturer+' '+model.name);
+  const voice=guideVoice(root.closest('dialog'));
   const sim=new Sim(model,ITEMS),record=readProgress(model,ITEMS);
   if(record&&(!variant||record.state.variant===variant.id))sim.state=record.state;
   else if(variant)sim.reset(variant.id);
@@ -987,7 +993,7 @@ function textProcedure(model,variant){
       draw();
     };
     clear(root,h('p',null,say('3D indisponível. Guia em texto para a variante','3D unavailable. Text guide for variant','3D indisponible. Guide texte pour la variante'),' ',sim.variant.code),
-      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
+      !reverse&&goalPicker(sim,goal,id=>{goal=id;persistText();}),h('h3',null,label),stepCare(sim,step),mapButton(sim,step),inspection(sim,done),voice.step(label,stepCare(sim,step)?.textContent),goal&&!reverse?t('proc.guidedTo',{part:tl(sim.part(goal).name)}):h('p',null,t('teardown.progress',{done:ids.filter(id=>sim.isOut(id)).length,total:ids.length})),
       !done&&btn(t('proc.do'),()=>{if(procedure.advance().ok)persistText();},{cls:'primary',disabled:step.kind==='blocked'}),
       btn(reverse?t('teardown.start'):sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),()=>{
         if(!reverse&&sim.isFullyAssembled()&&!prepareAssembly(sim))return;
@@ -1015,6 +1021,7 @@ function trainingMenu(){
   return training;
 }
 function showCatalog() {
+  narrator.stop();
   app.auto = false;
   if(app.scene?.lens)magnify();
   tour(-1);
@@ -1026,7 +1033,12 @@ function showCatalog() {
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
-    onkeydown:e => { if (e.key === 'Enter') {e.preventDefault(); (cards.querySelector('.device')||studyRow.querySelector('.seriesCard'))?.click();} } });
+    onkeydown:e => { if (e.key === 'Enter') {e.preventDefault(); const options=[...cards.querySelectorAll('.device'),...studyRow.querySelectorAll('.seriesCard')];
+      if(options.length===1)options[0].click();
+      else if(options.length){
+        message.textContent=say('Há vários resultados. Escolha o modelo e confira a edição.','Multiple matches. Choose the model and check its edition.','Plusieurs résultats. Choisissez le modèle et vérifiez la version.');
+        options[0].focus();
+      }} } });
   const filters = h('div', { class:'chips' });
   const favText=say('Favoritos','Favorites','Favoris');
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
@@ -1144,7 +1156,7 @@ function showCatalog() {
     h('small',null,'REPAIR ATLAS · ',devices.length,' ',say('aparelhos','devices','appareils')),
     h('h1',{id:'catalogTitle'},say('Qual aparelho você quer desmontar?','Which device do you want to take apart?','Quel appareil voulez-vous démonter ?')),
     h('p',null,say('Busque o modelo ou o código da etiqueta. Abra o guia para desmontar e montar em 3D.','Search by model or label code. Open the 3D disassembly and reassembly guide.','Recherchez le modèle ou la référence et ouvrez le guide de démontage et remontage 3D.')),
-    search);
+    search,modelHelp());
   const reset=btn(say('Limpar filtros','Clear filters','Effacer les filtres'),()=>{
     search.value=query=brand=selectedType='';difficulty.value='0';onlyFavorites=false;refresh();search.focus();
   });

@@ -9,6 +9,9 @@ const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 export const guideId=m=>m.id||[m.brand,m.name,m.code].filter(Boolean).join('|');
 export const guideKey=m=>'atlas:guide:1:'+guideId(m);
 export function findDevices(query){
+  query=query.replace(/^\s*(?:(?:n[úu]mero do modelo|modelo|model number|model|modèle|numéro du modèle)\s*[:#]?\s+)/i,'').trim();
+  // Samsung dual SIM labels append /DS to the base model.
+  query=query.replace(/(SM[- ]?[a-z0-9]+)\/DS\b/i,'$1');
   const words=query.trim().split(/\s+/).map(normalize).filter(Boolean);
   const laptop=/\b(notebook|laptop)\b/i;
   const hits=laptop.test(query)?searchCatalog(query.replace(/\b(notebook|laptop)\b/ig,'')).filter(({model})=>category(model)==='laptop'):searchCatalog(query);
