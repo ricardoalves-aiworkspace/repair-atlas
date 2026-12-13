@@ -1,3 +1,4 @@
+import {identify} from "./benchVision.js";
 import {h,clear} from './dom.js';
 import {say as s} from '../core/training.js';
 import s23 from '../data/s23Photo.js';
@@ -26,7 +27,7 @@ export function reference(model){
    if(!file)return;
    const url=URL.createObjectURL(file),image=img(url,file.name);
    image.onload=image.onerror=()=>URL.revokeObjectURL(url);
-   clear(slot,image,h('button',{class:'btn',onclick:reset},s('Remover foto','Remove photo','Retirer la photo')));
+   clear(slot,image,identify(image),h('button',{class:'btn',onclick:reset},s('Remover foto','Remove photo','Retirer la photo')));
    field.value='';
  }});
  reset();

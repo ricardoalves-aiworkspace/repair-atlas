@@ -1,3 +1,4 @@
+import {cameraButton} from './ui/benchVision.js';
 import {reference,estimate} from './ui/guideExtras.js';
 import {guideVoice} from './ui/guideVoice.js';
 import {modelHelp} from './ui/modelHelp.js';
@@ -729,6 +730,8 @@ function renderStepbar() {
       prog && h('div', { class: 'meter' }, h('i', { style: `width:${(prog.done / Math.max(1, prog.total)) * 100}%` }))),
     h('div', { class: 'step-actions' },
       btn(t('proc.do'), doStep, { cls: 'primary', disabled: app.auto }),goal,!app.auto&&inspection(app.sim),!app.auto&&mapButton(app.sim,cur.step),
+      !app.auto&&cameraButton(()=>{app.scene.withLayers(app.scene.drawScene);return $('view');}),
+      !app.auto&&['connector','latch'].includes(app.sim.part(cur.step.id)?.kind)&&btn(say('Ampliar encaixe','Zoom into socket','Agrandir la prise'),()=>openPreview(cur.step.id,false)),
       !app.auto&&narrator.step(stepText(cur.step),stepCare(app.sim,cur.step)?.textContent),
       btn(t(app.auto ? 'proc.pause' : 'proc.auto'), autoPlay),
       ['teardown','guided'].includes(app.procKind)&&btn(app.sim.isFullyAssembled()?assembleLabel():t('proc.reassemble'),app.sim.isFullyAssembled()?assembleDirect:startReassembly,{disabled:app.auto}),
@@ -938,6 +941,11 @@ function openPreview(id, guided) {
         !info && h('p', { class: 'hint' }, t('details.noInfo')),
         p.soldered && h('p', { class: 'note incompatible' }, t('why.soldered', { part: tl(p.name) })))),
     h('div', { class: 'dlg-foot' },
+      ['connector','latch'].includes(p.kind)&&[.75,1.33].map(factor=>btn(factor<1?'Zoom +':'Zoom −',()=>{
+        const {camera,orbit}=app.preview;
+        camera.position.sub(orbit.target).multiplyScalar(factor).add(orbit.target);
+        orbit.update();
+      })),
       ['cpuPackage','m2ssd'].includes(p.geo.type)&&btn(say('Camadas','Layers','Couches'),()=>app.preview.reveal()),
       !FRAMED&&btn('GLB',async()=>{
         const buffer=await app.preview.binary();

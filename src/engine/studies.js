@@ -144,6 +144,7 @@ export function studyScene(canvas,pi,pick){
     const hit=ray.intersectObjects(parts,false).find(h=>h.object.visible);if(hit)pick(hit.object.userData.id);
   };
   return {
+    snapshot(){draw();return canvas;},
     fit,
     update(selected,amount,solo,step=null,reverse=false,done=false){
       const order=sequence(pi);

@@ -754,3 +754,15 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .guidePhoto summary{cursor:pointer;font-weight:650}
 .guidePhoto img{display:block;width:100%;object-fit:contain;max-height:30vh;margin:8px auto}
 .guidePhoto label,.guidePhoto input{display:block;max-width:100%;font-size:13px;margin-top:6px}
+.cameraCompare{position:relative;height:min(50vh,480px);background:#0c1520;overflow:hidden;touch-action:none;cursor:move;border-radius:14px}
+.cameraCompare :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.photoNav,.repairPage{display:grid;gap:12px;margin:14px 0}
+.photoNav{grid-template-columns:auto minmax(0,1fr) auto}
+.photoNav select{min-width:0;width:100%}
+.repairPage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);line-height:1.5}
+.photoZoom{overflow:auto;max-height:49vh;border-radius:12px;background:#102030}
+.photoZoom img{width:100%;display:block;max-width:none}
+.repairPage .rowline{margin-top:10px}
+.guidePhoto input[type=file]{margin-bottom:12px}
+@media(max-width:660px){.repairPage{grid-template-columns:1fr}.photoNav{grid-template-columns:1fr 1fr}.photoNav select{grid-area:1/1/2/3}.photoZoom{max-height:33vh}}
+.cameraPin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;border:2px solid #57ffbe;box-shadow:0 0 0 2px #132737}

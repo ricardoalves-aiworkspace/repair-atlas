@@ -177,6 +177,7 @@ export function seriesScene(canvas,item){
   let frame,lastTarget,manual=false;
   orbit.addEventListener("start",()=>{manual=true;});
   return {
+    snapshot(){draw();return canvas;},
     fit:()=>{manual=true;resize();},
     guide(spread,removed,target,reverse,follow=true){
       cancelAnimationFrame(frame);

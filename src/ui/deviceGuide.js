@@ -1,3 +1,5 @@
+import {cameraButton} from './benchVision.js';
+import {photoGuide} from './photoGuide.js';
 import {reference,estimate} from './guideExtras.js';
 import {guideVoice} from './guideVoice.js';
 import {trayButton} from './tray.js';
@@ -77,13 +79,14 @@ export function deviceGuide(m,follow=true){
     ' ',h('a',{href:source,target:'_blank',rel:'noopener noreferrer'},s('Fabricante ↗','Manufacturer ↗','Fabricant ↗'))),
     h('div',{class:'guideLayout'},h('section',null,canvas,
       h('div',{class:'rowline'},family&&h('label',null,s('Separação','Spread','Écart'),slider),button(s('Centralizar','Center','Centrer'),()=>view?.fit()),save)),
-      h('section',null,reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
+      h('section',null,photoGuide(m),reference(m),goalBox,h('div',{class:'rowline'},tabs),panel,steps)),
     h('div',{class:'rowline'},button(s('Explorar e praticar','Explore and practice','Explorer et pratiquer'),()=>{dialog.close();if(family)inspectSeries(m);else studies(study);}),
     button(s('Reiniciar guia','Restart guide','Recommencer'),()=>{
       if(confirm(s('Voltar ao aparelho montado?','Reset to assembled?','Revenir à l’appareil assemblé ?')))change(guideState(order));
     })));
   try{view=family?seriesScene(canvas,m):studyScene(canvas,study===0,()=>{});}
   catch{canvas.replaceWith(h('p',null,s('3D indisponível. Continue pela lista de etapas.','3D unavailable. Follow the step list.','3D indisponible. Suivez la liste.')));}
+  if(view)canvas.after(cameraButton(()=>view.snapshot()));
   dialog.addEventListener('close',()=>view?.close());
   let previous=state;
   function change(next){
