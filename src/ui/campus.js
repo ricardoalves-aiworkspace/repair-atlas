@@ -1,3 +1,4 @@
+import {savedRepair} from '../core/repairProgress.js';
 import {encyclopedia,atlasTitle,roadmap,pathTitle} from './tutor.js';
 import {guide,guideTitle,moduleTips} from './learn.js';
 import {blueprint,navIcon} from './blueprint.js';
@@ -83,7 +84,7 @@ function career(sound){
 export function campus(sound){
   const {results,name}=profile();
   const rows=results.filter(r=>r.name===name),me=stats(rows);
-  const daily=cases[me.daily];
+  const daily=cases[me.daily],progress=savedRepair(name,daily);
   const nav=h('div',{class:'campusNav'},
     button(labTitle(),()=>academy(sound)),button(studiesTitle(),studies),
     button(instrumentTitle(),instruments),button(boardTitle(),circuit),button(biosTitle(),bios),
@@ -109,7 +110,7 @@ export function campus(sound){
       h('div',null,me.solved,'/',cases.length,' · ',me.total,s(' reparos aprovados',' passed repairs',' réparations validées'))),
     blueprint(),
     h('div',{class:'daily'},h('small',null,s('DESAFIO DO DIA','DAILY CHALLENGE','DÉFI DU JOUR')),
-      h('h3',null,label(daily)),h('p',null,daily.steps.length,s(' etapas · Abra, meça e repare no modelo 3D.',' steps · Open, measure and repair in 3D.',' étapes · Ouvrez, mesurez et réparez en 3D.')),button(me.dailyDone?s('Concluído ✓','Completed ✓','Terminé ✓'):s('Iniciar','Start','Commencer')+' · +50 XP',()=>academy(sound,daily)),
+      h('h3',null,label(daily)),h('p',null,daily.steps.length,s(' etapas · Abra, meça e repare no modelo 3D.',' steps · Open, measure and repair in 3D.',' étapes · Ouvrez, mesurez et réparez en 3D.')),button(progress?s('Retomar etapa ','Resume step ','Reprendre étape ')+(progress.index+1):me.dailyDone?s('Concluído ✓','Completed ✓','Terminé ✓'):s('Iniciar','Start','Commencer')+' · +50 XP',()=>academy(sound,daily)),
       h('div',null,s('Missão semanal · 3 casos distintos','Weekly mission · 3 distinct cases','Mission hebdomadaire · 3 cas distincts'),' · ',Math.min(me.weekly,3),'/3',me.weekly>=3?' ★':'')));
   const rail=h('details',{class:'rail',open:innerWidth>850},h('summary',null,t('ux.menu')),nav);
   return h('div',{class:'campus'},rail,hero);

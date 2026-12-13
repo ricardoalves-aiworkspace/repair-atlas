@@ -44,7 +44,7 @@ export function roadmap(rows,open){
         button(cards()[component[c.id]][0],()=>encyclopedia(component[c.id],go))))]));
 
 }
-const clients=['Ana','Caio','Lia','Rui','Bia','Ian','Eva','Leo','Sol'];
+const clients=['Ana','Caio','Lia','Rui','Bia','Ian','Eva','Leo','Sol','Iara'];
 export function interview(c){
   const clue=[
     s('Testei a tomada com outro equipamento. Nenhum LED acende neste PC.','The outlet works. No LEDs light up.','La prise fonctionne. Aucun voyant.'),
@@ -55,7 +55,8 @@ export function interview(c){
     s('O mesmo cabo e a mesma TV funcionam com outro aparelho.','Another device works with this TV and cable.','Ce câble et cet écran fonctionnent ailleurs.'),
     s('Retirei a folha e o aviso continua.','Paper removed, warning persists.','Papier retiré, alerte persistante.'),
     s('A fonte de teste também entra em proteção com esta placa.','A test supply also trips on this board.','Une autre alimentation se coupe également.'),
-    s('A atualização foi interrompida. Nem o logotipo aparece mais.','An update was interrupted. No logo appears.','Mise à jour interrompue. Plus de logo.')
+    s('A atualização foi interrompida. Nem o logotipo aparece mais.','An update was interrupted. No logo appears.','Mise à jour interrompue. Plus de logo.'),
+    s('Instalei dois módulos de 8 GB. Um dos grampos ficou levantado.','I fitted two 8 GB modules. One clip stayed up.','J’ai installé deux modules de 8 Go. Un clip est resté levé.')
   ][c.id];
   return h('details',{class:'interview'},h('summary',null,clients[c.id],' · ',s('Perguntar quando começou e o que já foi testado','Ask what happened and what was tested','Demander les circonstances et les essais')),h('p',null,'“',clue,'”'));
 }

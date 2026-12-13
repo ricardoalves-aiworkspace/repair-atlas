@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 0.58 — 2026-12-13
+
+- Inspeção com raio-X e lupa, cabo flexível, ações por aparelho, missão de RAM de notebook, retomada local e revisão dos erros.
+
 ## 0.57 — 2026-12-12
 
 - Ferramentas detalhadas, zoom de bancada, defeitos visuais, duas pontas de prova, bandeja e remontagem obrigatória antes do autoteste.

@@ -5,7 +5,7 @@ import {photos} from '../src/data/partPhotos.js';
 
 test('course recommends the earliest outstanding case and keeps the best result',()=>{
   const {path}=course([]);
-  assert.deepEqual(path.map(c=>c.level),[0,0,0,1,1,1,2,2]);
+  assert.deepEqual(path.map(c=>c.level),[0,0,0,1,1,1,1,2,2]);
   const progress=course([{id:0,score:70},{id:0,score:60},{id:1,score:69}]);
   assert.equal(progress.next.id,1);
   assert.equal(progress.done.length,1);

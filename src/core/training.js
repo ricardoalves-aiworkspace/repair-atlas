@@ -2,13 +2,18 @@
 import { L, tl } from '../i18n/index.js';
 export const say = (pt,en,fr) => tl(L(pt,en,fr));
 export const titles = {
-  desktop:L('Desktop','Desktop','PC de bureau'), gaming:L('PC gamer','Gaming PC','PC de jeu'),
+  laptop:L('Notebook','Laptop','Portable'),desktop:L('Desktop','Desktop','PC de bureau'), gaming:L('PC gamer','Gaming PC','PC de jeu'),
   server:L('Servidor','Server','Serveur'), mini:L('Mini PC','Mini PC','Mini PC'),
   mobile:L('Smartphone','Smartphone','Smartphone'), console:L('Console','Console','Console'),
   printer:L('Impressora','Printer','Imprimante'),
 };
 // Stages on the generic training rig, independent of model-specific teardown guides.
 export const handling={
+  supply:[L('Liberar plugue ATX','Release ATX plug','Libérer la prise ATX'),L('Solte a presilha do plugue de alimentação da placa. A troca virtual inclui a reconexão.','Release the board power plug. Virtual replacement includes reconnection.','Libérez la prise. Le remplacement virtuel inclut la reconnexion.')],
+  battery:[L('Desconectar bateria','Disconnect battery','Débrancher la batterie'),L('Levante o conector da bateria pela extremidade rígida. A substituição virtual reconecta a nova bateria.','Lift the battery connector by its rigid end. Replacement reconnects the new battery.','Soulevez le connecteur rigide. Le remplacement reconnecte la batterie.')],
+  hdmi:[L('Alinhar porta HDMI','Align HDMI port','Aligner le port HDMI'),L('Alinhe o suporte da saída de vídeo antes de reposicionar o conector com a pinça.','Align the port bracket before using tweezers to reseat the connector.','Alignez le support avant de repositionner le connecteur avec la pince.')],
+  sodimm:[L('Abrir grampos da RAM','Open RAM clips','Ouvrir les clips RAM'),L('Libere os dois grampos laterais do módulo SO-DIMM. Cada grampo tem um ponto marcado.','Release both side clips on the SO-DIMM. Each has its own target.','Libérez les deux clips latéraux du module SO-DIMM.')],
+  insert:[L('Reencaixar SO-DIMM','Reseat SO-DIMM','Réinsérer la SO-DIMM'),L('Alinhe o recorte da memória com a guia do encaixe e pressione até os grampos fecharem.','Align the notch with the slot and press until the clips close.','Alignez l’encoche et appuyez pour fermer les clips.')],
   unlock:[L('Abrir trava','Open latch','Ouvrir le verrou'),L('Levante a trava do cabo da proteção. O cabo ainda está encaixado.','Lift the retaining latch. The cable is still connected.','Relevez le verrou. La nappe reste branchée.')],
   unplug:[L('Retirar cabo','Remove cable','Retirer la nappe'),L('Desencaixe o cabo pela ponta reforçada para liberar a proteção interna.','Pull the reinforced tab to free the shield.','Tirez sur la languette renforcée pour libérer la protection.')],
   lift:[L('Retirar proteção','Lift shield','Retirer la protection'),L('Retire a proteção para revelar os pontos de teste da bancada.','Lift the shield to expose the test pads.','Retirez la protection pour exposer les points de mesure.')],
@@ -42,15 +47,16 @@ for(const [id,[name,instruction]] of Object.entries(handling)){
   tasks[id]=instruction;
 }
 export const cases = [
-  ['desktop',0,L('Sem sinal de energia','No power','Pas d’alimentation'),L('Entrada 0 V · fonte inativa','Input 0 V · supply inactive','Entrée 0 V · alimentation inactive'),L('Fonte inoperante','Failed supply','Alimentation défaillante'),'service'],
+  ['desktop',0,L('Sem sinal de energia','No power','Pas d’alimentation'),L('Entrada 0 V · fonte inativa','Input 0 V · supply inactive','Entrée 0 V · alimentation inactive'),L('Fonte inoperante','Failed supply','Alimentation défaillante'),'supply service'],
   ['gaming',0,L('Desliga sob carga','Shuts down under load','Arrêt en charge'),L('12 V · CPU 99 °C · dissipador obstruído','12 V · CPU 99 °C · blocked heatsink','12 V · CPU 99 °C · radiateur obstrué'),L('Superaquecimento','Overheating','Surchauffe'),'brush paste'],
   ['server',1,L('Falha no POST','POST failure','Échec du POST'),L('12 V · ECC DIMM B2 · 38 erros','12 V · ECC DIMM B2 · 38 errors','12 V · ECC DIMM B2 · 38 erreurs'),L('Memória defeituosa','Faulty memory','Mémoire défectueuse'),'service'],
   ['mini',1,L('Sistema não encontrado','System not found','Système introuvable'),L('3,3 V · NVMe ausente no inventário','3.3 V · NVMe absent from inventory','3,3 V · NVMe absent de l’inventaire'),L('SSD não reconhecido','SSD not detected','SSD non détecté'),'service'],
-  ['mobile',0,L('Desliga com 40%','Shuts down at 40%','Arrêt à 40 %'),L('3,1 V · capacidade residual 48%','3.1 V · remaining capacity 48%','3,1 V · capacité résiduelle 48 %'),L('Bateria degradada','Worn battery','Batterie usée'),'service'],
-  ['console',1,L('Som sem imagem','Audio without video','Son sans image'),L('5 V · sinal de vídeo interrompido no conector','5 V · video signal lost at connector','5 V · perte vidéo au connecteur'),L('Falha de conexão de vídeo','Video connection fault','Connexion vidéo défaillante'),'pin'],
+  ['mobile',0,L('Desliga com 40%','Shuts down at 40%','Arrêt à 40 %'),L('3,1 V · capacidade residual 48%','3.1 V · remaining capacity 48%','3,1 V · capacité résiduelle 48 %'),L('Bateria degradada','Worn battery','Batterie usée'),'battery service'],
+  ['console',1,L('Som sem imagem','Audio without video','Son sans image'),L('5 V · sinal de vídeo interrompido no conector','5 V · video signal lost at connector','5 V · perte vidéo au connecteur'),L('Falha de conexão de vídeo','Video connection fault','Connexion vidéo défaillante'),'hdmi pin'],
   ['printer',1,L('Folha presa','Paper jam','Bourrage papier'),L('24 V · sensor óptico coberto de pó','24 V · dusty optical sensor','24 V · capteur optique poussiéreux'),L('Sensor obstruído','Blocked sensor','Capteur obstrué'),'brush'],
   ['desktop',2,L('Proteção da fonte ativada','Supply protection triggered','Protection activée'),L('Linha isolada · 0,02 Ω · referência 80 Ω','Isolated rail · 0.02 Ω · expected 80 Ω','Ligne isolée · 0,02 Ω · référence 80 Ω'),L('Curto na placa','Board short','Court-circuit sur carte'),'service'],
-  ['mini',2,L('Reinicia antes do POST','Restarts before POST','Redémarrage avant POST'),L('3,3 V · checksum UEFI inválido','3.3 V · invalid UEFI checksum','3,3 V · somme UEFI incorrecte'),L('Firmware corrompido','Corrupt firmware','Micrologiciel corrompu'),'service']
+  ['mini',2,L('Reinicia antes do POST','Restarts before POST','Redémarrage avant POST'),L('3,3 V · checksum UEFI inválido','3.3 V · invalid UEFI checksum','3,3 V · somme UEFI incorrecte'),L('Firmware corrompido','Corrupt firmware','Micrologiciel corrompu'),'service'],
+  ['laptop',1,L('Só reconhece metade da RAM','Only half the RAM detected','Moitié de la RAM détectée'),L('1,2 V · SO-DIMM B ausente · 8/16 GB','1.2 V · SO-DIMM B missing · 8/16 GB','1,2 V · SO-DIMM B absente · 8/16 Go'),L('Memória mal encaixada','Poorly seated memory','Mémoire mal insérée'),'sodimm insert']
 ].map(([type,level,symptom,reading,cause,repair],id)=>({
   id,type,level,symptom,reading,cause,
   steps:['esd',type==='mobile' ? 'pry':'driver','unlock','unplug','lift','meter','diagnosis','correction',...repair.split(' '),'seat','plug','lock','close',type==='mobile'?'snap':'tighten','test']
@@ -83,9 +89,10 @@ export const corrections = [
   L('Reconectar a saída de vídeo','Reconnect video output','Reconnecter la sortie vidéo'),
   L('Limpar o sensor óptico','Clean optical sensor','Nettoyer le capteur optique'),
   L('Isolar e substituir a placa virtual','Isolate and replace virtual board','Isoler et remplacer la carte virtuelle'),
-  L('Recuperar o firmware do modelo','Recover model firmware','Restaurer le micrologiciel du modèle')
+  L('Recuperar o firmware do modelo','Recover model firmware','Restaurer le micrologiciel du modèle'),
+  L('Reinstalar a RAM do notebook','Refit laptop RAM','Réinstaller la RAM du portable')
 ];
 export const verification = [
   '12 V · POST OK','CPU 68 °C · OK','ECC B2 · 0 · OK','NVMe · OK',
-  '4,1 V · 100% · OK','HDMI · OK','PAPER · OK','80 Ω · OK','UEFI · POST OK'
+  '4,1 V · 100% · OK','HDMI · OK','PAPER · OK','80 Ω · OK','UEFI · POST OK','SO-DIMM A+B · 16 GB · OK'
 ];

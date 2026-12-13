@@ -503,7 +503,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .top { background:var(--panel); box-shadow:0 1px 8px #152f4408; }
 .home .top { padding-inline:max(4vw,(100vw - 1360px)/2); }
 .home .brand b { font-size:22px; }
-.home .brand b::after { content:"0.57"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.home .brand b::after { content:"0.58"; font:600 11px monospace; background:var(--panel2); color:var(--dim); padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
 .home #actions .btn { border:0; }
 #catalog { width:min(92%,1360px); margin:26px auto 50px; }
 #catalog h1 { font-size:clamp(23px,2.35vw,32px); }
@@ -698,3 +698,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .targets .repairTarget.negative,.practice .dragHandle.negative{background:#192333;color:white}
 .targets .repairTarget.positive,.targets .repairTarget.negative{font-size:11px;width:42px;height:42px}
 .targets .repairTarget.ready{outline:4px solid #00ae80}
+.inspectionLens{position:absolute;top:6px;width:min(132px,42%);aspect-ratio:1;border:3px solid white;border-radius:50%;box-shadow:0 3px 14px #07152570;pointer-events:none;z-index:1}
+.resumeState{color:var(--accent);font-weight:600}
+.reviewRow{border-left:3px solid #db9528;background:var(--panel2);padding:10px;margin:8px 0;border-radius:6px;line-height:1.45}
+.reviewRow p{margin:5px 0}

@@ -6,8 +6,10 @@ export function day(at=Date.now()){
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 }
 function dailyCase(today){
-  const id=today%cases.length;
-  return cases[id].type==='printer'?4:id;
+  // Preserve historical daily bonuses. From Dec 13 the laptop fills the deferred printer slot.
+  const id=today%9;
+  if(cases[id].type!=='printer')return id;
+  return today>=Date.UTC(2026,11,13)/86400000?9:4;
 }
 export function stats(rows,today=day()){
   const pass=rows.filter(r=>r.score>=70);

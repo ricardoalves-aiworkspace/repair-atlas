@@ -6,8 +6,8 @@ import { Sim } from '../src/core/sim.js';
 import { cases, tools, tasks, titles, evaluate, points, qualified } from '../src/core/training.js';
 
 test('every practical case has a solution, localized clues and matching tools',()=>{
-  assert.equal(new Set(cases.map(c=>c.type)).size,7);
-  assert.equal(cases.length,9);
+  assert.equal(new Set(cases.map(c=>c.type)).size,8);
+  assert.equal(cases.length,10);
   for(const c of cases){
     assert.equal(c.steps.at(-1),'test');
     for(const lang of ['pt','en','fr']){

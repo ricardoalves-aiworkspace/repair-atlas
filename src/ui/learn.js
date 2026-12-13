@@ -23,7 +23,8 @@ export const lessons=()=>[
   s('O áudio confirma que o console iniciou. A interrupção no conector HDMI impede que a imagem chegue à tela.','Audio confirms startup. A broken HDMI path blocks video.','Le son confirme le démarrage. La liaison HDMI coupe la vidéo.'),
   s('O sensor usa luz para detectar papel. Poeira pode bloquear a luz e simular uma folha presa.','Dust blocks the optical paper sensor.','La poussière bloque le capteur optique.'),
   s('Resistência indica oposição à corrente. Nesta simulação, 0,02 Ω fica muito abaixo dos 80 Ω esperados na placa isolada.','0.02 Ω is far below the expected 80 Ω on this isolated board.','0,02 Ω est très inférieur aux 80 Ω attendus sur cette carte isolée.'),
-  s('A UEFI prepara o hardware para iniciar. A soma de verificação inválida indica que o conteúdo do firmware foi alterado.','UEFI starts the hardware. An invalid checksum suggests damaged firmware.','L’UEFI initialise le matériel. La somme invalide indique une altération.')
+  s('A UEFI prepara o hardware para iniciar. A soma de verificação inválida indica que o conteúdo do firmware foi alterado.','UEFI starts the hardware. An invalid checksum suggests damaged firmware.','L’UEFI initialise le matériel. La somme invalide indique une altération.'),
+  s('SO-DIMM é um formato compacto de memória. O encaixe B está ausente do inventário, embora o notebook tenha dois módulos de 8 GB. Confira os grampos.','SO-DIMM is compact RAM. Slot B is missing despite two 8 GB modules. Check the clips.','La SO-DIMM est compacte. Le système ne voit pas le second module de 8 Go. Vérifiez les clips.')
 ];
 export const guideTitle=()=>s('Como usar','How to use','Mode d’emploi');
 export function guide(nav,start){
