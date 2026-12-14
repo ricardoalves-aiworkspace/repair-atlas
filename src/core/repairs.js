@@ -33,6 +33,8 @@ export function simulatorGoals(m,sim){
     }
     return goals;
   }
+  if(m.shell==='sl15')return {cover:4,keyboard:2,storage:3,screen:1};
+  if(m.shell==='air')return {cover:4,battery:2,cooling:3,board:1};
   if(m===extras[0])return {cover:8,fan:10,board:0,storage:7};
   if(m===extras[1])return {battery:19,screen:22,keyboard:1,storage:3,ram:2,speaker:20,board:18};
   if(m.type==='desktop')return {cover:4,storage:2,ram:5,fan:3,power:6,board:1};

@@ -1,3 +1,4 @@
+import {chassis} from '../data/chassis.js';
 import {benchHeader} from './benchHeader.js';
 import {hardware} from './hardware.js';
 import {validHardware} from '../core/hardware.js';
@@ -90,7 +91,7 @@ export async function assist3D(model,describe,variant,offer,issue,follow=true){
   const use=btn('Usar aparelho',()=>mode(true));
   const dismantle=btn('Desmontar e montar',()=>mode(false));
   const controls=h('div',{class:'hwSteps'},select,info,jump,h('div',{class:'rowline'},back,btn('Ver etapa',()=>draw(position)),next));
-  const rail=h('aside',{class:'hwRail'},controls,diagnosis,link.panel,tools,
+  const rail=h('aside',{class:'hwRail'},controls,model.shell&&h('p',null,'Estudo 3D esquemático · ',model.code,'. ',chassis[model.shell].note,' ',h('a',{href:model.url,target:'_blank',rel:'noopener'},'Fonte do fabricante ↗')),diagnosis,link.panel,tools,
     h('small',null,'Simulação ilustrativa · ',sim?sim.variant?.code||model.name:'Modelo por família','. Confira a revisão no aparelho real.'));
   const guide=!sim&&btn(issue?'Ver reparo':'Guia passo a passo',()=>{
     if(issue)photoGuide(model,goals,target=>deviceGuide(model,follow,target),issue).click();

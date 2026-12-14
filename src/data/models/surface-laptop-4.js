@@ -36,7 +36,7 @@ const variants = [
 ];
 
 const specs = [
-  { k: L('Modelos (13,5")', 'Models (13.5")', 'Modèles (13,5")'), v: L('1950 Alcantara / 1951 metálico (Intel); 1958 Alcantara / 1959 metálico (AMD). 15" (1953, 1979) não é simulado.', '1950 Alcantara / 1951 metal (Intel); 1958 Alcantara / 1959 metal (AMD). 15" (1953, 1979) is not simulated.', '1950 Alcantara / 1951 métal (Intel) ; 1958 Alcantara / 1959 métal (AMD). Le 15" (1953, 1979) n’est pas simulé.'), conf: 'confirmed', src: ['parts'] },
+  { k: L('Modelos (13,5")', 'Models (13.5")', 'Modèles (13,5")'), v: L('1950 Alcantara / 1951 metálico (Intel); 1958 Alcantara / 1959 metálico (AMD). 15" (1953, 1979) tem estudo separado.', '1950 Alcantara / 1951 metal (Intel); 1958 Alcantara / 1959 metal (AMD). 15" (1953, 1979) has a separate study.', '1950 Alcantara / 1951 métal (Intel) ; 1958 Alcantara / 1959 métal (AMD). Le 15" (1953, 1979) a une étude distincte.'), conf: 'confirmed', src: ['parts'] },
   { k: L('Dimensões', 'Dimensions', 'Dimensions'), v: '308 × 223 × 14.5 mm', conf: 'confirmed', src: ['dim'] },
   { k: L('Peso', 'Weight', 'Poids'), v: L('1.265 g (Alcantara) / 1.288 g (metálico)', '1,265 g (Alcantara) / 1,288 g (metal)', '1 265 g (Alcantara) / 1 288 g (métal)'), conf: 'confirmed', src: ['dim'] },
   { k: L('Tela', 'Display', 'Écran'), v: L('13,5" 2256 × 1504 (3:2), touch', '13.5" 2256 × 1504 (3:2), touch', '13,5" 2256 × 1504 (3:2), tactile'), conf: 'confirmed', src: ['dim'] },
@@ -82,7 +82,7 @@ export default {
   family: 'Surface',
   kind: 'laptop',
   year: 2021,
-  codes: ['1950', '1951', '1958', '1959', '1952', '1953', '1978', '1979', 'Surface_Laptop_4', 'Surface Laptop 4', 'SL4'],
+  codes: ['1950', '1951', '1958', '1959', '1952', '1978', 'Surface_Laptop_4', 'Surface Laptop 4', 'SL4'],
   status: 'modeled',
   confidence: L(
     'Ordem de desmontagem, fixações, peças de serviço e regras (rSSD isola a bateria, teclado até 45°, peças de uso único): confirmadas no guia oficial da Microsoft. Posições e formas internas: aproximadas a partir dos desenhos do guia — não são dados CAD. Só o 13,5" é simulado.',

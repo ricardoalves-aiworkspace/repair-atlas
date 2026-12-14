@@ -36,7 +36,7 @@ const variants = [
 ];
 
 const specs = [
-  { k: L('Modelos (13,5")', 'Models (13.5")', 'Modèles (13,5")'), v: L('1867 Alcantara / 1868 metálico. 15" (1872 Intel, 1873 AMD) não é simulado.', '1867 Alcantara / 1868 metal. 15" (1872 Intel, 1873 AMD) is not simulated.', '1867 Alcantara / 1868 métal. Le 15" (1872 Intel, 1873 AMD) n’est pas simulé.'), conf: 'confirmed', src: ['parts', 'sku'] },
+  { k: L('Modelos (13,5")', 'Models (13.5")', 'Modèles (13,5")'), v: L('1867 Alcantara / 1868 metálico. 15" (1872 Intel, 1873 AMD) tem estudo separado.', '1867 Alcantara / 1868 metal. 15" (1872 Intel, 1873 AMD) has a separate study.', '1867 Alcantara / 1868 métal. Le 15" (1872 Intel, 1873 AMD) a une étude distincte.'), conf: 'confirmed', src: ['parts', 'sku'] },
   { k: L('Dimensões', 'Dimensions', 'Dimensions'), v: '308 × 223 × 14.5 mm', conf: 'confirmed', src: ['feat'] },
   { k: L('Peso', 'Weight', 'Poids'), v: L('1.288 g (Sandstone, Matte Black, metálico) / 1.265 g (Platinum, Cobalt Blue, Alcantara)', '1,288 g (Sandstone, Matte Black, metal) / 1,265 g (Platinum, Cobalt Blue, Alcantara)', '1 288 g (Sandstone, Matte Black, métal) / 1 265 g (Platinum, Cobalt Blue, Alcantara)'), conf: 'confirmed', src: ['feat'] },
   { k: L('Tela', 'Display', 'Écran'), v: L('13,5" PixelSense 2256 × 1504 (201 PPI, 3:2), touch 10 pontos, compatível com Surface Pen', '13.5" PixelSense 2256 × 1504 (201 PPI, 3:2), 10-point touch, Surface Pen enabled', '13,5" PixelSense 2256 × 1504 (201 PPI, 3:2), tactile 10 points, compatible Surface Pen'), conf: 'confirmed', src: ['feat'] },
@@ -92,7 +92,7 @@ export default {
   family: 'Surface',
   kind: 'laptop',
   year: 2019,
-  codes: ['1867', '1868', '1872', '1873', 'Surface_Laptop_3', 'Surface_Laptop_3_1867:1868', 'Surface Laptop 3', 'SL3'],
+  codes: ['1867', '1868', 'Surface_Laptop_3', 'Surface_Laptop_3_1867:1868', 'Surface Laptop 3', 'SL3'],
   status: 'modeled',
   confidence: L(
     'Ordem de desmontagem, fixações, peças de serviço e regras: confirmadas no guia oficial da Microsoft, comum ao Laptop 3 e ao Laptop 4. Processador, memória, Wi-Fi e rSSD: página de especificações e lista de peças da Microsoft. Posições e formas internas: aproximadas a partir dos desenhos do guia — não são dados CAD. Só o 13,5" é simulado.',

@@ -1,3 +1,6 @@
+import {groupCatalog,chassisKey} from './data/chassis.js';
+import {chassisCard} from './ui/chassis.js';
+import shellThumbs from './data/shellThumbs.js';
 import {assist3D,openInvite} from './ui/family.js';
 import {matchesEpson,openEpson,printerName} from './ui/epson.js';
 import {album} from './ui/repairAlbum.js';
@@ -1165,16 +1168,35 @@ function showCatalog() {
     photoFilter.setAttribute("aria-pressed",String(photoOnly));
     const {hits:found,kind}=issueSearch(query);
     const all=found.filter(({model})=>(!photoOnly||routesFor(model).length)&&matches(model)&&(!brand||brand===(model.brand||model.manufacturer||(model===extras[0]?'Raspberry Pi':'Framework')))&&(!onlyFavorites||prefs.favorites.includes(model.id||guideKey(model))));
-    const hits=all.filter(({model})=>model.id);
-    const studyHits=all.filter(({model})=>!model.id).map(({model:m})=>{
+    const groups=groupCatalog(all);
+    const singles=groups.filter(g=>g.length===1).flat();
+    const grouped=groups.filter(g=>g.length>1).map(rows=>{
+      const m=rows[0].model;
+      return chassisCard(rows,preview(m.id?thumbnails[m.id]:shellThumbs[chassisKey(m)]),
+        (model,v,assist)=>assist||!model.id?assist3D(model,stepText,v?.id,null,kind,prefs.auto):open(model,v),
+        model=>{
+          const id=model.id||guideKey(model);
+          const star=h('button',{class:'btn','aria-label':favText+' · '+model.name,onclick:()=>{
+            prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];
+            applyPrefs();refresh();sync();
+          }});
+          function sync(){
+            const on=prefs.favorites.includes(id);
+            star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',String(on));
+          }
+          sync();return star;
+        });
+    });
+    const hits=singles.filter(({model})=>model.id);
+    const studyHits=singles.filter(({model})=>!model.id).map(({model:m})=>{
       const idx=series.indexOf(m),progress=guideProgress(m);
       const id=guideKey(m);
       const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
       }},prefs.favorites.includes(id)?'★':'☆');
       return h('article',{class:'tile'},h('button',{class:'device',onclick:()=>assist3D(m,stepText,null,null,kind,prefs.auto)},
-        preview(idx>=0?seriesThumbs[idx]:m===extras[0]?previews.pi:previews.framework),
-        h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
+        preview(m.shell?shellThumbs[m.shell]:idx>=0?seriesThumbs[idx]:m===extras[0]?previews.pi:previews.framework),
+        h('small',null,m.shell?m.brand+' · '+say('Estudo 3D esquemático','Schematic 3D study','Étude 3D schématique'):idx>=0?m.brand+' · '+familyLabel():studyLabel()),
         h('strong',null,m.name),
         h('span',{class:'metadata'},m.code||'',routesFor(m).length>0&&h('span',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('b',null,progress?.count?t('home.resume')+' →':'3D →'))),star,familyButton(m));
     });
@@ -1190,7 +1212,7 @@ function showCatalog() {
     }
     const total=all.length+Number(printer);
     message.textContent=total===1?say('1 guia disponível','1 guide available','1 guide disponible'):total?total+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
-    clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
+    clear(cards, grouped,hits.map(({model,variant}) => h('article',{class:'tile'},
       h('button',{class:'star','aria-label':favText+' · '+model.name,'aria-pressed':String(prefs.favorites.includes(model.id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(model.id)?prefs.favorites.filter(id=>id!==model.id):[...prefs.favorites,model.id];
         applyPrefs();refresh();

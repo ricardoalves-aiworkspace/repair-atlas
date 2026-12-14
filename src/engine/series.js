@@ -10,7 +10,9 @@ export function seriesScene(canvas,item,pick){
   const camera=new T.PerspectiveCamera(35,1,.05,130),orbit=new OrbitControls(camera,canvas);
   const phone=['phone','tablet','handheld'].includes(item.type),compact=['mini','console'].includes(item.type),game=item.type==='gaming';
   const handheld=item.type==='handheld',tablet=item.type==='tablet';
-  const tower=item.type==='desktop';
+  const tower=item.type==='desktop',surface=item.shell==='sl15';
+  const layer=i=>tower?[0,1,2,3,5,2,2,3][i]:surface?[0,0,3,1,-2][i]:i;
+  const direction=i=>surface&&i===4?-1:1;
   const w=tower?9:handheld?9:tablet?6.4:phone?4.4:compact?8:10,d=tower?10:handheld?5:phone?9:compact?8:6.6;
   const dark=0x182434,steel=0xb9c5d0,gold=0xd38938;
   const arrow=guideArrow(scene);
@@ -31,7 +33,20 @@ export function seriesScene(canvas,item,pick){
   }
   box(0,0,0,0,w,.32,d,steel);
   box(0,0,.17,0,w-.24,.07,d-.25,dark);
-  if(tower){
+  if(surface){
+    // Layer study: display, removable SSD, keyboard deck, feet.
+    box(0,0,.28,1.55,8,.18,2.5,dark);
+    box(0,0,.29,-1.45,8,.2,2.45,0x156353);
+    box(1,0,.55,-3.2,w,.25,6.5,steel).rotation.x=1.52;
+    box(1,0,.57,-3.04,w-.25,.06,6.24,dark).rotation.x=1.52;
+    groups[1].children.forEach(part=>part.position.y+=3.08);
+    box(3,-3,.55,-1.4,.85,.16,1.28,0x20446d);
+    box(3,-3,.64,-1.4,.66,.04,.78,steel);
+    box(2,0,.87,0,w,.2,d,steel);
+    for(let r=0;r<6;r++)for(let k=0;k<14;k++)box(2,(k-6.5)*.55,1,-2.55+r*.55,.49,.08,.45,dark);
+    box(2,0,1,1.92,3,.05,1.9,0x98a7b8);
+    for(const x of [-4.4,4.4])for(const z of [-2.8,2.8])box(4,x,-.21,z,.5,.15,.45,dark);
+  }else if(tower){
     // Tower on its side, service panel facing the camera.
     const office=item.layout==='office',gaming=item.layout==='gaming';
     for(const x of [-4.38,4.38])box(0,x,1.45,0,.18,2.9,9.8,dark);
@@ -171,7 +186,10 @@ export function seriesScene(canvas,item,pick){
     box(1,0,.48,4.28,.84,.27,.4,steel);
     box(2,.85,.73,1.05,.35,.06,5.6,gold);
   }else{
-    for(const x of game?[-3.45,3.45]:[-3.45]){
+    if(item.shell==='air'){
+      box(3,0,.68,-1.58,7.6,.13,1.72,dark);
+      for(const x of [-4.42,4.42])box(3,x,.6,.56,.55,.25,4.4,0x34383d);
+    }else for(const x of game?[-3.45,3.45]:[-3.45]){
       for(let i=0;i<21;i++){
         const a=i*Math.PI*2/21;
         box(3,x+.65*Math.sin(a),.61,-1.5+.65*Math.cos(a),.12,.35,.92,dark).rotation.y=a+.36;
@@ -179,8 +197,10 @@ export function seriesScene(canvas,item,pick){
       box(3,x,.61,-1.5,.55,.42,.55,steel);
       box(3,x*.53,.78,-2.44,3.8,.14,.28,gold);
     }
+    if(item.shell!=='air'){
     box(1,1.86,.49,-1.38,.68,.16,2.22,0x134f88);
     for(let i=0;i<3;i++)box(1,1.86,.62,-2+i*.63,.54,.12,.5,dark);
+    }
     for(let i=-1;i<=1;i++)box(2,i*2.47,.65,1.71,2.35,.07,2.23,0x304154);
   }
   if(item.name.includes('Ultra')){
@@ -188,7 +208,10 @@ export function seriesScene(canvas,item,pick){
     extra.position.set(-.43,.76,-3.62);groups[3].add(extra);
   }
   for(let j=0;j<18;j++)box(1,(j-8.5)*.17,.44,phone?-1.52:-.35,.085,.06,.21,gold);
-  box(4,0,1.02,0,w,.17,d,profile?.[2]??(game?0x253242:0x81919e));
+  if(item.shell?.startsWith('hp')){
+    box(4,0,1.02,-.48,w,.17,d-1.1,dark);
+    box(2,0,1.02,2.8,w-.3,.25,.93,0x343b46);
+  }else box(4,0,1.02,0,w,.17,d,profile?.[2]??(game?0x253242:0x81919e));
   }
   const chip=groups[1].children[1]||groups[1].children[0];
   const ratio=tower||compact||tablet||handheld?1:Number(item.size)/(phone?6.2:15.6);
@@ -197,8 +220,8 @@ export function seriesScene(canvas,item,pick){
   const resize=()=>{
     const a=canvas.clientWidth,b=canvas.clientHeight;if(!a||!b)return;
     renderer.setSize(a,b,false);camera.aspect=a/b;
-    camera.position.set(.28,1,.56).normalize().multiplyScalar(Math.max(tower?29:21,22/camera.aspect));
-    orbit.target.set(0,tower?2.6:1,0);camera.updateProjectionMatrix();orbit.update();draw();
+    camera.position.set(.28,1,.56).normalize().multiplyScalar(Math.max(tower?29:surface?27:21,22/camera.aspect));
+    orbit.target.set(0,tower?2.6:surface?2.7:1,0);camera.updateProjectionMatrix();orbit.update();draw();
   };
   orbit.addEventListener('change',draw);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
@@ -223,9 +246,9 @@ export function seriesScene(canvas,item,pick){
       const start=performance.now();
       const moves=groups.map((g,i)=>{
         const out=removed.includes(i),ghost=out&&target===i&&reverse;
-        const height=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread*(levels[i]??100)/100;
-        const initial=g.visible?g.position.y:height+4;
-        const end=ghost?height+1:out?height+5:height;
+        const height=layer(i)*spread*(levels[i]??100)/100;
+        const initial=g.visible?g.position.y:height+4*direction(i);
+        const end=ghost?height+direction(i):out?height+5*direction(i):height;
         const show=!out||ghost;
         const visible=g.visible;
         g.children.forEach(mesh=>{
@@ -245,11 +268,11 @@ export function seriesScene(canvas,item,pick){
         const bounds=new T.Box3().setFromObject(focus);
         if(!bounds.isEmpty()){
           const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
-          const level=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread*(levels[target]??100)/100;
-          center.y+=level-focus.position.y+(reverse?1:0);
+          const level=layer(target)*spread*(levels[target]??100)/100;
+          center.y+=level-focus.position.y+(reverse?direction(target):0);
           const from=orbit.target.clone(),offset=camera.position.clone().sub(from);
           const distance=Math.max(10,2.1*Math.max(size.x/camera.aspect,size.z,size.y));
-          const end=offset.clone().setLength(distance);
+          const end=surface?new T.Vector3(.25,target===1?.35:direction(target),target===1?1:.72).setLength(distance):offset.clone().setLength(distance);
           moves.push(k=>{
             if(manual)return;
             orbit.target.lerpVectors(from,center,k);
@@ -261,8 +284,8 @@ export function seriesScene(canvas,item,pick){
       arrow(null);
       if(groups[target]){
         const center=new T.Box3().setFromObject(groups[target]).getCenter(new T.Vector3());
-        center.y+=(tower?[0,1,2,3,5,2,2,3][target]:target)*spread*(levels[target]??100)/100-groups[target].position.y;
-        moves.push(k=>arrow(center,new T.Vector3(0,1,0),1.6,reverse,k));
+        center.y+=layer(target)*spread*(levels[target]??100)/100-groups[target].position.y;
+        moves.push(k=>arrow(center,new T.Vector3(0,direction(target),0),1.6,reverse,k));
       }
       function tick(now){
         const k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-start)/400);
@@ -300,7 +323,7 @@ export function seriesScene(canvas,item,pick){
       tick(start);
     },
     update(spread,hidden,damage,heat){
-      groups.forEach((g,i)=>{g.visible=!hidden.has(i);g.position.y=(tower?[0,1,2,3,5,2,2,3][i]:i)*spread;});
+      groups.forEach((g,i)=>{g.visible=!hidden.has(i);g.position.y=layer(i)*spread;});
       groups[1].children[0].material.color.set(damage===2?0xad5924:damage===1?0x148ac4:0x116352);
       groups[4].rotation.z=damage===3 ? .09:0;
       chip.material.emissive.setRGB(Math.max(0,heat-40)/60,.02,0);

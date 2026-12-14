@@ -1,3 +1,4 @@
+import {shellStudies} from './chassis.js';
 export const series=[
   {
     "brand": "Samsung",
@@ -515,5 +516,6 @@ export const series=[
   {"name": "iPhone 11 Pro", "brand": "Apple", "code": "A2215", "type": "phone", "size": "5.8", "url": "https://www.ifixit.com/Device/iPhone_11_Pro"},
   {"name": "iPhone 15 Pro", "brand": "Apple", "code": "A3102", "type": "phone", "size": "6.1", "url": "https://www.ifixit.com/Device/iPhone_15_Pro"},
   {"name": "ThinkPad T470", "brand": "Lenovo", "code": "20HD", "type": "laptop", "size": "14", "url": "https://www.ifixit.com/Device/Lenovo_ThinkPad_T470"},
-  {"name": "Xbox One X", "brand": "Microsoft", "code": "1787", "type": "console", "size": "\u2014", "url": "https://www.ifixit.com/Device/Xbox_One_X"}
+  {"name": "Xbox One X", "brand": "Microsoft", "code": "1787", "type": "console", "size": "\u2014", "url": "https://www.ifixit.com/Device/Xbox_One_X"},
+  ...shellStudies
 ];

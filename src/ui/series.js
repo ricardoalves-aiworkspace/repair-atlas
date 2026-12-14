@@ -16,6 +16,7 @@ export function inspectSeries(item){
   const canvas=h('canvas',{class:'practice3d'});
   const parts=[s('Base','Base','Base'),s('Placa','Board','Carte'),compact||tower?s('Armazenamento','Storage','Stockage'):s('Bateria','Battery','Batterie'),
     phone?s('Câmeras','Cameras','Caméras'):s('Refrigeração','Cooling','Refroidissement'),s('Tampa','Cover','Capot')];
+  if(item.shell==='sl15')parts.splice(0,5,'Base','Tela','Teclado','SSD removível','Pés e fixadores');
   if(tower){
     parts[4]=s('Painel lateral','Side panel','Panneau latéral');
     parts.push('RAM',s('Fonte','Power supply','Alimentation'));

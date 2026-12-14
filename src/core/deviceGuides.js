@@ -20,7 +20,8 @@ export function findDevices(query){
     const key=normalize([model.brand,model.name,model.code,aliases[category(model)]||category(model),model===extras[1]?'11 12 DIY':''].join(' '));
     if(words.every(w=>key.includes(w)))hits.push({model,variant:null});
   }
-  return hits;
+  const generation=query.match(/surface[ _-]*laptop[ _-]*([34])\b/i);
+  return generation?hits.filter(({model})=>model.name.startsWith('Surface Laptop '+generation[1]+' ')):hits;
 }
 export function guideOrder(model){
   const i=extras.indexOf(model);

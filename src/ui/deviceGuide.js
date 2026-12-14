@@ -26,6 +26,7 @@ export function guideProgress(m){
   try{return JSON.parse(localStorage.getItem(guideKey(m)));}catch{return null;}
 }
 export function labels(m){
+  if(m.shell==='sl15')return ['Base','Tela','Teclado','SSD removível','Pés e fixadores'];
   if(extras.includes(m))return studyParts(m===extras[0]);
   const phone=['phone','tablet'].includes(m.type),tower=m.type==='desktop';
   const battery=phone||['handheld','laptop','gaming'].includes(m.type);
@@ -36,6 +37,12 @@ export function labels(m){
     'RAM',s('Fonte fechada','Sealed power supply','Bloc d’alimentation fermé'),'GPU'];
 }
 export function instruction(m,id,reverse){
+  if(m.shell==='sl15'){
+    const notes=reverse?['','Confira dobradiças, antena e cabos da tela no guia.','Reconecte o cabo antes de assentar o teclado.','O SSD restabelece a alimentação interna. Confira as conexões antes.','Use pés adesivos novos após os fixadores.']:
+      ['','Localize antena, blindagens, cabos e dobradiças no guia oficial.','O teclado tem cabo flexível. Não levante além de 45° antes de desconectar.','Nesta família, retirar o SSD isola a alimentação interna.','Desligue e desconecte o carregador. O modelo agrupa os pés e os quatro parafusos sob eles.'];
+    return {verb:reverse?'Reinstalar':'Retirar',hint:notes[id]};
+  }
+  if(m.shell==='air'&&id===3)return {verb:'Observar',hint:'Dissipação passiva, sem ventoinha. A camada térmica é ilustrativa.'};
   const pi=m===extras[0],fw=m===extras[1];
   const cable=pi?id===9:fw&&[6,7,10,11,12,13,14].includes(id);
   const screws=fw&&[5,9,15,17,23,24].includes(id);

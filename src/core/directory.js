@@ -10,6 +10,7 @@ export function compatible(model){
 }
 export const sequence=[4,2,3,1,1,3,2,4];
 export function exercise(m){
+  if(m.shell?.startsWith('hp'))return [2,4,3,1,1,3,4,2];
   if(m.type!=='desktop')return sequence;
   const remove=m.layout==='office'?[4,6,2,5,3,1]:[4,6,7,2,5,3,1];
   return [...remove,...remove.slice().reverse()];

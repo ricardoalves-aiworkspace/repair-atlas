@@ -167,9 +167,8 @@ test('search: a variant code pins that variant and never merges variants', () =>
   assert.equal(a.length, 1); assert.equal(a[0].variant?.id, 'a50j-13w');
   const b = searchCatalog('1867');
   assert.equal(b.length, 1); assert.equal(b[0].model.id, 'microsoft-surface-laptop-3'); assert.equal(b[0].variant?.id, 'sl3-1867');
-  // the 15" codes still find the model (its sheet says the 15" is not simulated) but pin no variant
-  const c = searchCatalog('1873');
-  assert.equal(c.length, 1); assert.equal(c[0].model.id, 'microsoft-surface-laptop-3'); assert.equal(c[0].variant, null);
+  // 15-inch codes belong only to the separate family study.
+  assert.equal(searchCatalog("1873").length,0);
   assert.equal(searchCatalog('dynabook')[0].variant, null);
 });
 

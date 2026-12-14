@@ -141,8 +141,9 @@ Veja também os [projetos de teste para Android, Windows e iOS](native/README.md
 | HP ProBook 650 G1 (15,6", 2013) | **3D interativo** (100 peças, 1 configuração de referência) — primeiro com bateria externa, disco de 2,5", mSATA, drive óptico e processador em soquete |
 
 Os modelos 5G do Pro 9 (1996 / 1997) têm outro guia de serviço e outro interior: a busca os encontra, a
-ficha diz que não são simulados. Os Surface Laptop 3 e 4 de 15" também não estão modelados (têm placa e chassi diferentes); a busca pelos
-códigos 1872/1873 abre o Laptop 3 de 13,5", cuja ficha diz que o de 15" não é simulado.
+ficha diz que não são simulados. Os códigos 1872/1873 e 1953/1979 abrem estudos esquemáticos de 15" separados dos simuladores de 13,5".
+
+O catálogo agrupa modelos em `src/data/chassis.js`. Cada grupo descreve o alcance do compartilhamento. O agrupamento visual não autoriza substituição de peças. As referências, regras e guias de cada modelo permanecem independentes.
 
 ### Dynabook Tecra A50-J
 
