@@ -1,3 +1,4 @@
+export const printerName='Epson EcoTank L3250';
 import {benchHeader} from './benchHeader.js';
 import {validHardware} from '../core/hardware.js';
 import {familyTools} from './familyTools.js';
@@ -99,7 +100,7 @@ export function openEpson(diagnose=false,offer,expand=false){
     h('button',{class:'btn',onclick:()=>help('start')},'Diagnóstico'),
     h('button',{class:'btn',onclick:menu},'Guia de uso')));
   dialog.append(h('div',{class:'hwLayout'},stage,rail));
-  benchHeader(dialog,'Epson EcoTank L3250');
+  benchHeader(dialog,printerName);
   const key='atlas.l3250.steps.v1';
   let saved={};
   try { saved=JSON.parse(localStorage.getItem(key))||{}; } catch {}

@@ -568,8 +568,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
   .device,.art img { transition:transform .2s ease, box-shadow .2s ease; }
   .device:hover .art img { transform:translateY(-3px) scale(1.045); }
 }
-.studyRow:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:12px; margin-top:14px; }
-.studyRow .choice { background:var(--panel); border-left:3px solid var(--accent); }
 .rail summary::after { content:'＋'; float:right; }
 .rail[open] summary::after { content:'−'; }
 @media(min-width:1081px){
@@ -596,7 +594,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .orderForm { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:14px; align-items:end; margin:18px 0; }
 .orderForm :is(input,select) { display:block; width:100%; margin-top:4px; }
 .orderForm output { color:var(--accent); font-weight:650; }
-.studyRow .seriesCard { border-left-color:#5389cc; background:linear-gradient(120deg,var(--panel),var(--panel2)); }
 .sectionControl { position:absolute; bottom:80px; right:10px; display:flex; align-items:center; gap:8px; padding:10px; z-index:6; background:var(--panel); border-radius:12px; }
 #tools { max-height:85dvh; overflow:auto; }
 .categories { display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
@@ -605,13 +602,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .categories select { margin-left:auto; }
 #catalog .chips { gap:5px; }
 #catalog .chip { font-size:12px; padding:6px 10px; }
-.seriesCard:hover { border-color:var(--accent); }
-.studyRow .seriesCard { grid-template-columns:1fr; align-content:start; }
-.seriesCard img { width:100%; height:124px; object-fit:contain; background:radial-gradient(ellipse,#d2dfe9,#f1f5f8); border-radius:8px; margin-bottom:7px; }
-@media(max-width:550px){
-  .studyRow .seriesCard { grid-template-columns:110px 1fr; align-items:center; column-gap:12px; }
-  .seriesCard img { grid-row:1/4; height:90px; margin:0; }
-}
 .pcBuilder { width:min(1160px,96vw); }
 .pcGrid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px; }
 .pcGrid section { min-width:0; }
@@ -714,9 +704,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible { outline:3px sol
 .catalogTools[open]{width:100%}
 .catalogLabs{margin-bottom:12px}
 .filtered .catalogLabs{display:none}
-.moduleCard{position:relative;min-width:0}
-.moduleCard .seriesCard{width:100%;height:100%;padding-right:38px;white-space:normal}
-.moduleCard .star{position:absolute;top:5px;right:5px}
 .guideScope{padding:12px 14px;border-left:4px solid var(--accent);background:var(--panel2);border-radius:8px;line-height:1.52;margin-bottom:16px}
 .guideScope a{color:var(--accent)}
 .guideLayout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
@@ -864,8 +851,8 @@ body.benchOpen .step-main b{font-size:18px}
 .epsonGuide .choice:has(.epPattern) { flex-direction:row; align-items:center; font-weight:bold }
 .epsonGuide h2[tabindex="-1"] { margin:12px 0; outline:none }
 
-.moduleCard:has(.familyButton),.tile:has(.familyButton) { display:flex; flex-direction:column; gap:5px }
-.moduleCard .seriesCard,.tile:has(.familyButton) .device { flex:1; height:auto }
+.tile:has(.familyButton) { display:flex; flex-direction:column; gap:5px }
+.tile:has(.familyButton) .device { flex:1; height:auto }
 .familyButton { width:100%; justify-content:center; color:var(--accent); min-height:38px }
 .familyLink,.printer3d { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); margin:6px 0; line-height:1.45 }
 .familyLink summary,.printer3d summary { cursor:pointer; font-weight:650; color:var(--accent) }

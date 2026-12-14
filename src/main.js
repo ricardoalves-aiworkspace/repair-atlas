@@ -1,5 +1,5 @@
 import {assist3D,openInvite} from './ui/family.js';
-import {matchesEpson,openEpson} from './ui/epson.js';
+import {matchesEpson,openEpson,printerName} from './ui/epson.js';
 import {album} from './ui/repairAlbum.js';
 import {layers,helpButton} from './ui/assistantPanel.js';
 import {myDevices} from './ui/myDevices.js';
@@ -17,6 +17,7 @@ import {findDevices,guideKey,guideOrder,prepareAssembly} from './core/deviceGuid
 import {guideProgress,familyLabel,studyLabel,detailedLabel} from './ui/deviceGuide.js';
 import {benchmark} from './ui/benchmark.js';
 import {pcTitle,pcBuilder} from './ui/pc.js';
+import * as previews from './data/extraPreviews.js';
 import seriesThumbs from './data/seriesThumbs.js';
 import {category,devices,extras,level,compatible} from './core/directory.js';
 import {series} from './data/series.js';
@@ -1068,7 +1069,7 @@ function showCatalog() {
     h('button', { class:'btn', 'aria-label':t('ux.settings'), title:t('ux.settings'), onclick:() => hub('settings') }));
   const search = h('input', { type:'search', value:query, placeholder:t('catalog.search'),
     'aria-label':t('catalog.search'), oninput:e => { query = e.target.value; refresh(); },
-    onkeydown:e => { if (e.key === 'Enter') {e.preventDefault(); const options=[...cards.querySelectorAll('.device'),...studyRow.querySelectorAll('.seriesCard')];
+    onkeydown:e => { if (e.key === 'Enter') {e.preventDefault(); const options=cards.querySelectorAll('.device');
       if(options.length===1)options[0].click();
       else if(options.length){
         message.textContent=say('Há vários resultados. Escolha o modelo e confira a edição.','Multiple matches. Choose the model and check its edition.','Plusieurs résultats. Choisissez le modèle et vérifiez la version.');
@@ -1082,7 +1083,7 @@ function showCatalog() {
   const favorites=btn('★ '+favText,()=>{onlyFavorites=!onlyFavorites;refresh();});
   const shortcuts=h('div',{class:'catalogActions'},btn(labTitle()+' →',()=>academy(playSound),{cls:'primary'}),btn(compareTitle(),compare));
   const familyButton=(m,v)=>h('button',{class:'btn familyButton',onclick:()=>m?assist3D(m,stepText,v?.id):openEpson('stopped',null,true)},say('Assistência 3D','3D assistance','Assistance 3D'));
-  const studyRow=h('section',{class:'studyRow'});
+  const preview=src=>h('span',{class:'art'},h('img',{src,loading:'lazy',alt:''}));
   const cards = h('div', { class:'devices' });
   const layout=btn('',()=>{
     prefs.list=!prefs.list;
@@ -1171,36 +1172,35 @@ function showCatalog() {
       const star=h('button',{class:'star','aria-label':favText+' · '+m.name,'aria-pressed':String(prefs.favorites.includes(id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
       }},prefs.favorites.includes(id)?'★':'☆');
-      return h('article',{class:'moduleCard'},h('button',{class:'choice seriesCard',onclick:()=>assist3D(m,stepText,null,null,kind,prefs.auto)},
-        idx>=0&&h('img',{src:seriesThumbs[idx],loading:'lazy',alt:''}),
+      return h('article',{class:'tile'},h('button',{class:'device',onclick:()=>assist3D(m,stepText,null,null,kind,prefs.auto)},
+        preview(idx>=0?seriesThumbs[idx]:m===extras[0]?previews.pi:previews.framework),
         h('small',null,idx>=0?m.brand+' · '+familyLabel():studyLabel()),
-        h('b',null,m.name,' →'),routesFor(m).length>0&&h('small',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('small',null,m.code||'',progress?.count?' · '+t('home.resume'):'')),star,familyButton(m));
+        h('strong',null,m.name),
+        h('span',{class:'metadata'},m.code||'',routesFor(m).length>0&&h('span',{class:'photoBadge'},routesFor(m).length,say(' reparos com fotos',' photo repairs',' réparations photo')),h('b',null,progress?.count?t('home.resume')+' →':'3D →'))),star,familyButton(m));
     });
     const printer=matchesEpson(query)&&(!selectedType||selectedType==='printer')&&(!brand||brand==='Epson')&&!photoOnly&&+difficulty.value<=1&&(!onlyFavorites||prefs.favorites.includes('epson-l3250'));
     if(printer){
       const id='epson-l3250';
       const favorite=prefs.favorites.includes(id);
-      studyHits.unshift(h('article',{class:'moduleCard'},
-        h('button',{class:'choice seriesCard',onclick:()=>openEpson()},h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('b',null,'Epson EcoTank L3250',' →'),h('small',null,say('Bancada 3D','3D workbench','Atelier 3D'),' · PT-BR')),
+      studyHits.unshift(h('article',{class:'tile'},
+        h('button',{class:'device',onclick:()=>openEpson()},preview(previews.epson),h('small',null,'EPSON · '+say('Impressora','Printer','Imprimante')),h('strong',null,printerName),h('span',{class:'metadata'},'PT-BR',h('b',null,say('Bancada 3D','3D workbench','Atelier 3D'),' →'))),
         h('button',{class:'star','aria-label':favText+' · Epson L3250','aria-pressed':String(favorite),onclick:()=>{
           prefs.favorites=favorite?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];applyPrefs();refresh();
         }},favorite?'★':'☆'),familyButton()));
     }
     const total=all.length+Number(printer);
     message.textContent=total===1?say('1 guia disponível','1 guide available','1 guide disponible'):total?total+' '+say('guias disponíveis','guides available','guides disponibles'):t('catalog.none');
-    clear(studyRow,studyHits);
-    studyRow.hidden=!studyHits.length;
     clear(cards, hits.map(({model,variant}) => h('article',{class:'tile'},
       h('button',{class:'star','aria-label':favText+' · '+model.name,'aria-pressed':String(prefs.favorites.includes(model.id)),onclick:()=>{
         prefs.favorites=prefs.favorites.includes(model.id)?prefs.favorites.filter(id=>id!==model.id):[...prefs.favorites,model.id];
         applyPrefs();refresh();
       }},prefs.favorites.includes(model.id)?'★':'☆'),
       h('button', { class:'device', onclick:() => open(model,variant) },
-      h('span', { class:'art' }, h('img', { src:thumbnails[model.id], alt:'', loading:'lazy' })),
+      preview(thumbnails[model.id]),
       h('small', null, model.manufacturer, ' · ', model.year),
       h('strong', null, model.name),
       h('span', { class:'metadata' }, variant?.code || t('home.parts', { n:model.parts?.length || 0 }),
-        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))),familyButton(model,variant))));
+        h('b', null, records.get(model) && (!variant || variant.id === records.get(model).state.variant) ? t('home.resume') : detailedLabel(), ' →'))),familyButton(model,variant))),studyHits);
   }
   for (const value of ['', ...new Set(['Epson',...MODELS.map(m=>m.manufacturer),'Raspberry Pi','Framework',...series.map(m=>m.brand)])]) {
     filters.append(h('button', { class:'chip', value, onclick:() => { brand = value; refresh(); } }, value || t('home.all')));
@@ -1216,7 +1216,7 @@ function showCatalog() {
     search.value=query=brand=selectedType='';difficulty.value='0';photoOnly=false;onlyFavorites=false;refresh();search.focus();
   });
   const functions=h('details',{class:'catalogTools'},h('summary',null,say('Mais ferramentas','More tools','Autres outils')),shortcuts);
-  clear(catalog,intro,categories,h('details',{class:'brandDrawer'},h('summary',null,say('Filtrar por fabricante','Filter by brand','Filtrer par marque')),filters),h('div',{class:'catalogHead'},message,mine,photoFilter,favorites,reset,functions),training,dashboard,cards,studyRow);
+  clear(catalog,intro,categories,h('details',{class:'brandDrawer'},h('summary',null,say('Filtrar por fabricante','Filter by brand','Filtrer par marque')),filters),h('div',{class:'catalogHead'},message,mine,photoFilter,favorites,reset,functions),training,dashboard,cards);
   refresh();
   window.scrollTo(0,0);
 }
